@@ -1,0 +1,9 @@
+{
+  "name": "Fat Fish Fjord", "short_name": "Fat Fish Fjord", "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#f58f7c", "theme_color": "#1f6f86",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

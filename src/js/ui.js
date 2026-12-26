@@ -1,0 +1,471 @@
+/* Fat Fish Fjord: everything drawn over the game: stick, signs, sheets, floating notes. Also decides which sound plays when.
+   Reads sim.state, never writes it. Moves things with transform and touches the DOM only when a value changes. */
+{
+  const FJ = window.FJ, C = FJ.CFG;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const audio = FJ.audio || { unlock() {}, play() {}, set() {}, get: () => ({ sound: true, music: true }) };
+
+  // Write only on change.
+  const text = (n, v) => { if (n._t !== v) { n._t = v; n.textContent = v; } };
+  const show = (n, on) => { on = !!on; if (n._on !== on) { n._on = on; n.classList.toggle('on', on); } };
+  const flag = (n, name, on) => { on = !!on; const k = '_' + name; if (n[k] !== on) { n[k] = on; n.classList.toggle(name, on); } };
+  const put = (n, x, y, more = '') => { x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2; if (n._x !== x || n._y !== y || n._m !== more) { n._x = x; n._y = y; n._m = more; n.style.transform = `translate3d(${x}px,${y}px,0)${more}`; } };
+  const fill = (n, k) => { k = Math.round(clamp(k, 0, 1) * 250) / 250; if (n._k !== k) { n._k = k; n.style.transform = `scaleX(${k})`; } };
+  const anim = (n, frames, ms, ease = 'ease-out') => { if (!calm.matches && n.animate) n.animate(frames, { duration: ms, easing: ease }); };
+  const bump = (n, k = 1.16, ms = 220) => anim(n, [{ transform: 'scale(1)' }, { transform: `scale(${k})`, offset: .35 }, { transform: 'scale(1)' }], ms);
+
+  // ---- drawings ------------------------------------------------------------------------------------------------
+  // One hand: 48 x 48, ink outline 3 thick with round joins, flat fills, one darker shade.
+  const INK = '#0d3e50', TEAL = '#1f8a9c', MUST = '#ffc43d', CORAL = '#ff6b57', SNOW = '#fff8f0', MONEY = '#2fa583', MIST = '#bfe3e4', BARK = '#c98650';
+  const svg = body => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  const P = (d, f = 'none', more = '') => `<path d="${d}" fill="${f}" ${more}/>`;
+  const O = (x, y, r, f = 'none', more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${more}/>`;
+  const B = (x, y, w, h, r, f = 'none', more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${more}/>`;
+  const flat = 'stroke="none"', thin = 'stroke-width="2.4"', line = c => `stroke="${c}" stroke-width="3"`;
+  const fishMark = (x, y, k, f) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-8 0C-5-5.500 2.500-5.500 5-1L9-4.500V4.500L5 1C2.500 5.500-5 5.500-8 0z" fill="${f}" stroke="none"/>`;
+  const teeth = (n, r1, r2, lean) => { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, s = 6.2832 / n, q = (r, b) => (24 + Math.cos(b) * r).toFixed(1) + ' ' + (24 + Math.sin(b) * r).toFixed(1); d += (i ? 'L' : 'M') + q(r1, a) + (lean ? 'L' + q(r2, a + s * .72) : 'L' + q(r1, a + s * .28) + 'L' + q(r2, a + s * .4) + 'L' + q(r2, a + s * .82)); } return d + 'z'; };
+  const penguin = extra => P('M24 4C13 4 9 14 9 25c0 11 5 19 15 19s15-8 15-19C39 14 35 4 24 4z', INK) + P('M24 14c-4-5-10-2-10 4 0 3 1 4 1 8 0 8 3 14 9 14s9-6 9-14c0-4 1-5 1-8 0-6-6-9-10-4z', SNOW, flat) + O(19, 19, 2.1, INK, flat) + O(29, 19, 2.1, INK, flat) + extra;
+
+  const PICKAXE = P('M9 42L31 17', 'none', 'stroke-width="10"') + P('M9 42L31 17', 'none', `stroke="${BARK}" stroke-width="4.400"`) + P('M7 10C19 2 33 3 39 9s8 20 1 32c-1-9-4-15-9-20S18 11 7 10z', MIST) + P('M21 7.500c6 0 10 1 13 4', 'none', line(SNOW));
+
+  const ICON = {
+    note: P('M8 38h32', 'none', line('#17705b')) + B(3, 11, 42, 24, 4.500, MONEY) + `<ellipse cx="24" cy="23" rx="11" ry="8" fill="#d9f5e4" stroke="none"/>` + fishMark(23.500, 23, .92, '#17705b') + O(9.500, 17.500, 1.600, '#d9f5e4', flat) + O(38.500, 28.500, 1.600, '#d9f5e4', flat),
+    gear: P(teeth(8, 14.500, 20.500), MUST) + O(24, 24, 6, SNOW),
+    up: P('M24 4L42 22H33V31L40 43C33 44 28 42 24 38C20 42 15 44 8 43L15 31V22H6z', CORAL) + O(19.500, 17.500, 2.300, INK, flat) + P('M20 28c2.500 2 5.500 2 8 0', 'none', thin),
+    x: P('M13 13L35 35M35 13L13 35', 'none', 'stroke-width="7"'),
+    boots: P('M13 5h17v18c0 4 3 5 7 6 4 1 7 4 7 9H13z', CORAL) + P('M13 12h17', 'none', thin) + P('M10 38h34v6H10z', '#a8392b'),
+    arms: P('M15 20C8 3 40 3 33 20', 'none', 'stroke-width="9"') + P('M15 20C8 3 40 3 33 20', 'none', line(MIST)) + P('M15 18h18c6 4 9 9 9 14 0 4-1 8-3 11H9c-2-3-3-7-3-11 0-5 3-10 9-14z', TEAL) + fishMark(23.500, 31, 1.250, SNOW),
+    pack: P('M17 10c0-8 14-8 14 0', 'none') + P('M10 20c0-7 5-11 14-11s14 4 14 11v19c0 3-2 5-5 5H15c-3 0-5-2-5-5z', MUST) + P('M10 21c4 5 24 5 28 0', 'none') + B(16, 29, 16, 10, 3, '#e79a2c') + P('M24 23v5', 'none') + P('M5 26v11M43 26v11', 'none', 'stroke-width="5"'),
+    haggle: P('M5 8c0-2 1-3 3-3h15l20 20c1 1 1 3 0 4L29 43c-1 1-3 1-4 0L5 23z', MONEY) + O(14, 14, 3.400, SNOW) + `<g transform="rotate(45 27 27)">${fishMark(26.500, 27, 1.150, SNOW)}</g>`,
+    fish: P('M4 25C9 13 25 11 33 21l10-8c1 6 1 16 0 22l-10-7C25 37 10 36 4 25z', CORAL) + P('M8.500 28.500c7 3.500 16 3.500 23-.5-5 6.500-17 7.500-23 .5z', '#ffd9c7', flat) + O(13, 22, 2.300, INK, flat) + P('M20 17c2 5 2 9 0 14', 'none', thin),
+    koi: P('M4 25C9 13 25 11 33 21l10-8c1 6 1 16 0 22l-10-7C25 37 10 36 4 25z', MUST) + P('M22 15c3 4 8 5 11 6l-6 5c-4-2-6-6-5-11z', CORAL, flat) + O(13, 22, 2.300, INK, flat) + P('M39 3v7M35.500 6.500h7M7 37v6M4 40h6', 'none', thin),
+    slab: P('M5 21c0-8 9-13 20-12s18 7 18 13v8c0 6-8 11-19 11S5 36 5 30z', '#d9503f') + P('M5 21c0-8 9-13 20-12s18 7 18 13-8 10-19 10S5 28 5 21z', '#ff9a83') + P('M13 21c3-4 7-5 11-5M17 26c4-3 9-4 17-3', 'none', line(SNOW)),
+    counter: P('M8 26h32v17H8z', BARK) + P('M4 8h40v10c0 6-8 6-8 0 0 6-8 6-8 0 0 6-8 6-8 0 0 6-8 6-8 0 0 6-8 6-8 0z', SNOW) + P('M12 9.500h8V18c0 4.500-8 4.500-8 0zM28 9.500h8V18c0 4.500-8 4.500-8 0z', CORAL, flat) + P('M4 8h40v10c0 6-8 6-8 0 0 6-8 6-8 0 0 6-8 6-8 0 0 6-8 6-8 0 0 6-8 6-8 0z') + P('M8 33h32', 'none', thin),
+    hammer: P('M21 19l6 4-12 21-7-4z', BARK) + P('M13 9l22 12c3-4 6-5 9-5C40 7 30 2 20 3c-3 0-5 3-7 6z', MIST),
+    sled: P('M14 20v14M31 20v14', 'none', 'stroke-width="4"') + P('M5 35h27c7 0 10-4 10-11', 'none', 'stroke-width="10"') + P('M5 35h27c7 0 10-4 10-11', 'none', 'stroke="#ffc43d" stroke-width="4"') + B(4, 10, 34, 11, 4, CORAL) + P('M15.500 10v11M26.500 10v11', 'none', thin),
+    saw: P(teeth(10, 15, 21.500, true), MIST) + O(24, 24, 8, CORAL) + O(24, 24, 2.200, INK, flat),
+    porter: penguin(P('M20 23h8l-4 6z', MUST, thin)) + B(6, 31, 36, 13, 3, '#ff9a83') + P('M12 37c4-3 8 2 12-1s8 1 12-1', 'none', line(SNOW)),
+    expand: P('M24 20v24', 'none', 'stroke-width="7"') + P('M24 21v22', 'none', line(BARK)) + P('M4 13l8-8h28v16H12z', MUST) + P('M15 13h16', 'none') ,
+    net: P('M9 6c-6 12 0 34 15 38 15-4 21-26 15-38z', MIST) + P('M8 18l25 22M10 7l31 22M40 18L15 40M38 7L7 29', 'none', thin) + P('M5 6h38', 'none', `stroke-width="8"`) + P('M7 6h34', 'none', line(BARK)),
+    cashier: P('M12 19V6h16v13', SNOW) + P('M16 11h8', 'none', thin) + P('M8 19h32l4 14H4z', TEAL) + B(4, 32, 40, 12, 3, MUST) + P('M19 38h10', 'none') + P('M14 25.500h4M22 25.500h4M30 25.500h4', 'none', line(SNOW)),
+    hauler: penguin(P('M20 23h8l-4 6z', MUST, thin)) + P('M10 27c8 8 20 8 28 0', 'none', 'stroke-width="8"') + P('M10 27c8 8 20 8 28 0', 'none', line(MUST)),
+    smoke: P('M7 22L24 8l17 14v22H7z', BARK) + P('M4 23L24 7l20 16', 'none', 'stroke-width="5"') + P('M18 44V31h12v13z', '#7a4a2c') + P('M33 12V5h6v11', MIST) + P('M24 23v.1', 'none', 'stroke-width="6"'),
+    drill: P('M8 5h32v9H8z', CORAL) + P('M20 14h8v7h-8z', MIST) + P('M15 21h18l-4 7H19zM19 28h10l-3 7h-4z', MIST) + P('M22 35h4l-2 9z', SNOW) + P('M4 9.500h4M40 9.500h4', 'none', 'stroke-width="5"'),
+    ship: P('M25 6v24', 'none') + P('M22 8v20H6C8 19 13 12 22 8z', SNOW) + P('M28 11c7 4 11 10 12 17H28z', CORAL) + P('M4 32h40c-1 7-5 11-11 11H14C8 43 5 38 4 32z', TEAL),
+    drop: P('M24 5c7 10 13 16 13 24a13 13 0 0 1-26 0C11 21 17 15 24 5z', '#5cc3e0') + P('M18 30c0 4 3 6 6 6', 'none', line(SNOW)),
+    speaker: P('M5 18h8l12-10v32L13 30H5z', TEAL) + P('M32 17c4 4 4 10 0 14M38 11c7 7 7 19 0 26', 'none', 'stroke-width="4"'),
+    tune: P('M17 36V11l22-5v25', 'none', 'stroke-width="4.500"') + P('M17 18l22-5', 'none', 'stroke-width="4.500"') + `<ellipse cx="12" cy="37" rx="6.500" ry="5.500" fill="${CORAL}"/><ellipse cx="34" cy="32" rx="6.500" ry="5.500" fill="${CORAL}"/>`,
+    ice: P('M5 16L15 6h20l8 9v20l-9 8H13l-8-9z', '#9adcec') + P('M5 16l9 5h20l9-6M14 21l-1 22', 'none', thin) + P('M18 11h13', 'none', line(SNOW)) + fishMark(24.500, 31.500, 1.200, CORAL),
+    pick: PICKAXE,
+    breaker: penguin(P('M20 23h8l-4 6z', MUST, thin)) + `<g transform="translate(20 19) scale(.62)">${PICKAXE}</g>`,
+    hungry: penguin(P('M16 24c5-4 11-4 16 0-1 9-4 12-8 12s-7-3-8-12z', MUST) + P('M20 27c3-1 5-1 8 0-.5 4-2 6-4 6s-3.500-2-4-6z', '#a8392b', flat))
+  };
+  const ic = name => svg(ICON[name] || ICON.hammer);
+
+  // Signal flags. The sheets fly real harbor code: F I S H and F J O R D.
+  const FLAG = {
+    F: B(0, 0, 20, 20, 0, SNOW, flat) + P('M10 1l9 9-9 9-9-9z', CORAL, flat),
+    I: B(0, 0, 20, 20, 0, MUST, flat) + O(10, 10, 5, INK, flat),
+    S: B(0, 0, 20, 20, 0, SNOW, flat) + B(5.500, 5.500, 9, 9, 0, TEAL, flat),
+    H: B(0, 0, 20, 20, 0, SNOW, flat) + B(10, 0, 10, 20, 0, CORAL, flat),
+    J: B(0, 0, 20, 20, 0, TEAL, flat) + B(0, 6.600, 20, 6.800, 0, SNOW, flat),
+    O: B(0, 0, 20, 20, 0, MUST, flat) + P('M0 0h20v20z', CORAL, flat),
+    R: B(0, 0, 20, 20, 0, CORAL, flat) + P('M7.500 0h5v7.500H20v5h-7.500V20h-5v-7.500H0v-5h7.500z', MUST, flat),
+    D: B(0, 0, 20, 20, 0, MUST, flat) + B(0, 5, 20, 10, 0, TEAL, flat)
+  };
+  const flags = word => {
+    const n = word.length, w = n * 26 + 16, sag = x => 4 + 7 * (1 - Math.pow(2 * x / w - 1, 2));
+    return `<svg class="flags" viewBox="0 0 ${w} 38" width="${w}" height="38" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round"><path d="M3 4Q${w / 2} 18 ${w - 3} 4" stroke="${SNOW}" stroke-width="6"/><path d="M3 4Q${w / 2} 18 ${w - 3} 4" stroke="${INK}" stroke-width="3"/></g>` +
+      [...word].map((c, i) => { const x = 11 + i * 26, m = x + 10, tilt = ((m / w - .5) * -14).toFixed(1); return `<g transform="translate(${x} ${sag(m).toFixed(1)}) rotate(${tilt} 10 0)">${FLAG[c]}<rect width="20" height="20" rx="1.500" fill="none" stroke="${INK}" stroke-width="2.400"/></g>`; }).join('') + '</svg>';
+  };
+
+  // The stick is a life ring off the quay wall with a cork float in it.
+  const RING = `<svg viewBox="0 0 136 136" aria-hidden="true" focusable="false"><g fill="none"><circle cx="68" cy="68" r="52" stroke="${INK}" stroke-width="27"/><circle cx="68" cy="68" r="52" stroke="${SNOW}" stroke-width="21"/><circle cx="68" cy="68" r="52" stroke="${CORAL}" stroke-width="21" stroke-dasharray="40.840 40.840" stroke-dashoffset="20.420"/><circle cx="68" cy="68" r="59" stroke="${INK}" stroke-opacity=".16" stroke-width="5"/></g></svg>`;
+  const KNOB = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="34" r="27" fill="#c98420" stroke="${INK}" stroke-width="4"/><circle cx="32" cy="29" r="27" fill="${MUST}" stroke="${INK}" stroke-width="4"/><ellipse cx="32" cy="35" rx="9" ry="7" fill="${INK}"/><g fill="${INK}"><circle cx="19.500" cy="26.500" r="4"/><circle cx="27.500" cy="19.500" r="4"/><circle cx="36.500" cy="19.500" r="4"/><circle cx="44.500" cy="26.500" r="4"/></g></svg>`;
+  const HAND = `<svg viewBox="0 0 64 80" aria-hidden="true" focusable="false"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M22 6c4-3 10 0 10 6v19l17 4c6 2 8 6 7 12l-3 14H22L8 44c-3-4 2-10 7-7l5 4V12c0-3 0-4 2-6z" fill="${SNOW}"/><path d="M41 34v7M49 36v7" fill="none"/><path d="M19 61h37v15H19z" fill="${MUST}"/></g></svg>`;
+
+  const harborName = h => FJ.HARBORS[h % 3].name + (h > 2 ? ' ' + (Math.floor(h / 3) + 1) : '');
+  const oneDigit = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+
+  FJ.createUI = (root, sim, world) => {
+    const s = sim.state, stage = document.getElementById('stage') || document.body;
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    root.innerHTML = `
+      <div class="stick" aria-hidden="true"><div class="ring">${RING}</div><div class="knob">${KNOB}</div></div>
+      <div class="arrow" aria-hidden="true"><div class="pin"></div><div class="face"></div></div>
+      <div class="at oof" aria-hidden="true"><div class="bub"><i>${ic('drop')}</i>Oof!<i>${ic('drop')}</i></div></div>
+      <div class="at pad" aria-hidden="true"><div class="sign snow">
+        <i class="pic"></i><div class="words"><b class="name"></b><span class="blurb"></span></div>
+        <div class="meter"><i></i><span class="sum"></span></div><div class="short">${ic('note')}<span></span></div><i class="tail"></i>
+      </div></div>
+      <div class="frosts" aria-hidden="true"></div>
+      <div class="floats" aria-hidden="true"></div>
+      <div class="teach" aria-hidden="true"><div class="show"><div class="ring">${RING}</div><div class="pull"><div class="knob">${KNOB}</div><div class="hand">${HAND}</div></div></div><div class="sign ink">${mouse ? 'Drag, or use the arrow keys' : 'Drag anywhere to walk'}</div></div>
+
+      <div class="hud">
+        <div class="sign ink board">
+          <div class="cash"><i>${ic('note')}</i><b>0</b></div>
+          <div class="place"><span class="name"></span><div class="bar" role="progressbar" aria-label="Builds finished in this harbor" aria-valuemin="0"><i></i></div></div>
+        </div>
+        <button type="button" class="btn gear" aria-label="Settings">${ic('gear')}</button>
+      </div>
+      <div class="base">
+        <button type="button" class="upgrades" aria-haspopup="dialog"><span class="disc">${ic('up')}</span><span class="label">Upgrades</span><span class="badge" aria-hidden="true"></span></button>
+      </div>
+      <div class="stack" aria-hidden="true">
+        <div class="sign coral rush"><i class="pic">${ic('hungry')}</i><div><b>Hungry rush! Double prices</b><div class="fuse"><i></i></div></div></div>
+        <div class="banner"><div class="sign snow"><i class="pic"></i><div class="words"><b class="name"></b><span class="blurb"></span></div></div></div>
+        <div class="sign must hint"><i class="pic"></i><span></span></div>
+      </div>
+      <div class="grand" aria-hidden="true">${flags('FJORD')}<div class="sign teal"><span class="small">Welcome to</span><b class="name"></b><span class="blurb">Prices doubled. Your skills came with you.</span></div></div>
+      <div class="said" role="status" aria-live="polite"></div>
+
+      <div class="scrim"></div>
+      <section class="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="Upgrades">
+        <header>${flags('FISH')}<h2>Upgrades</h2><button type="button" class="btn close" aria-label="Close upgrades">${ic('x')}</button></header>
+        <div class="rows"></div>
+      </section>
+      <section class="panel settings" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings">
+        <header><h2>Settings</h2><div class="share"></div><button type="button" class="btn close" aria-label="Close settings">${ic('x')}</button></header>
+        <button type="button" class="toggle" role="switch" data-key="sound"><i>${ic('speaker')}</i><span>Sound</span><em><i></i></em></button>
+        <button type="button" class="toggle" role="switch" data-key="music"><i>${ic('tune')}</i><span>Music</span><em><i></i></em></button>
+        <dl><div><dt>Fish hauled</dt><dd></dd></div><div><dt>Ice blocks smashed</dt><dd></dd></div><div><dt>Slabs cut</dt><dd></dd></div><div><dt>Penguins fed</dt><dd></dd></div><div><dt>Earned in all</dt><dd></dd></div></dl>
+        <div class="move">
+          <b>Play on another device</b><p>Copy your code here and load it there.</p>
+          <button type="button" class="copy">Copy my code</button>
+          <div class="paste"><input id="save-code" type="text" placeholder="Paste a code" aria-label="Progress code from another device" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="use">Load</button></div>
+          <p class="note" role="status"></p>
+        </div>
+        <button type="button" class="wipe">Start over</button>
+        <p class="where"></p>
+      </section>
+      <section class="panel welcome" role="dialog" aria-modal="true" tabindex="-1" aria-label="Welcome back">
+        ${flags('FISH')}<h2>Your crew kept working</h2><p>While you were away they earned</p>
+        <div class="sum">${ic('note')}<b></b></div>
+        <button type="button" class="collect">Collect</button>
+      </section>`;
+    const $ = q => root.querySelector(q);
+
+    let W = innerWidth, H = innerHeight;
+    const say = t => { const n = $('.said'); n.textContent = ''; n.textContent = t; };
+
+    // ---- walking ---------------------------------------------------------------------------------------------------
+    const input = { x: 0, y: 0 }, R = 48, teach = $('.teach');
+    const stick = { node: $('.stick'), ring: $('.stick .ring'), knob: $('.stick .knob'), owner: null, bx: 0, by: 0 };
+    const fingers = new Map(), keys = new Set();                      // pointers that went down on the play field; walking keys held
+    let blocked = false, walked = false;
+    const KEYMAP = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+
+    const steer = (x, y) => { input.x = x; input.y = y; if (!walked && Math.hypot(x, y) > .15) { walked = true; show(teach, false); } };
+    const byKeys = () => { let x = 0, y = 0; for (const k of keys) { x += KEYMAP[k][0]; y += KEYMAP[k][1]; } const d = Math.hypot(clamp(x, -1, 1), clamp(y, -1, 1)) || 1; steer(clamp(x, -1, 1) / d, clamp(y, -1, 1) / d); };
+    const drawStick = (x, y) => { put(stick.ring, stick.bx, stick.by); put(stick.knob, x, y); };
+    const take = (id, x, y) => { stick.owner = id; stick.bx = x; stick.by = y; steer(0, 0); drawStick(x, y); show(stick.node, true); };
+    const pull = (x, y) => {
+      const dx = x - stick.bx, dy = y - stick.by, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, len = d < R * .12 ? 0 : Math.min(1, d / R);
+      if (d > R) { stick.bx = x - ux * R; stick.by = y - uy * R; }      // the ring follows the finger
+      steer(ux * len, uy * len); drawStick(x, y);
+    };
+    const letGo = id => {
+      if (!fingers.delete(id) || stick.owner !== id) return;
+      stick.owner = null; const rest = [...fingers.entries()].pop();
+      if (rest && !blocked) take(rest[0], rest[1].x, rest[1].y);       // another finger is still down: it takes over from where it is
+      else { show(stick.node, false); byKeys(); }
+    };
+    const dropAll = () => { fingers.clear(); keys.clear(); stick.owner = null; show(stick.node, false); steer(0, 0); };
+
+    stage.addEventListener('pointerdown', e => {
+      if (blocked || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault(); document.activeElement?.blur?.();
+      if (e.isPrimary) for (const [id, f] of [...fingers]) if (f.type === e.pointerType) letGo(id);  // a first finger means every older one is gone, even if its "up" got lost
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+      try { stage.setPointerCapture(e.pointerId); } catch { /* made-up pointer in a test */ }
+      if (stick.owner === null) take(e.pointerId, e.clientX, e.clientY);
+    });
+    addEventListener('pointermove', e => {
+      const f = fingers.get(e.pointerId); if (!f) return;
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) return letGo(e.pointerId);
+      f.x = e.clientX; f.y = e.clientY; if (stick.owner === e.pointerId) pull(f.x, f.y);
+    });
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => letGo(e.pointerId));
+    stage.addEventListener('lostpointercapture', e => letGo(e.pointerId));
+    addEventListener('blur', dropAll);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) dropAll(); });
+    // Old iOS habits: rubber-band scroll, magnifier, pinch, long-press menu, text selection.
+    for (const t of ['touchstart', 'touchmove']) stage.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    // Same on the controls, except lists that really scroll: a swipe there would leave a fling behind that swallows the next tap.
+    root.addEventListener('touchmove', e => { const list = e.target.closest?.('.rows, .panel'); if (e.cancelable && !(list && list.scrollHeight > list.clientHeight + 1)) e.preventDefault(); }, { passive: false });
+    for (const t of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart', 'dblclick']) { stage.addEventListener(t, e => e.preventDefault()); root.addEventListener(t, e => { if (e.target.id !== 'save-code') e.preventDefault(); }); }
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && open) { e.preventDefault(); return close(); }
+      if (!KEYMAP[e.code] || e.ctrlKey || e.metaKey || e.altKey || blocked) return;
+      e.preventDefault(); if (e.repeat && keys.has(e.code)) return; keys.add(e.code); if (stick.owner === null) byKeys();
+    });
+    addEventListener('keyup', e => { if (keys.delete(e.code) && stick.owner === null) byKeys(); });
+    addEventListener('resize', () => { W = innerWidth; H = innerHeight; dropAll(); });
+    for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, audio.unlock, { capture: true, passive: true });
+
+    // ---- panels ------------------------------------------------------------------------------------------------------
+    const base = $('.base'), gear = $('.gear'), scrim = $('.scrim'), sheet = $('.sheet'), settings = $('.settings'), welcome = $('.welcome');
+    let open = null, back = null, wipeT = 0;
+    const openPanel = (p, from, quiet) => {
+      if (open) return; open = p; back = from; blocked = true; dropAll();
+      show(p, true); show(scrim, true); flag(root, 'covered', true); base.inert = gear.inert = true;
+      if (!quiet) audio.play('open');
+      p.focus({ preventScroll: true });
+      if (p === settings) { FJ.game.paused = true; armWipe(false); drawSettings(); }
+      if (p === sheet) drawRows();
+    };
+    const close = quiet => {
+      if (!open) return; const p = open; open = null; blocked = false;
+      show(p, false); show(scrim, false); flag(root, 'covered', false); base.inert = gear.inert = false;
+      if (p === settings) { FJ.game.paused = false; armWipe(false); }
+      if (p === welcome) { shown = Math.max(0, s.cash - s.offline); held = 0; bump($('.board'), 1.06, 300); audio.play('sale'); audio.play('skill'); } else if (quiet !== true) audio.play('close');
+      if (back) back.focus({ preventScroll: true }); else document.activeElement?.blur?.();
+    };
+    // Outside tap: a press that starts and ends on the scrim. Not "click": browsers drop that for a quick tap after a swipe.
+    let pressed = null, shutAt = -1e9;
+    scrim.addEventListener('pointerdown', e => { pressed = e.pointerId; });
+    scrim.addEventListener('pointerup', e => { if (e.pointerId === pressed) { shutAt = performance.now(); close(); } });
+    addEventListener('pointerup', () => { pressed = null; });
+    const fromButton = (p, b) => { if (performance.now() - shutAt > 300) openPanel(p, b); };   // the leftover click of that same tap must not open something
+    root.querySelectorAll('.close').forEach(b => b.addEventListener('click', close));
+    $('.collect').addEventListener('click', close);
+    gear.addEventListener('click', () => fromButton(settings, gear));
+    $('.upgrades').addEventListener('click', () => fromButton(sheet, $('.upgrades')));
+    // A second thumb tapping a button while the first one steers: phones send no click for that.
+    for (const [b, p] of [[gear, settings], [$('.upgrades'), sheet]]) b.addEventListener('pointerup', e => { if (!e.isPrimary) fromButton(p, b); });
+
+    // ---- skills ------------------------------------------------------------------------------------------------------
+    // What a level is worth is asked from a throwaway sim, so the numbers here can never drift from the rules.
+    const ask = (id, level) => FJ.createSim({ v: 1, skills: { ...s.skills, [id]: level }, built: s.built, harbor: s.harbor });
+    const EFFECT = {
+      boots: (l, next) => ['Speed ' + oneDigit(sim.walkSpeed()), next && oneDigit(next.walkSpeed())],
+      arms: (l, next) => [`Pull +${l * 13}%`, next && `+${(l + 1) * 13}%`],                          // 0.13 a level, see towShare in sim.js
+      pick: (l, next) => [`Hits ${oneDigit(sim.pickPower())}x`, next && oneDigit(next.pickPower()) + 'x'],
+      pack: (l, next) => ['Carries ' + sim.capacity(), next && String(next.capacity())],
+      haggle: (l, next) => { const zero = ask('haggle', 0).priceOf('salmon'), up = x => '+' + Math.round((x.priceOf('salmon') / zero - 1) * 100) + '%'; return ['Prices ' + up(ask('haggle', l)), next && up(next)]; }
+    };
+    const rows = FJ.SKILLS.map(k => {
+      const n = el(`<div class="row ${k.id}"><i class="pic">${ic(k.id)}</i><div class="words"><b class="name">${k.name}</b><span class="blurb">${k.blurb}</span><div class="fx"><span class="now"></span><span class="next"></span></div>
+        <div class="pips" aria-hidden="true">${'<i></i>'.repeat(k.max)}</div></div><button type="button" class="buy">${ic('note')}<b></b></button></div>`);
+      $('.rows').append(n);
+      const r = { k, n, pic: n.querySelector('.pic'), now: n.querySelector('.now'), next: n.querySelector('.next'), pips: [...n.querySelectorAll('.pips i')], buy: n.querySelector('.buy'), price: n.querySelector('.buy b'), cost: 0, level: -1, ok: null };
+      r.buy.addEventListener('click', () => buy(r));
+      return r;
+    });
+    let river = null;                                                    // the ice pick is only on offer once there is ice to hit
+    const readCosts = () => { river = !!s.built.ice; for (const r of rows) { const locked = r.k.id === 'pick' && !river; flag(r.n, 'locked', locked); r.level = s.skills[r.k.id]; r.cost = locked || r.level >= r.k.max ? Infinity : sim.skillCost(r.k.id); } };
+    const drawRows = () => {
+      readCosts();
+      for (const r of rows) {
+        const full = r.level >= r.k.max, [now, next] = EFFECT[r.k.id](r.level, full ? null : ask(r.k.id, r.level + 1));
+        text(r.now, now); text(r.next, next ? 'next ' + next : '');
+        r.pips.forEach((p, i) => show(p, i < r.level));
+        text(r.price, full ? 'Max' : FJ.fmt(r.cost)); flag(r.n, 'full', full); r.ok = null;
+      }
+      drawAfford();
+    };
+    const drawAfford = () => {
+      for (const r of rows) {
+        const ok = s.cash >= r.cost; if (ok === r.ok) continue; r.ok = ok; flag(r.n, 'poor', !ok && r.cost < Infinity);
+        r.buy.setAttribute('aria-disabled', String(!ok));
+        r.buy.setAttribute('aria-label', r.cost === Infinity ? `${r.k.name} is at its highest level` : `${r.k.name}, level ${r.level + 1}, costs ${FJ.fmt(r.cost)}${ok ? '' : ', not enough cash'}`);
+      }
+    };
+    const sparks = Array.from({ length: 8 }, () => { const n = el('<i class="spark"></i>'); sheet.append(n); return n; });
+    const buy = r => {
+      if (r.level >= r.k.max || !sim.buySkill(r.k.id)) { audio.play('nope'); anim(r.buy, [0, -5, 5, -3, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), 260); return; }
+      FJ.game?.save?.(); audio.play('skill'); drawRows(); say(`${r.k.name} level ${r.level}`);
+      bump(r.pic, 1.32, 380); bump(r.buy, 1.1, 200); bump(r.now, 1.12, 320); const p = r.pips[r.level - 1]; if (p) bump(p, 1.9, 420);
+      anim(r.n, [{ backgroundColor: '#ffe08a' }, { backgroundColor: 'rgba(255,224,138,0)' }], 600);
+      if (!calm.matches) { // splash of confetti from the icon; measured once per tap
+        const a = r.pic.getBoundingClientRect(), b = sheet.getBoundingClientRect(), x = a.left - b.left + a.width / 2, y = a.top - b.top + a.height / 2;
+        sparks.forEach((n, i) => { const w = i / sparks.length * 6.28 + .3, d = 44 + i % 3 * 12; n.animate?.([{ opacity: 1, transform: `translate(${x}px,${y}px) scale(1)` }, { opacity: 1, offset: .6 }, { opacity: 0, transform: `translate(${x + Math.cos(w) * d}px,${y + Math.sin(w) * d}px) scale(.3)` }], { duration: 480, easing: 'cubic-bezier(.1,.8,.4,1)' }); });
+      }
+    };
+
+    // ---- settings ------------------------------------------------------------------------------------------------------
+    const toggles = [...root.querySelectorAll('.toggle')], wipe = $('.wipe');
+    const drawSettings = () => {
+      text($('.where'), FJ.game.where()); text($('.note'), ''); const g = audio.get(); toggles.forEach(t => { t.setAttribute('aria-checked', String(!!g[t.dataset.key])); });
+      const loose = s.fish.filter(f => f.state === 'leap' || f.state === 'beached').length;   // stats.fish counts every fish that leapt
+      [Math.max(0, s.stats.fish - loose), s.stats.ice, s.stats.slabs, s.stats.served, s.earned].forEach((v, i) => text(root.querySelectorAll('.settings dd')[i], FJ.fmt(v)));
+    };
+    toggles.forEach(t => t.addEventListener('click', () => { const k = t.dataset.key, g = audio.get(); audio.set({ [k]: !g[k] }); drawSettings(); audio.play('ui'); }));
+    // Carrying progress to another device
+    const codeIn = $('#save-code'), use = $('.use'), note = $('.note'); let useT = 0;
+    const armUse = on => { useT = on ? 5 : 0; flag(use, 'armed', on); text(use, on ? 'Sure?' : 'Load'); };
+    $('.copy').addEventListener('click', async () => {
+      const code = FJ.game.code(); audio.play('ui');
+      try { await navigator.clipboard.writeText(code); text(note, code.length < 30 ? 'Copied: ' + code : 'Copied. Paste it on the other device.'); }
+      catch { codeIn.value = code; codeIn.focus(); codeIn.select(); text(note, 'Your code is in the box. Copy it from there.'); }
+    });
+    codeIn.addEventListener('input', () => { armUse(false); text(note, ''); });
+    use.addEventListener('click', async () => {
+      if (!codeIn.value.trim()) { text(note, 'Paste a code first.'); return codeIn.focus(); }
+      if (!useT) { armUse(true); text(note, 'This replaces the progress on this device.'); return audio.play('nope'); }
+      armUse(false); text(note, 'Loading…'); text(note, await FJ.game.useCode(codeIn.value) || 'Found it. Restarting…');
+    });
+    const armWipe = on => { wipeT = on ? 5 : 0; flag(wipe, 'armed', on); text(wipe, on ? 'Tap again to erase everything' : 'Start over'); };
+    wipe.addEventListener('click', () => {
+      if (!wipeT) { armWipe(true); audio.play('nope'); return; }
+      armWipe(false); FJ.game.wipe(); close(true); readCosts(); shown = 0; walked = false; mood(); audio.play('ui'); say('Started over');
+    });
+
+    // ---- top board --------------------------------------------------------------------------------------------------------
+    const cashN = $('.cash b'), cashI = $('.cash i'), placeN = $('.place .name'), bar = $('.bar'), barI = $('.bar i'), badge = $('.badge'), up = $('.upgrades');
+    let shown = s.cash, held = 0, bumpT = 0, wide = 0, able = -1, slow = 0;
+    const drawCash = dt => {
+      const goal = Math.max(0, s.cash - held); shown += (goal - shown) * Math.min(1, dt * 11); if (Math.abs(goal - shown) < .6) shown = goal;
+      const t = FJ.fmt(shown + .001); text(cashN, t);
+      if (t.length !== wide) { wide = t.length; cashN.style.minWidth = (.2 + t.replace(/\./g, '').length * .56).toFixed(2) + 'em'; }  // digits differ in width; hold the board still
+    };
+    const drawPlace = () => {
+      let n = 0; for (const id in s.built) if (s.built[id]) n++;
+      const all = FJ.BUILDS.length - 1;                                                           // the ship is the way out, not a build that stays
+      text(placeN, harborName(s.harbor)); fill(barI, n / all); if (bar._n !== n) { bar._n = n; bar.setAttribute('aria-valuemax', all); bar.setAttribute('aria-valuenow', n); bar.setAttribute('aria-valuetext', `${n} of ${all}`); }
+    };
+    const drawBadge = () => {
+      if (river !== !!s.built.ice) { if (open === sheet) drawRows(); else readCosts(); }
+      let n = 0; for (const r of rows) { if (r.level !== s.skills[r.k.id]) readCosts(); if (s.cash >= r.cost) n++; }
+      if (n === able) return; if (n > able && able >= 0) { bump(badge, 1.5, 320); bump(up.firstChild, 1.08, 320); } able = n;
+      show(badge, n); text(badge, String(n || '')); up.setAttribute('aria-label', n ? `Upgrades, ${n} affordable` : 'Upgrades');
+    };
+
+    // ---- signs in the world ----------------------------------------------------------------------------------------------------
+    const pad = { n: $('.pad'), sign: $('.pad .sign'), pic: $('.pad .pic'), name: $('.pad .name'), blurb: $('.pad .blurb'), bar: $('.pad .meter i'), sum: $('.pad .sum'), short: $('.pad .short'), need: $('.pad .short span'), tail: $('.pad .tail'), id: '', b: null, cost: 0, w: 210, h: 92 };
+    const hint = { n: $('.hint'), pic: $('.hint .pic'), text: $('.hint span'), now: null, key: '', t: 0 }, arrow = { n: $('.arrow'), pin: $('.arrow .pin'), face: $('.arrow .face') };
+    const HINTPIC = { fish: 'fish', saw: 'saw', pick: 'slab', sell: 'counter', cash: 'note', build: 'hammer', ice: 'pick' };
+    const oof = $('.oof'), rush = { n: $('.rush'), fuse: $('.fuse i') };
+    let oofT = 0;
+    const drawPad = () => {
+      const id = s.onPad && !s.built[s.onPad] ? s.onPad : '';
+      if (id !== pad.id) {
+        pad.id = id; pad.b = id && FJ.BUILDS.find(b => b.id === id);
+        if (pad.b) {
+          pad.cost = sim.cost(pad.b); pad.pic.innerHTML = ic(pad.b.icon); text(pad.name, pad.b.name); text(pad.blurb, pad.b.blurb);
+          pad.w = pad.sign.offsetWidth; pad.h = pad.sign.offsetHeight; anim(pad.sign, [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1 }, { transform: 'scale(1)' }], 180);
+        }
+        show(pad.n, id && !open);
+      }
+      if (!pad.b) return; show(pad.n, !open);
+      const paid = Math.min(pad.cost, s.paid[id] || 0), left = Math.ceil(pad.cost - paid - .01), broke = s.cash < 1 && left > 0;
+      text(pad.sum, `${FJ.fmt(paid)} / ${FJ.fmt(pad.cost)}`); fill(pad.bar, paid / pad.cost); show(pad.short, broke); if (broke) text(pad.need, `${FJ.fmt(left)} more to go`);
+      const at = world.screen(pad.b.x, 0, pad.b.z), x0 = at.x, y0 = at.y, head = world.screen(s.player.x, 2.3, s.player.z);
+      const half = pad.w / 2 + 8, x = clamp(x0, half, W - half), foot = broke ? 22 : 10, top = 62 + (hint.n._on ? 46 : 0) + (rush.n._on ? 56 : 0);
+      let y = Math.min(head.y, y0 - 60) - foot; const below = y - pad.h < top; if (below) y = Math.min(H - 24, y0 + 72 + pad.h);
+      flag(pad.sign, 'below', below); put(pad.n, x, y); put(pad.tail, clamp(x0 - x, -half + 34, half - 34), 0, ' rotate(45deg)');
+    };
+    const drawHint = dt => {
+      hint.t -= dt; if (hint.t <= 0) { hint.t = .22; hint.now = sim.hint(); }
+      const h = hint.now, on = h && !open && !pad.b && !(banner.t > 0) && !(grand.t > 0);   // one instruction at a time
+      show(hint.n, on); if (!on) { show(arrow.n, false); return; }
+      if (hint.text._t !== h.text) { if (hint.key !== h.key) { hint.key = h.key; const p = ic(HINTPIC[h.key]); hint.pic.innerHTML = p; arrow.face.innerHTML = p; } text(hint.text, h.text); anim(hint.n, [{ transform: 'translateY(-10px) scale(.94)' }, { transform: 'none' }], 200); }
+      const p = world.screen(h.x, .4, h.z), top = rush.n._on ? 176 : 126, inside = p.on && p.x > 14 && p.x < W - 14 && p.y > top - 40 && p.y < H - 20 && !(p.x > W - 126 && p.y > H - 146);
+      show(arrow.n, !inside); if (inside) return;
+      const cx = W / 2, cy = H / 2; let dx = p.x - cx, dy = p.y - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      const k = Math.min(dx ? (cx - 36) / Math.abs(dx) : 1e9, dy < 0 ? (cy - top) / -dy : dy > 0 ? (cy - 40) / dy : 1e9);
+      let x = cx + dx * k, y = cy + dy * k; if (x > W - 142 && y > H - 146) { if (Math.abs(dx) > Math.abs(dy)) y = H - 146; else x = W - 142; }      // keep off the Upgrades button
+      put(arrow.n, x, y); put(arrow.pin, 0, 0, ` rotate(${Math.round(Math.atan2(dy, dx) * 180 / Math.PI)}deg)`);
+    };
+    const drawOof = dt => { oofT = s.player.straining ? .25 : oofT - dt; const on = oofT > 0 && !open && !pad.b; show(oof, on); if (on) { const p = world.screen(s.player.x, 2.05, s.player.z); put(oof, p.x + 40, p.y); } };
+    const drawRush = () => { const on = s.rush > 0; if (rush.n._on !== on && on) anim(rush.n, [{ transform: 'translateY(-24px) scale(.8)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], 320); show(rush.n, on); if (on) fill(rush.fuse, s.rush / C.rushLen); };
+
+    // ---- floating words ----------------------------------------------------------------------------------------------------------
+    const pool = Array.from({ length: 14 }, () => { const n = el(`<div class="at float"><div><i>${ic('note')}</i><b></b></div></div>`); $('.floats').append(n); return { n, in: n.firstChild, i: n.querySelector('i'), b: n.querySelector('b'), kind: '', t: 0, life: 0, x: 0, y: 0, z: 0, side: 0, up: 0, o: 1 }; });
+    const float = (kind, words, x, y, z, life = 1, rise = 46, side = 0) => {
+      let f = pool[0]; for (const q of pool) { if (!q.life) { f = q; break; } if (q.t / q.life > f.t / f.life) f = q; }
+      if (f.kind !== kind) { f.kind = kind; f.in.className = kind; if (kind === 'gold' || kind === 'treasure' || kind === 'cashup') f.i.innerHTML = ic(kind === 'gold' ? 'koi' : 'note'); }
+      text(f.b, words); f.t = 0; f.life = life; f.x = x; f.y = y; f.z = z; f.side = side; f.up = calm.matches ? 0 : rise; anim(f.in, [{ transform: 'scale(.5)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 190);
+    };
+    const drawFloats = dt => {
+      for (const f of pool) {
+        if (!f.life) continue; f.t += dt; const k = f.t / f.life; if (k >= 1) { f.life = 0; show(f.n, false); continue; }
+        const p = world.screen(f.x, f.y, f.z); let x = p.x + f.side, y = p.y - f.up * k * (1.5 - .5 * k);
+        if (f.kind === 'gold' || f.kind === 'treasure') { x = clamp(x, 124, W - 124); y = clamp(y, 170, H - 130); } else if (!p.on) { show(f.n, false); continue; } else if (f.kind !== 'cashup') x = clamp(x, 76, W - 76);
+        show(f.n, true); put(f.n, x, y); const o = k > .7 ? Math.round((1 - k) / .3 * 20) / 20 : 1; if (o !== f.o) { f.o = o; f.n.style.opacity = o; }
+      }
+    };
+    // Health of the ice block under the pick. Three bars, so a block just left keeps its bar while the next one gets its own.
+    const frosts = Array.from({ length: 3 }, () => { const n = el('<div class="at frost"><div><i></i><i></i></div></div>'); $('.frosts').append(n); return { n, box: n.firstChild, lag: n.querySelector('i'), bar: n.querySelector('i + i'), b: null, t: 0, slow: 1 }; });
+    const chipped = e => {
+      let q = frosts.find(q => q.t > 0 && q.b.id === e.id);
+      if (!q) { q = frosts.reduce((a, c) => c.t < a.t ? c : a); q.b = s.ice.find(b => b.id === e.id); if (!q.b) { q.t = 0; return; } q.slow = 1; flag(q.n, 'big', q.b.size === 'big'); }
+      q.t = 2.2; bump(q.box, 1.14, 150);
+    };
+    const drawFrosts = dt => {
+      for (const q of frosts) {
+        if (q.t > 0) q.t -= dt; const on = q.t > 0 && q.b.hp > 0 && !open; if (!on) { show(q.n, false); continue; }
+        const k = q.b.hp / q.b.max, p = world.screen(q.b.x, q.b.size === 'big' ? 2.6 : 1.8, q.b.z); q.slow += (k - q.slow) * Math.min(1, dt * 7);
+        const seen = p.x > -50 && p.x < W + 50 && p.y > 60 && p.y < H; show(q.n, seen); if (seen) { put(q.n, clamp(p.x, 56, W - 56), p.y); fill(q.bar, k); fill(q.lag, q.slow); }   // a block half off screen keeps its bar in view
+      }
+    };
+    const WORDS = { small: ['Crack!', 'Crunch!'], big: ['Smash!', 'Crash!'] };
+    let smashes = 0, word = null, byHelper = false;                      // word: what the last broken block shouts, unless it held something better
+
+    const sales = C.counters.map(c => ({ sum: 0, t: 0, x: c.x, z: C.fenceZ - .75 })); let lane = 0;
+    const drawSales = dt => { for (const q of sales) if (q.sum && (q.t -= dt) <= 0) { float('cashup', '+' + FJ.fmt(Math.max(1, Math.round(q.sum))), q.x, 1.7, q.z, .95, 62, [0, -62, 62][lane = (lane + 1) % 3]); q.sum = 0; } };
+
+    // ---- big moments -----------------------------------------------------------------------------------------------------------------
+    const banner = { n: $('.banner'), sign: $('.banner .sign'), pic: $('.banner .pic'), name: $('.banner .name'), blurb: $('.banner .blurb'), t: 0 }, grand = { n: $('.grand'), name: $('.grand .name'), t: 0 };
+    const popIn = n => anim(n, [{ transform: 'translateY(-18px) scale(.6) rotate(-3deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .6 }, { transform: 'none' }], 360);
+    const drawBanners = dt => { for (const b of [banner, grand]) { if (b.t > 0) b.t -= dt; show(b.n, b.t > 0 && !open); } };
+
+    // ---- sounds -----------------------------------------------------------------------------------------------------------------------------
+    let stride = 0, wasSaw = 0, wasMood = '';
+    const near = e => clamp(1.2 - Math.hypot(e.x - s.player.x, e.z - s.player.z) / 15, .1, 1);
+    const mood = () => { const m = s.harbor + (s.rush > 0 ? 'r' : ''); if (m !== wasMood) { wasMood = m; audio.play('mood', { harbor: s.harbor, rush: s.rush > 0 }); } };
+    const drone = dt => {
+      const still = FJ.game?.paused, p = s.player;
+      let saw = 0; if (!still && s.tray.length < C.tray.cap) for (const f of s.fish) if (f.state === 'cutting') saw = Math.round(near(C.saw) * 10) / 10;
+      if (saw !== wasSaw) { wasSaw = saw; audio.play('saw', { vol: saw }); }
+      if (still) return;
+      if (p.moving) { stride += p.speed * dt; if (stride > 1.15) { stride = 0; audio.play(p.wading ? 'wade' : 'step'); } } else stride = .7;
+      if (p.straining) audio.play('strain'); mood();
+    };
+
+    const ON = {
+      leap: e => audio.play('leap', { vol: near(e) }), land: e => audio.play('land', { vol: near(e) }), tow: () => audio.play('tow'), queued: e => audio.play('queued', { vol: near(e) }),
+      slab: e => audio.play('slab', { vol: near(e) }), 'saw-done': e => audio.play('saw-done', { vol: near(e) }), pickup: e => audio.play('pickup', e), drop: e => audio.play('drop', { vol: e.helper ? near(e) * .5 : 1 }),
+      chip: e => { audio.play('chip', { k: e.k, vol: e.helper ? near(e) * .35 : 1, far: e.helper }); if (!e.helper) chipped(e); },
+      shatter: e => {
+        audio.play('shatter', { big: e.size === 'big', vol: e.helper ? near(e) * .4 : 1, far: e.helper }); byHelper = e.helper; if (e.helper) return;
+        for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0;
+        if (smashes++ % 3 === 0) { const w = WORDS[e.size]; word = { text: w[smashes % 2 ? 0 : 1], x: e.x, z: e.z }; }
+      },
+      treasure: e => { // always follows its shatter; the ice breaker's finds stay where they are, the otter's never leave the screen
+        word = null; audio.play('treasure', { vol: byHelper ? near(e) * .4 : 1, far: byHelper });
+        float(byHelper ? 'cashup' : 'treasure', `+${FJ.fmt(e.amount)}${byHelper ? '' : ' Treasure!'}`, e.x, 3.2, e.z, byHelper ? 1.1 : 2, byHelper ? 50 : 40); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
+      },
+      'bank-full': e => { audio.play('nope', { vol: .45 }); float('full', 'Bank is full', e.x, 2.5, e.z, 1.5, 22); },
+      gold: e => { word = null; audio.play('gold'); float('gold', 'Golden koi!', e.x, 2.4, e.z, 2.2, 30); },
+      full: e => { audio.play('full'); float('full', 'Full', e.x, 2.4, e.z, 1.1, 26); },
+      sale: e => { audio.play('sale', { vol: near(e) * .9 }); const q = sales[e.counter]; if (!q.sum) q.t = .28; q.sum += e.amount; },
+      happy: e => audio.play('happy', { vol: near(e) * .8 }),
+      collect: e => { audio.play('collect', { vol: e.auto ? .35 : 1 }); if (bumpT <= 0) { bumpT = .16; bump(cashN, 1.14, 160); bump(cashI, 1.2, 160); } },
+      pay: e => { audio.play('pay', e); if (pad.b) bump(pad.pic, 1.1, 90); },
+      build: e => { const b = FJ.BUILDS.find(b => b.id === e.id); audio.play('build'); banner.t = 2.4; banner.pic.innerHTML = ic(b.icon); text(banner.name, e.name); text(banner.blurb, b.blurb); popIn(banner.sign); say(`${e.name} is ready. ${b.blurb}.`); drawPlace(); bump(bar, 1.12, 300); },
+      'rush-start': () => { audio.play('rush-start'); say('Hungry rush! Double prices'); }, 'rush-end': () => audio.play('rush-end'),
+      harbor: e => { readCosts(); drawPlace(); banner.t = 0; for (const q of frosts) q.t = 0; if (e.reset) { shown = s.cash; return; } audio.play('harbor'); grand.t = 4.6; const n = harborName(e.harbor); text(grand.name, n); popIn(grand.n); say(`Welcome to ${n}. Prices doubled. Your skills came with you.`); }
+    };
+
+    // ---- first look ---------------------------------------------------------------------------------------------------------------------------
+    readCosts(); drawPlace(); drawBadge();
+    if (s.offline > 0) { held = s.offline; shown = Math.max(0, s.cash - held); text($('.welcome .sum b'), FJ.fmt(s.offline)); openPanel(welcome, null, true); }
+    drawCash(0); mood();
+
+    const update = (dt, events) => {
+      for (const e of events) { const f = ON[e.type]; if (f) f(e); }
+      if (word) { float('crack', word.text, word.x, 2.6, word.z, .9, 34); word = null; }
+      bumpT -= dt; drawCash(dt); drawBadge(); slow -= dt; if (slow <= 0) { slow = .5; drawPlace(); }
+      if (open === sheet) drawAfford(); if (wipeT > 0) { wipeT -= dt; if (wipeT <= 0) armWipe(false); } if (useT > 0) { useT -= dt; if (useT <= 0) armUse(false); }
+      drawRush(); drawBanners(dt); drawPad(); drawHint(dt); drawOof(dt); drawFrosts(dt); drawSales(dt); drawFloats(dt); drone(dt);
+      show(teach, !walked && !open);
+    };
+    return { update, input };
+  };
+}
