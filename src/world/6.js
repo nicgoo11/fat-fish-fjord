@@ -1,0 +1,18 @@
+      padT -= dt; if (padT <= 0) { padT = 0.25; checkPads(); } for (let i = 0; i < padViews.length; i++) { const v = padViews[i]; if (!v.id) continue; v.pop = min(1, v.pop + dt * 2.6); v.beat = max(0, v.beat - dt * 6); const q = v.pop, e = 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * (q - 1) * (q - 1), s = max(0.01, e) * (1 + (v.rich ? 0.035 * sin(time * 5) + 0.02 : 0) + v.beat * 0.05); v.m.scale.set(padW * s, 1, padL * s); v.m.material.emissiveIntensity = (night ? 0.55 : 0.42) + (v.rich ? 0.08 + 0.08 * sin(time * 5) : 0); }
+      hintT -= dt; if (hintT <= 0) { hintT = 0.3; hintAt = sim.hint(); } hintK += ((hintAt ? 1 : 0) - hintK) * min(1, dt * 9); if (hintAt) { const d = Math.hypot(hintAt.x - hx, hintAt.z - hz); if (d > 6 && hintK < 0.2) { hx = hintAt.x; hz = hintAt.z; } else { const k = min(1, dt * 10); hx += (hintAt.x - hx) * k; hz += (hintAt.z - hz) * k; } }
+      arrow.visible = hintK > 0.03; if (arrow.visible) { const b = abs(sin(time * 4.2)), high = hintAt && (hintAt.key === 'fish' || hintAt.key === 'saw') ? 2.75 : hintAt && (hintAt.key === 'sell' || hintAt.key === 'market') ? 2.9 : hintAt && (hintAt.key === 'bear') ? 4.4 : hintAt && hintAt.key === 'grill' ? 2.1 : hintAt && hintAt.key === 'ice' ? 3.7 : hintAt && hintAt.key === 'giant' ? 6.4 : 1.75; arrow.userData.h = lerp(arrow.userData.h || high, high, min(1, dt * 8)); arrow.position.set(hx, arrow.userData.h + b * 0.45, hz); arrow.rotation.y = YAW + sin(time * 2.1) * 0.45; const s = hintK * 1.12; arrow.scale.set(s * (1.06 - b * 0.06), s * (0.92 + b * 0.1), s); }
+
+      market.end(); river.end(); hollow.end?.(); slabs.visible = nSlab > 0; cash.visible = nCash > 0; folk.visible = folk.count > 0; guests.visible = guests.count > 0; bits.visible = bits.count > 0; slabs.count = nSlab; slabs.instanceMatrix.needsUpdate = sKind.needsUpdate = true; cash.count = nCash; cash.instanceMatrix.needsUpdate = true; fxG.instanceCount = nFx; fxP.needsUpdate = fxA.needsUpdate = fxC.needsUpdate = true;
+
+      /* Camera, sun */
+      berth += ((shipOn ? 1 - ss(3, 8, Math.hypot(pl.x + 12.5, pl.z - 6.4)) : 0) - berth) * min(1, dt * 3); const ahead = 1.5 - berth * 4.6, inG = S.built.grove ? ss(-14.5, -20, pl.x) : 0; let gx = clamp(pl.x, S.built.hollow ? -41.4 : S.built.grove ? -28.4 : -14.5, 5.4) + UX * ahead + RX * berth * 1.4; let gz = clamp(pl.z, -7, lerp(S.built.ice ? 13 : 7, 4.6, inG)) + UZ * ahead + RZ * berth * 1.4; if (S.built.ice) { const q = ss(1.4, 5.6, pl.x) * ss(9.8, 11.6, pl.z); gx += q * 3; gz += q * 1.4; } /* near the waterfall the view moves on toward it */ if (first) { aim.set(gx, 0, gz); first = false; } else { const k = 1 - Math.exp(-dt * 5.5); aim.x += (gx - aim.x) * k; aim.z += (gz - aim.z) * k; }
+      camAt(aim.x, aim.z); cam.lookAt(aim.x, 0, aim.z); shake = max(0, shake - dt * 2.4); if (shake > 0 && !calm) { const q = shake * shake * 0.3; cam.position.x += sin(time * 61) * q; cam.position.y += sin(time * 73 + 1) * q; cam.position.z += sin(time * 53 + 2) * q; } cam.updateMatrixWorld();
+      { const a = Math.round((aim.dot(box.r) + box.x) / box.tx) * box.tx, b = Math.round((aim.dot(box.u) + box.y) / box.ty) * box.ty; sun.target.position.set(0, 0, 0).addScaledVector(box.r, a).addScaledVector(box.u, b); sun.position.copy(sun.target.position).addScaledVector(L, 60); }
+      flU.uC.value.set(aim.x, 4.6, aim.z); R.render(scene, cam);
+    };
+
+
+    const pt = new THREE.Vector3(), screen = (x, y, z) => { pt.set(x, y, z).project(cam); const X = (pt.x + 1) / 2 * vw, Y = (1 - pt.y) / 2 * vh; return { x: X, y: Y, on: pt.z < 1 && X >= 0 && Y >= 0 && X <= vw && Y <= vh }; };
+    setTheme(); return { render, resize, screen, info: R.info };
+  };
+}

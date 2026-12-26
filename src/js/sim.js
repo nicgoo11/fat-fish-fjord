@@ -13,6 +13,7 @@
     let nextId = 1, ev = []; // ev collects events until the next step() hands them over
     const emit = (type, more) => ev.push({ type, ...more });
 
+    const R0 = C.river.trawl;
     const fresh = () => ({
       time: 0,
       cash: 0,               // in the player's pocket
@@ -23,14 +24,19 @@
       skills: { boots: 0, arms: 0, pick: 0, net: 0, pack: 0, haggle: 0 },
       cashPile: [0, 0, 0],   // cash lying on each cash pad
       player: { x: 1.2, z: 2.6, heading: 0, speed: 0, moving: false, towing: 0, straining: false, carry: [],
-                wading: false, swing: 0, target: 0,
+                wading: false, swing: 0, target: 0, toss: 0, // toss: 1..0 while flying out of the hollow, butted by the moose
                 scoop: 0 }, // scoop: 0 = net at rest, else 0..1 through one dip in the lagoon (fish come up at 0.5)
       // swing: 0 = pick at rest, else 0..1 through one blow at block `target` (it lands at 0.5)
-      helpers: [],           // {id, role:'porter'|'hauler'|'breaker'|'netter'|'cook', x, z, heading, moving, towing, carry:[], swing, target, scoop}
+      helpers: [],           // {id, role:'porter'|'hauler'|'breaker'|'netter'|'cook'|'breaker2'|'forager', x, z, heading, moving, towing, carry:[], swing, target, scoop}
       fish: [],              // {id, kind, state:'leap'|'beached'|'towed'|'queued'|'cutting', x, y, z, heading, t, left, by}
-      ice: [],               // blocks: {id, size:'small'|'big', x, z, r, hp, max, fish:[kinds], loot, turn, hurt} hurt: seconds since the last blow
+      ice: [],               // blocks: {id, size:'small'|'big'|'giant', x, z, r, hp, max, fish:[kinds], loot, turn, hurt} hurt: seconds since the last blow
       tray: [],              // kinds, bottom to top
       school: 40,            // small fish in the lagoon right now, up to CFG.grove.lagoon.max
+      trawl: { on: false, x: R0.rack.x, z: R0.rack.z + 0.4, heading: 0, load: 0 }, // the drag net; load = fish in it, on = the otter pulls it
+      swarm: 60,             // fish in the river for the drag net, up to CFG.river.trawl.swarm
+      bales: [],             // kinds lying in the crate on the river bank
+      patches: C.hollow.patches.map(p => ({ x: p.x, z: p.z, n: C.hollow.perPatch, t: 0 })), // mushrooms standing in each patch
+      moose: null,           // {x, z, heading, moving, state:'walk'|'look'|'chase'|'smug'|'back', t, see: 0..1 how sure it is of having seen the otter}
       grill: { raw: [], done: [], t: 0 }, // kinds waiting on the grill, kinds ready on the board, 0..1 through the one being cooked
       gifts: [],             // presents to pick up: {id, x, z, big, look, age}
       bear: null,            // {x, z, heading, moving, state:'come'|'wait'|'happy'|'raid'|'leave', want, got, t}
@@ -39,11 +45,11 @@
       rush: 0,               // seconds left of a hungry rush
       nextRush: 60,
       offline: 0,            // cash earned while away, shown once
-      stats: { fish: 0, slabs: 0, served: 0, gold: 0, ice: 0, scooped: 0, gifts: 0, bears: 0, grilled: 0 }
+      stats: { fish: 0, slabs: 0, served: 0, gold: 0, ice: 0, scooped: 0, gifts: 0, bears: 0, grilled: 0, giants: 0, bales: 0, shrooms: 0, caught: 0 }
     });
 
     const s = fresh();
-    let leapT = 1.2, sawT = 0, pickT = 0, dropT = 0, serveT = [0, 0, 0], cashierT = 0, payTick = 0, fullT = 0, hookT = 0, paying = false, goal = '', rawT = 0, richT = 0, iceT = 0, bankT = 0, giftT = 0, bearT = 0, netAcc = 0;
+    let leapT = 1.2, sawT = 0, pickT = 0, dropT = 0, serveT = [0, 0, 0], cashierT = 0, payTick = 0, fullT = 0, hookT = 0, paying = false, goal = '', rawT = 0, richT = 0, iceT = 0, bankT = 0, giantT = 0, giftT = 0, bearT = 0, netAcc = 0, rackT = 0, shroomT = 0, tossFrom = null;
     let rate = 0, soldWindow = 0, windowT = 0; // cash per second, for earnings while away
 
     const cost = b => Math.round(b.cost * Math.pow(FJ.COST_PER_HARBOR, s.harbor));
@@ -58,7 +64,8 @@
     const pickPower = () => 1 + s.skills.pick * 0.35; // damage per blow
     const netPower = () => 1 + s.skills.net * 0.4;   // fish per dip
     const R = C.river, G = C.grove, L = G.lagoon;
-    const minX = () => s.built.grove ? G.x0 : s.built.yard ? C.westX0 : C.yard.x0;
+    const H = C.hollow, M = H.moose, T0 = R.trawl;
+    const minX = () => s.built.hollow ? H.x0 : s.built.grove ? G.x0 : s.built.yard ? C.westX0 : C.yard.x0;
 
     // Solid boxes: [cx, cz, half width, half depth, slip]. With slip, walking straight into one slides the player round it.
     const solids = () => {
@@ -69,6 +76,7 @@
       if (s.built.counter2) a.push([C.counters[1].x, C.counters[1].z, C.counters[1].w / 2, 0.45]);
       if (s.built.smoke) a.push([-12.5, 2.4, 1.7, 1.4, 1]);
       if (s.built.grove) a.push([C.counters[2].x, C.counters[2].z, C.counters[2].w / 2, 0.45]);
+      if (s.built.hollow) a.push([H.x1, (H.gateZ + C.yard.z1) / 2, 0.5, (C.yard.z1 - H.gateZ) / 2, 1]); // the rocks beside the gate
       if (s.built.grill) a.push([G.grill.x, G.grill.z, G.grill.w / 2, G.grill.d / 2, 1]);
       return a;
     };
@@ -171,28 +179,28 @@
       const T = tier(), any = Math.random;
       size = size || (any() < 0.38 ? 'big' : 'small');
       // Ice holds better fish than the shore does at the same stage.
-      const fish = size === 'small' ? [T === 0 ? (any() < 0.45 ? 'tuna' : 'salmon') : T === 1 ? 'tuna' : any() < 0.5 ? 'glacier' : 'tuna']
+      const fish = size === 'giant' ? [T === 2 ? 'glacier' : 'tuna', T ? 'glacier' : 'tuna', any() < 0.35 ? 'gold' : T === 2 ? 'glacier' : 'tuna'] : size === 'small' ? [T === 0 ? (any() < 0.45 ? 'tuna' : 'salmon') : T === 1 ? 'tuna' : any() < 0.5 ? 'glacier' : 'tuna']
         : [T === 2 ? 'glacier' : 'tuna', T === 0 ? 'salmon' : T === 1 ? (any() < 0.4 ? 'glacier' : 'tuna') : 'glacier'];
       if (any() < 0.1) fish[0] = 'gold';
-      const k = R[size];
-      s.ice.push({ id: nextId++, size, x, z: R.z0 + 1.5 + any() * (R.z1 - R.z0 - 2.9), r: k.r, hp: k.hp, max: k.hp, fish, loot: any() < (size === 'big' ? 0.65 : 0.12), turn: any() * 6.28, hurt: 9 });
+      const k = R[size], hp = size === 'giant' ? k.hp * (1 + 0.35 * s.harbor) : k.hp;
+      s.ice.push({ id: nextId++, size, x, z: R.z0 + 1.5 + any() * (R.z1 - R.z0 - 2.9), r: k.r, hp, max: hp, fish, loot: any() < (size === 'giant' ? 1 : size === 'big' ? 0.65 : 0.12), turn: any() * 6.28, hurt: 9 });
     };
     const bankFish = () => s.fish.reduce((n, f) => n + (f.from && (f.state === 'leap' || f.state === 'beached') ? 1 : 0), 0);
     const strike = (b, power, helper) => {
       b.hp -= power; b.hurt = 0;
       if (b.hp > 0.001) return emit('chip', { x: b.x, z: b.z, id: b.id, size: b.size, k: b.hp / b.max, helper });
-      s.ice.splice(s.ice.indexOf(b), 1); s.stats.ice++;
+      s.ice.splice(s.ice.indexOf(b), 1); s.stats.ice++; if (b.size === 'giant') s.stats.giants++;
       emit('shatter', { x: b.x, z: b.z, id: b.id, size: b.size, fish: b.fish, helper });
       b.fish.forEach((kind, i) => {
         const taken = l => s.fish.some(f => f.slot === l && (f.state === 'leap' || f.state === 'beached'));
         const open = R.bank.filter(l => !taken(l)).sort((a, c) => Math.abs(a.x - b.x) - Math.abs(c.x - b.x))[0];
-        const slot = open || { x: clamp(b.x + (Math.random() - 0.5) * 3, R.x0 + 2, 4.5), z: 9.3 };
+        const slot = open || { x: clamp(b.x + (Math.random() - 0.5) * 3, -1.6, 3.6), z: 9.3 };
         if (kind === 'gold') emit('gold', { x: b.x, z: b.z });
         s.stats.fish++;
         s.fish.push({ id: nextId++, kind, state: 'leap', x: b.x, y: 0, z: b.z, heading: -Math.PI / 2, t: -i * 0.12, left: FISH[kind].slabs, by: 0, slot, from: { x: b.x, z: b.z } });
       });
       if (b.loot) {
-        const amount = Math.round(18 * priceOf(['salmon', 'tuna', 'glacier'][tier()]));
+        const amount = Math.round((b.size === 'giant' ? 60 : 18) * priceOf(['salmon', 'tuna', 'glacier'][tier()]));
         s.cash += amount; s.earned += amount; emit('treasure', { x: b.x, z: b.z, amount });
       }
     };
@@ -212,8 +220,11 @@
       if (!s.built.ice) { p.swing = 0; return; }
       if (iceT === 0 && !s.ice.length) { addBlock(-3.4, 'small'); addBlock(0.4, 'big'); addBlock(4.4, 'small'); } // the river opens with something to smash
       iceT += dt;
-      if (iceT > R.every && s.ice.length < R.max) { iceT = 0.001; addBlock(R.x0 - 2.2); }
-      for (const b of s.ice) { b.x += R.flow * dt * (b.size === 'big' ? 0.8 : 1); b.hurt += dt; b.turn += dt * 0.12; }
+      if (iceT > R.every && s.ice.filter(b => b.size !== 'giant').length < R.max) { iceT = 0.001; addBlock(R.x0 - 2.2); }
+      // Now and then a giant one, while the otter is not away at the market.
+      if ((s.built.porter || s.harbor) && p.x > C.westX0 && !s.ice.some(b => b.size === 'giant')) giantT += dt;
+      if (giantT > (s.stats.giants ? R.giant.every : R.giant.first)) { giantT = 0; addBlock(R.x0 - 2.6, 'giant'); const b = s.ice[s.ice.length - 1]; emit('giant', { x: b.x, z: b.z, id: b.id }); }
+      for (const b of s.ice) { b.x += R.flow * dt * (b.size === 'giant' ? 0.6 : b.size === 'big' ? 0.8 : 1); b.hurt += dt; b.turn += dt * 0.12; }
       for (let i = 0; i < s.ice.length; i++) for (let j = i + 1; j < s.ice.length; j++) {
         const a = s.ice[i], b = s.ice[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, gap = a.r + b.r + 0.1 - d;
         if (gap > 0) { const m = gap / d * Math.min(0.5, dt * 5); a.x -= dx * m; a.z -= dz * m; b.x += dx * m; b.z += dz * m; }
@@ -222,14 +233,18 @@
         const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz) || 1, gap = b.r + C.player.r - d;
         if (gap > 0) { p.x += dx / d * gap * 0.8; p.z += dz / d * gap * 0.8; b.x -= dx / d * gap * 0.2; b.z -= dz / d * gap * 0.2; collide(p, C.player.r); }
         b.z = clamp(b.z, R.z0 + b.r * 0.8, R.z1 - b.r * 0.5);
+        if (s.built.boom) b.x = Math.min(b.x, R.boom - b.r);
       }
-      s.ice = s.ice.filter(b => b.x < C.yard.x1 + 5);
+      s.ice = s.ice.filter(b => { // over the edge
+        if (b.x < R.falls) return true;
+        emit('ice-fall', { x: b.x, z: b.z, id: b.id, size: b.size }); return false;
+      });
 
       bankT -= dt;
       const room = bankFish() < 6;
-      if (p.towing || !room) {
+      if (p.towing || s.trawl.on || !room) {
         p.swing = 0; p.target = 0;
-        if (!room && !p.towing && bankT <= 0 && s.ice.some(b => dist(b, p) - b.r < 1)) { bankT = 3; emit('bank-full', { x: p.x, z: p.z }); }
+        if (!room && !p.towing && !s.trawl.on && bankT <= 0 && s.ice.some(b => dist(b, p) - b.r < 1)) { bankT = 3; emit('bank-full', { x: p.x, z: p.z }); }
       } else swingAt(p, 0.95, pickPower(), dt, false);
     };
 
@@ -252,7 +267,7 @@
       const wet = inLagoon(p); if (wet) p.wading = true;
 
       // Scooping, for the player: by itself in or right beside the lagoon, while there is room on the back.
-      if (inLagoon(p, 0.7) && !p.towing && p.carry.length < capacity() && s.school >= 1) {
+      if (inLagoon(p, 0.7) && !p.towing && !p.toss && p.carry.length < capacity() && s.school >= 1) {
         const n = dip(p, netPower(), capacity() - p.carry.length, dt);
         if (n) { for (let i = 0; i < n; i++) p.carry.push('herring'); s.stats.scooped += n; emit('scoop', { x: p.x, z: p.z, n, total: p.carry.length }); }
       } else {
@@ -320,21 +335,100 @@
       if (s.bear) { const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz) || 1, gap = 1.15 - d; if (gap > 0) { p.x += dx / d * gap; p.z += dz / d * gap; collide(p, C.player.r); } }
     };
 
+    // ---- Drag net ----
+    const stepTrawl = dt => {
+      const p = s.player, n = s.trawl;
+      if (!s.built.trawl) return;
+      s.swarm = Math.min(T0.swarm, s.swarm + T0.regrow * dt);
+      if (!n.on) {
+        rackT = !p.towing && !p.toss && dist(p, T0.rack) < T0.rack.r ? rackT + dt : 0;
+        if (rackT > 0.3 && n.free !== false) { rackT = 0; n.on = true; n.x = p.x + 0.6; n.z = p.z + 0.5; emit('trawl-take', { x: p.x, z: p.z }); }
+        if (dist(p, T0.rack) > T0.rack.r + 0.8) n.free = true;
+        if (s.bales.length && dist(p, T0.crate) < T0.crate.r + 0.35 && pickT <= 0) {
+          if (p.carry.length < capacity()) { p.carry.push(s.bales.pop()); pickT = 0.11; emit('pickup', { x: p.x, z: p.z, n: p.carry.length }); }
+          else if (fullT <= 0) { fullT = 2.5; emit('full', { x: p.x, z: p.z }); }
+        }
+        return;
+      }
+      const back = () => { n.on = false; n.free = false; n.x = T0.rack.x; n.z = T0.rack.z + 0.4; n.heading = 0; };
+      if (p.z < C.yard.z1 + 0.15) { back(); return emit('trawl-drop', { x: p.x, z: p.z }); } // it stays at the river, with what is in it
+      const L1 = 1.9, dx = n.x - p.x, dz = n.z - p.z, d = Math.hypot(dx, dz) || 1, ox = n.x, oz = n.z;
+      if (d > L1) { n.x = p.x + dx / d * L1; n.z = p.z + dz / d * L1; }
+      n.heading = turn(n.heading, Math.atan2(p.x - n.x, p.z - n.z), Math.min(1, dt * 8));
+      const max = trawlMax(), way = Math.hypot(n.x - ox, n.z - oz);
+      if (n.z > R.z0 + 0.2 && n.load < max) { const got = Math.min(way * (3.1 + s.skills.net * 0.35), max - n.load, s.swarm); n.load += got; s.swarm -= got; if (n.load >= max) emit('trawl-full', { x: n.x, z: n.z }); }
+      if (dist(p, T0.crate) < T0.crate.r + 0.2 && n.load >= 4) {
+        const bales = Math.max(1, Math.round(n.load / T0.perBale)), fit = Math.min(bales, T0.cap - s.bales.length);
+        if (fit <= 0) { if (fullT <= 0) { fullT = 3; emit('crate-full', { x: T0.crate.x, z: T0.crate.z }); } back(); return; } // take some bales out first; the net keeps its fish
+        for (let i = 0; i < fit; i++) s.bales.push('bale');
+        s.stats.bales += fit; n.load = fit < bales ? n.load - fit * T0.perBale : 0; back(); // what does not fit stays in the net
+         emit('trawl-in', { x: T0.crate.x, z: T0.crate.z, n: fit });
+      }
+    };
+    const trawlMax = () => 44 + s.skills.net * 6;
+
+    // ---- Mushroom hollow ----
+    const inHollow = o => s.built.hollow && o.x < H.x1 - 0.4;
+    const stepHollow = dt => {
+      const p = s.player;
+      if (p.toss) { // flying back to the gate in a high arc
+        p.toss = Math.max(0, p.toss - dt / 0.75); const k = 1 - p.toss;
+        p.x = tossFrom.x + (H.gate.x + 1.7 - tossFrom.x) * k; p.z = tossFrom.z + (H.gate.z - tossFrom.z) * k; p.moving = false; p.speed = 0;
+        if (!p.toss) emit('tossed', { x: p.x, z: p.z });
+      }
+      if (!s.built.hollow) return;
+      for (const q of s.patches) if (q.n < H.perPatch) { q.t += dt; if (q.t > H.grow) { q.t = 0; q.n++; } }
+      shroomT -= dt;
+      const here = inHollow(p) && !p.toss;
+      if (here && !p.towing && shroomT <= 0) {
+        const q = s.patches.find(q => q.n && dist(q, p) < 1.7);
+        if (q && p.carry.length < capacity()) { q.n--; q.t = 0; shroomT = 0.17; p.carry.push('shroom'); s.stats.shrooms++; emit('shroom', { x: q.x, z: q.z, patch: s.patches.indexOf(q), n: p.carry.length }); }
+        else if (q && fullT <= 0) { fullT = 3; emit('full', { x: p.x, z: p.z }); }
+      }
+
+      const m = s.moose || (s.moose = { x: M.round[0].x, z: M.round[0].z, heading: -1, moving: false, state: 'walk', t: 0, see: 0, to: 1 });
+      m.t += dt;
+      const go = (x, z, speed, stop = 0.15) => {
+        const dx = x - m.x, dz = z - m.z, d = Math.hypot(dx, dz); if (d <= stop) { m.moving = false; return true; }
+        m.moving = true; m.heading = turn(m.heading, Math.atan2(dx, dz), Math.min(1, dt * (m.state === 'chase' ? 7 : 2.6))); const k = Math.min(d, speed * dt); m.x += dx / d * k; m.z += dz / d * k; return false;
+      };
+      const next = state => { m.state = state; m.t = 0; };
+      const d = dist(p, m); let off = Math.atan2(p.x - m.x, p.z - m.z) - m.heading; off = Math.atan2(Math.sin(off), Math.cos(off));
+      if (m.state === 'walk' || m.state === 'look') {
+        const lit = here && (d < M.sight && Math.abs(off) < M.half || d < 1.25);
+        const was = m.see; m.see = clamp(m.see + (lit ? dt / M.notice : -dt * 0.9), 0, 1);
+        if (lit && !was) emit('moose-huh', { x: m.x, z: m.z });
+        if (m.see >= 1) { next('chase'); emit('moose-chase', { x: m.x, z: m.z }); }
+        else if (m.see > 0.05) m.moving = false; // it stops and stares
+        else if (m.state === 'look') { m.moving = false; m.heading += Math.sin(m.t * 2.4) * dt * 0.9; if (m.t > M.rest) { m.to = (m.to + 1) % M.round.length; next('walk'); } }
+        else if (go(M.round[m.to].x, M.round[m.to].z, M.speed)) next('look');
+      } else if (m.state === 'chase') {
+        // A shade slower than the otter: run for the gate and it gives up.
+        if (!here || m.t > M.chase) { m.see = 0; next('back'); emit('moose-lost', { x: m.x, z: m.z }); }
+        else if (go(p.x, p.z, walkSpeed() * 0.92, 0) || d < 1.25) {
+          const n = Math.ceil(p.carry.filter(k => k === 'shroom').length / 2);
+          for (let i = 0; i < n; i++) p.carry.splice(p.carry.lastIndexOf('shroom'), 1);
+          tossFrom = { x: p.x, z: p.z }; p.toss = 1; s.stats.caught++; m.see = 0; next('smug'); emit('moose-butt', { x: p.x, z: p.z, n });
+        }
+      } else if (m.state === 'smug') { m.moving = false; if (m.t > 1.8) next('back'); }
+      else if (go(M.round[m.to].x, M.round[m.to].z, M.speed * 1.2)) next('look');
+    };
+
     // Which counter should a carrier serve? The one with the least stock; on a tie, not the one served last.
     // The market stall is not on the porter's round.
     const yardCounters = () => s.built.counter2 ? [0, 1] : [0];
-    const isRaw = k => !FISH[k].grilled;
+    const isRaw = k => !FISH[k].grilled && !FISH[k].noGrill;
     const openCounters = () => s.built.grove ? [...yardCounters(), 2] : yardCounters();
     const neediest = last => yardCounters().sort((a, b) => s.stock[a].length - s.stock[b].length || (a === last) - (b === last))[0];
 
     const stepPlayer = (dt, input) => {
-      const p = s.player, mag = Math.min(1, Math.hypot(input.x, input.z));
+      const p = s.player, mag = p.toss ? 0 : Math.min(1, Math.hypot(input.x, input.z));
       const f = s.fish.find(f => f.state === 'towed' && f.by === 'player');
-      const share = (f ? towShare(FISH[f.kind].weight) : 1) * (p.wading ? s.built.grove && p.x < C.westX0 ? L.wade : R.wade : 1);
+      const share = (f ? towShare(FISH[f.kind].weight) : s.trawl.on ? towShare(0.7 + s.trawl.load / 22) : 1) * (p.wading ? s.built.grove && p.x < C.westX0 ? L.wade : R.wade : 1);
       const v = mag > 0.08 ? walkSpeed() * share * Math.min(1, mag * 1.15) : 0;
       p.speed += (v - p.speed) * Math.min(1, dt * 14);
       p.moving = mag > 0.08;
-      p.straining = !!f && p.moving && share < 0.55;
+      p.straining = (!!f || s.trawl.on) && p.moving && share < 0.55;
       p.towing = f ? f.id : 0;
       if (p.moving) {
         const n = Math.hypot(input.x, input.z);
@@ -355,7 +449,7 @@
           return d < FISH[f.kind].girth + 0.75;
         });
         // Walking past does not hook it, only going to it or waiting by it. Nor does standing on a pad that is being paid for.
-        hookT = near && toward && !paying ? hookT + dt : 0;
+        hookT = near && toward && !paying && !s.trawl.on && !p.toss ? hookT + dt : 0;
         if (hookT > 0.25) { hookT = 0; near.state = 'towed'; near.by = 'player'; p.towing = near.id; emit('tow', { x: near.x, z: near.z, kind: near.kind }); }
       }
 
@@ -379,7 +473,7 @@
 
       // Build pads: stand still-ish on one and the cash pours in.
       payTick -= dt;
-      const pad = pads().find(b => Math.hypot(p.x - b.x, p.z - b.z) < 1.15);
+      const pad = !p.toss && !s.trawl.on && pads().find(b => Math.hypot(p.x - b.x, p.z - b.z) < 1.15);
       s.onPad = pad ? pad.id : '';
       paying = !!pad && (s.cash >= 1 || s.cash >= pad.cost - pad.paid - 0.01) && !(p.moving && p.speed > walkSpeed() * share * 0.6);
       if (paying) {
@@ -395,9 +489,9 @@
       s.cash += amount; emit('collect', { x: C.cash[i].x, z: C.cash[i].z, amount, auto, pile: i });
     };
 
-    const ROLES = ['porter', 'hauler', 'breaker', 'netter', 'cook'];
+    const ROLES = ['porter', 'hauler', 'breaker', 'netter', 'cook', 'breaker2', 'forager'];
     const hire = role => {
-      const at = { porter: { x: -5.6, z: -2.4 }, hauler: { x: 1.5, z: 6.4 }, breaker: { x: -4.4, z: 9.4 }, netter: { x: -22.6, z: 0.6 }, cook: { x: -18.3, z: -3.2 } }[role];
+      const at = { porter: { x: -5.6, z: -2.4 }, hauler: { x: 1.5, z: 6.4 }, forager: { x: -34.8, z: -4.9 }, breaker: { x: -2.2, z: 9.6 }, breaker2: { x: 2.6, z: 9.6 }, netter: { x: -22.6, z: 0.6 }, cook: { x: -18.3, z: -3.2 } }[role];
       s.helpers.push({ id: nextId++, role, ...at, heading: 0, moving: false, towing: 0, carry: [], wait: 0, swing: 0, target: 0, scoop: 0 });
     };
 
@@ -409,7 +503,7 @@
       collide(s.player, C.player.r);
     };
 
-    const restart = () => { leapT = 1.2; sawT = 0; serveT = [0, 0, 0]; iceT = giftT = bearT = netAcc = 0; };
+    const restart = () => { leapT = 1.2; sawT = 0; serveT = [0, 0, 0]; iceT = giantT = giftT = bearT = netAcc = rackT = shroomT = 0; tossFrom = null; };
     const sail = () => {
       const keep = { cash: s.cash, earned: s.earned, harbor: s.harbor + 1, skills: s.skills, stats: s.stats };
       Object.assign(s, fresh(), keep); restart();
@@ -437,11 +531,13 @@
             if (s.tray.length && h.carry.length < C.porter.cap) { h.carry.push(s.tray.pop()); h.wait = 0.12; h.idle = 0; }
             else { h.idle = (h.idle || 0) + dt; if (h.carry.length && (h.carry.length >= C.porter.cap || h.idle > 0.8)) { h.goal = 'sell'; h.counter = neediest(h.counter); h.idle = 0; } }
           }
-        } else if (h.role === 'breaker') {
-          // Works the middle of the river, and rests while the bank is crowded.
-          const b = bankFish() < 4 && s.ice.filter(b => b.x > R.x0 + 0.6 && b.x < C.yard.x1 - 1).sort((a, c) => dist(a, h) - dist(c, h))[0];
-          if (!b) { h.swing = 0; walkTo(h, -4.4, 9.6, C.porter.speed * 0.7, dt, 0.3); }
-          else if (dist(b, h) - b.r > 0.75) { h.swing = 0; walkTo(h, b.x, b.z - b.r - 0.5, C.porter.speed * 0.7, dt, 0.1); }
+        } else if (h.role === 'breaker' || h.role === 'breaker2') {
+          // Works the middle of the river, and rests while the bank is crowded. Two of them share out the blocks. A giant one is the otter's
+          // to smash; they only lend a hand when it nears the waterfall.
+          const other = s.helpers.find(o => o !== h && o.role.startsWith('breaker') && o.target);
+          const b = bankFish() < 4 && s.ice.filter(b => b.x > R.x0 + 0.6 && b.x < C.yard.x1 - 0.6 && (b.size === 'giant' ? b.x > 2.5 : !other || other.target !== b.id)).sort((a, c) => dist(a, h) - dist(c, h))[0];
+          if (!b) { h.swing = 0; h.target = 0; walkTo(h, h.role === 'breaker' ? -2.2 : 2.6, 9.6, C.porter.speed * 0.7, dt, 0.3); }
+          else if (dist(b, h) - b.r > 0.75) { h.swing = 0; h.target = b.id; walkTo(h, b.x, b.z - b.r - 0.5, C.porter.speed * 0.7, dt, 0.1); }
           else { h.moving = false; swingAt(h, 0.9, 1 + s.harbor * 0.5, dt * 0.7, true); }
         } else if (h.role === 'netter') {
           // Fills a small stack at the near shore of the lagoon, then takes it to the grill, or to the stall while there is none.
@@ -462,6 +558,25 @@
             for (let i = 0; i < n; i++) h.carry.push('herring');
             if (n) emit('scoop', { x: h.x, z: h.z, n, total: h.carry.length, helper: true });
             if (h.carry.length >= C.porter.cap) { h.goal = s.built.grill ? 'grill' : 'sell'; h.scoop = 0; }
+          }
+        } else if (h.role === 'forager') {
+          // Goes round the patches, then to the grill or the stall; always through the gate in the rocks.
+          const to = (x, z, stop) => {
+            const west = h.x < H.x1, goalWest = x < H.x1;
+            if (west !== goalWest) { const gx = H.x1 + (west ? 1.2 : -1.2); if (Math.abs(h.z - H.gate.z) > 0.8 && Math.abs(h.x - H.x1) > 0.7) { walkTo(h, H.x1 + (west ? -1.2 : 1.2), H.gate.z, C.porter.speed * 0.85, dt, 0.3); return false; } walkTo(h, gx, H.gate.z, C.porter.speed * 0.85, dt, 0.1); return false; }
+            return walkTo(h, x, z, C.porter.speed * 0.85, dt, stop);
+          };
+          if (h.goal === 'sell') {
+            const grill = s.built.grill && s.grill.raw.length < G.grill.cap - 8, c = grill ? { x: G.grill.in.x - 0.4, z: G.grill.in.z - 0.5 } : { x: C.counters[2].x - 0.9, z: C.counters[2].z + 1.15 };
+            if (to(c.x, c.z, 0.4) && h.wait <= 0) {
+              const box = grill ? s.grill.raw : s.stock[2], cap = grill ? G.grill.cap : C.counters[2].cap;
+              if (h.carry.length && box.length < cap) { box.push(h.carry.pop()); h.wait = 0.12; emit(grill ? 'grill-in' : 'drop', { x: c.x, z: c.z, kind: 'shroom', counter: 2, helper: true }); }
+              else if (!h.carry.length) h.goal = '';
+            }
+          } else {
+            const q = s.patches[h.patch || 0];
+            if (!q.n || h.carry.length >= C.porter.cap) { if (h.carry.length >= C.porter.cap) h.goal = 'sell'; else { const best = s.patches.reduce((a, b, i) => b.n > s.patches[a].n ? i : a, 0); h.patch = best; if (!s.patches[best].n) h.moving = false; } }
+            else if (to(q.x + 1.1, q.z - Math.sign(q.z) * 0.7, 0.3) && h.wait <= 0) { q.n--; q.t = 0; h.carry.push('shroom'); h.wait = 0.55; emit('shroom', { x: q.x, z: q.z, patch: h.patch || 0, n: h.carry.length, helper: true }); }
           }
         } else if (h.role === 'cook') {
           if (h.goal === 'sell') {
@@ -527,7 +642,7 @@
 
     const step = (dt, input = { x: 0, z: 0 }) => {
       dt = Math.min(dt, 0.1); s.time += dt;
-      stepPlayer(dt, input); stepIce(dt); stepMarket(dt); stepFish(dt); stepHelpers(dt); stepCustomers(dt);
+      stepPlayer(dt, input); stepIce(dt); stepTrawl(dt); stepMarket(dt); stepHollow(dt); stepFish(dt); stepHelpers(dt); stepCustomers(dt);
       if (s.rush > 0) { s.rush -= dt; if (s.rush <= 0) { s.rush = 0; s.nextRush = C.rushEvery; emit('rush-end'); } }
       else if (s.built.saw2) { s.nextRush -= dt; if (s.nextRush <= 0) { s.rush = C.rushLen; emit('rush-start'); } }
       richT = pads().some(b => s.cash >= b.cost - b.paid) ? richT + dt : 0;
@@ -541,11 +656,17 @@
     };
     const nextJob = () => {
       const p = s.player, open = pads();
+      if (s.moose && s.moose.state === 'chase' && inHollow(p)) return { key: 'run', x: H.gate.x + 1.2, z: H.gate.z, text: 'Run for the gate!' };
       if (s.built.ice && !s.stats.ice && !p.towing && !p.carry.length && s.ice.length) { // the first block, whenever the river opens
         const b = s.ice.slice().sort((a, c) => Math.abs(a.x) - Math.abs(c.x))[0];
         return { key: 'ice', x: b.x, z: b.z, text: 'Wade in and smash the ice' };
       }
-      if (s.bear && s.bear.state === 'wait' && p.x < C.westX0) return { key: 'bear', x: s.bear.x, z: s.bear.z, text: p.carry.length ? 'Feed the hungry bear' : 'The bear is hungry: fetch it some fish' };
+      const giant = s.stats.giants < 2 && !p.towing && p.x > C.westX0 && s.ice.find(b => b.size === 'giant' && b.x > R.x0);
+      if (giant) return { key: 'giant', x: giant.x, z: giant.z, text: s.built.boom ? 'Smash the giant ice block' : 'Smash it before the waterfall' };
+      if (s.trawl.on) return s.trawl.load >= trawlMax() * 0.6 || s.trawl.load > 8 && p.x < -1 ? { key: 'trawl', x: T0.crate.x, z: T0.crate.z, text: 'Pull the net to the crate' } : { key: 'trawl', x: -1, z: 12.6, text: 'Pull the net upstream' };
+      if (s.built.trawl && !s.stats.bales && !p.towing && !p.carry.length) return { key: 'trawl', x: T0.rack.x, z: T0.rack.z, text: 'Take the drag net' };
+      if (s.built.hollow && !s.stats.shrooms && !p.towing && p.carry.length < capacity()) return { key: 'shroom', x: s.patches[4].x, z: s.patches[4].z + 1, text: 'Pick mushrooms, stay out of the light' };
+      if (s.bear && s.bear.state === 'wait' && p.x < C.westX0 && !inHollow(p)) return { key: 'bear', x: s.bear.x, z: s.bear.z, text: p.carry.length ? 'Feed the hungry bear' : 'The bear is hungry: fetch it some fish' };
       if (s.built.grove && !s.stats.scooped && !p.towing && p.carry.length < capacity()) return { key: 'lagoon', x: L.x + L.rx - 0.6, z: L.z - 0.5, text: 'Wade in and scoop up fish' };
       if (s.built.grill && s.stats.grilled < 12 && !p.towing) {
         if (p.carry.some(k => FISH[k].grilled)) return { key: 'market', x: C.counters[2].x, z: C.counters[2].z + 1, text: 'Sell the hot fish at the stall' };
@@ -581,13 +702,13 @@
     };
 
     // Slabs in a save: one letter each, a capital when grilled. Older saves hold lists of names instead.
-    const LETTER = { salmon: 's', tuna: 't', glacier: 'c', gold: 'g', herring: 'h' }, KIND = {};
-    Object.keys(LETTER).forEach(k => { KIND[LETTER[k]] = k; KIND[LETTER[k].toUpperCase()] = 'g-' + k; });
+    const LETTER = { salmon: 's', tuna: 't', glacier: 'c', gold: 'g', herring: 'h', shroom: 'm', bale: 'b' }, KIND = {};
+    Object.keys(LETTER).forEach(k => { KIND[LETTER[k]] = k; if (FISH['g-' + k]) KIND[LETTER[k].toUpperCase()] = 'g-' + k; });
     const short = list => list.map(k => FISH[k].grilled ? LETTER[FISH[k].raw].toUpperCase() : LETTER[k]).join('');
     const save = () => ({
       v: 1, at: Date.now(), cash: s.cash + s.cashPile.reduce((a, b) => a + b, 0), earned: s.earned, harbor: s.harbor, built: { ...s.built }, paid: { ...s.paid },
       skills: { ...s.skills }, stats: { ...s.stats }, rate,
-      goods: { tray: short(s.tray), carry: short(s.player.carry), stock: s.stock.map(short), raw: short(s.grill.raw), done: short(s.grill.done) }
+      goods: { tray: short(s.tray), carry: short(s.player.carry), stock: s.stock.map(short), raw: short(s.grill.raw), done: short(s.grill.done), bales: s.bales.length }
     });
     const num = (v, d = 0) => Number.isFinite(v) && v >= 0 ? Math.min(v, 1e60) : d;
     if (saved && saved.v === 1) {
@@ -598,6 +719,7 @@
       const kinds = (list, max) => typeof list === 'string' ? [...list].map(l => KIND[l]).filter(Boolean).slice(0, max) : Array.isArray(list) ? list.filter(k => typeof k === 'string' && Object.hasOwn(FISH, k)).slice(0, max) : [];
       s.tray = kinds(saved.goods?.tray, trayCap()); s.player.carry = kinds(saved.goods?.carry, capacity());
       s.grill.raw = kinds(saved.goods?.raw, G.grill.cap).filter(isRaw); s.grill.done = kinds(saved.goods?.done, G.grill.cap);
+      s.bales = Array(Math.min(T0.cap, Math.floor(num(saved.goods?.bales)))).fill('bale');
       s.stock = C.counters.map((c, i) => kinds(saved.goods?.stock?.[i], c.cap));
       ROLES.forEach(r => { if (s.built[r]) hire(r); });
       const away = (now - num(saved.at, now)) / 1000;
@@ -606,7 +728,7 @@
     }
 
     return {
-      state: s, step, hint, pads, cost, skillCost, buySkill, save, capacity, walkSpeed, priceOf, cutTime, pickPower, netPower, marketPrice, inLagoon, trayCap,
+      state: s, step, hint, pads, cost, skillCost, buySkill, save, capacity, walkSpeed, priceOf, cutTime, pickPower, netPower, marketPrice, inLagoon, trayCap, trawlMax,
       earnRate: () => rate, reset: () => { Object.assign(s, fresh()); restart(); rate = 0; emit('harbor', { harbor: 0, name: FJ.HARBORS[0].name, reset: true }); }
     };
   };

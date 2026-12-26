@@ -57,7 +57,9 @@
     };
     addEventListener('resize', fit); fit();
 
-    const snap = () => ({ ...sim.save(), epoch });
+    // Each save is stamped later than the one it grew from, even when another device's clock runs ahead of this one.
+    let stamp = kept?.at || 0;
+    const snap = () => ({ ...sim.save(), epoch, at: stamp = Math.max(Date.now(), stamp + 1) });
     const save = game.save = () => { if (!leaving) store(snap()); };
     // Take over a save from somewhere else: write it, then reload into it.
     const adopt = other => { leaving = true; store(other); if (load()?.at === other.at) location.reload(); else leaving = false; };

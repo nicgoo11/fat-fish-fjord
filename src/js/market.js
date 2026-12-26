@@ -66,7 +66,7 @@ FJ.makeMarket = K => {
   const lane = (x, z) => z > -14.0 && abs(x + 20.6) < lerp(2.15, 1.9, clamp((-9 - z) / 4.5, 0, 1)) || z > -12.2 && abs(x + 30.6) < 1.5;
   const trees = (() => {
     const r = seeded(41), a = []; const free = (x, z, s) => { for (const t of a) if (hypot(t.x - x, t.z - z) < (t.s + s) * 0.62) return false; return true; };
-    const put = (x, z, s) => a.push({ x, z, s, y: landY(x, z) - 0.04, yaw: r() * TAU, ph: r(), star: z > -13.5 || r() < 0.55 ? 1 : 0, plain: z < -11.8 || x < -37 ? 1 : 0, haze: min(0.55, ss(-13, -25, z) * 0.42 + ss(-38, -44, x) * 0.35), back: z < -10.6 || x < -36.2, late: hypot(x + 17, z + 1) * 0.034, on: 0 });
+    const put = (x, z, s) => a.push({ x, z, s, y: landY(x, z) - 0.04, yaw: r() * TAU, ph: r(), star: z > -13.5 || r() < 0.55 ? 1 : 0, plain: z < -11.8 || x < -37 ? 1 : 0, haze: min(0.55, ss(-13, -25, z) * 0.42 + ss(-38, -44, x) * 0.35), back: z < -10.6 || x < -36.2, late: hypot(x + 17, z + 1) * 0.034, on: 0, hol: x < -32.7 && z > -11.7 || x < -34.3, gone: hypot(x + 32.6, z + 4.9) * 0.05 }); // hol: makes room when the mushroom hollow opens
     for (const [x, z, s] of [[-17.3, -10.2, 1.05], [-16.9, -12.4, 1.2], [-23.3, -9.7, 0.82], [-24.9, -9.6, 1.05], [-26.6, -9.8, 0.92], [-28.2, -9.6, 1.05], [-18.0, -11.6, 0.95], [-33.4, -9.6, 1.15], [-35.3, -7.2, 1.0], [-35.6, -4.4, 1.1], [-35.3, -1.8, 0.95], [-35.7, 0.8, 1.08], [-35.4, 3.5, 0.95], [-35.7, 6.2, 1.05], [-35.1, 8.9, 0.85], [-19.3, 10.3, 0.42], [-21.2, 10.7, 0.6], [-24.2, 10.4, 0.45], [-25.5, 10.8, 0.62], [-28.6, 10.3, 0.5], [-30.2, 10.7, 0.64], [-31.6, 10.2, 0.45], [-33.1, 10.6, 0.7]]) put(x, z, s);
     for (let t = 0; t < 14000 && a.length < 172; t++) { const x = lerp(-41, -13.4, r()), z = lerp(-23.5, 10.5, Math.pow(r(), 1.7)), north = z < -10.2, west = x < -36.6; if (!north && !west || lane(x, z) || x > -16.2 && z > -17 || seaD(x, z) > -1.4) continue; const deep = max(ss(-10, -14, z), ss(-36, -39, x)), s = lerp(1.0, 1.3, deep) + r() * 0.42; if (free(x, z, s)) put(x, z, s); }
     return a.sort((p, q) => q.z + q.x * -0.68 - p.z + p.x * 0.68); // near ones first, so that they hide the rest cheaply
@@ -83,7 +83,7 @@ FJ.makeMarket = K => {
   const hangLamp = (k, P, x, y, z, s) => k.at([x, y, z], null, s, () => { k.add(cyl(0.06, 0.19, 0.13, 8), RED, { p: [0, -0.1, 0], ao: 0 }); k.add(dome(0.12, 8, 3), P.snow, { p: [0, -0.06, 0], s: [1, 0.5, 1], ao: 0 }); k.add(cyl(0.13, 0.11, 0.2, 8), P.glow, { p: [0, -0.26, 0], part: 5, ao: 0 }); k.add(cyl(0.14, 0.1, 0.06, 8), RED, { p: [0, -0.39, 0], ao: 0 }); });
 
   const standing = P => { // one merged mesh for all of it
-    const k = new Kit(true), soft = new Kit(true), r = seeded(9), Z = 8.55, posts = 7, heapOf = (x, z, q, h, sq = 1) => soft.add(dome(1, 16, 5), P.snow, { p: [x, -0.06, z], s: [q, h, q * sq], ao: 0.1 });
+    const k = new Kit(true), soft = new Kit(true), west = new Kit(true), r = seeded(9), Z = 8.55, posts = 7, heapOf = (x, z, q, h, sq = 1, to = soft) => to.add(dome(1, 16, 5), P.snow, { p: [x, -0.06, z], s: [q, h, q * sq], ao: 0.1 });
     // South palisade with garlands and bows on the side one looks at
     for (let i = 0; i <= 39; i++) logUp(k, P, -17.6 - i * 0.4 + (r() - 0.5) * 0.05, Z + (r() - 0.5) * 0.06, 0.95 + r() * 0.28, 0.2 + r() * 0.025, -0.05, r() * 0.5);
     for (let i = 0; i < posts; i++) { const x = -17.8 - i * 2.56; logUp(k, P, x, Z + 0.02, 1.62, 0.25, -0.05, 0.3); bow(soft, x, 1.18, Z + 0.33, 1.05); if (i) garland(soft, P, [x + 2.36, 1.24, Z + 0.3], [x + 0.2, 1.24, Z + 0.3], 0.42, 5); }
@@ -91,10 +91,10 @@ FJ.makeMarket = K => {
     for (const z of [-4.35, 1.15]) { k.add(cyl(0.17, 0.21, 2.75, 10), P.wood, { p: [-17.1, 1.35, z], ao: 0.3 }); for (let i = 0; i < 4; i++) k.add(ring(0.195, 0.045, 5, 12), i & 1 ? P.cream : RED, { p: [-17.1, 0.62 + i * 0.5, z], r: [PI / 2, 0.16, 0], ao: 0 }); k.add(dome(0.27, 12, 5), P.snow, { p: [-17.1, 2.7, z], ao: 0.1 }); heapOf(-17.1, z, 0.6, 0.26); bow(k, -17.1, 2.42, z + 0.24, 1.1, 0); }
     garland(k, P, [-17.1, 2.55, -4.2], [-17.1, 2.55, 1.0], 0.3, 11, 0.1); k.add(starGeo(0.34, 0.15, 0.11), 0xffc928, { p: [-17.05, 2.06, -1.6], r: [-0.3, YAW, 0], part: 5, ao: 0 }); k.add(caps(0.035, 0.42, 2, 6), P.woodDark, { p: [-17.1, 2.3, 1.42], r: [PI / 2, 0, 0], ao: 0 }); hangLamp(k, P, -17.1, 2.28, 1.66, 1.15);
     // Snow banks along the north and the west
-    for (const [x, z, q, h] of [[-17.9, -9.0, 1.0, 0.5], [-24.0, -8.9, 1.15, 0.55], [-25.9, -9.1, 1.3, 0.7], [-28.2, -9.0, 1.2, 0.6], [-32.9, -8.6, 1.35, 0.75], [-34.0, -6.1, 1.4, 0.7], [-34.2, -3.4, 1.5, 0.85], [-34.0, -0.6, 1.4, 0.7], [-34.3, 2.2, 1.5, 0.8], [-34.1, 5.0, 1.4, 0.7], [-34.2, 7.8, 1.5, 0.75]]) heapOf(x, z, q, h, 0.8);
-    rock(k, P, -22.2, 11.0, 0.5, 2, -0.1); rock(k, P, -27.4, 11.3, 0.62, 6, -0.15); rock(k, P, -33.4, 10.9, 0.7, 9, -0.1); rock(k, P, -32.7, 4.3, 0.34, 4); rock(k, P, -32.5, 0.2, 0.42, 7); rock(k, P, -23.4, 6.9, 0.36, 3); rock(k, P, -24.0, 6.6, 0.24, 8);
-    for (const [x, z, h, s] of [[-24.9, -8.25, 2.1, 1], [-32.7, -7.6, 2.1, 1], [-33.2, 3.6, 2.2, 1], [-17.9, 8.2, 2.2, -1]]) lampPost(k, P, x, z, h, s);
-    cane(k, -23.35, -8.0, 1.75, -0.4, 0.1); cane(k, -18.0, -8.05, 1.6, PI + 0.3, 0.08); cane(k, -33.0, -4.9, 1.7, 0.4, -0.1);
+    for (const [x, z, q, h] of [[-17.9, -9.0, 1.0, 0.5], [-24.0, -8.9, 1.15, 0.55], [-25.9, -9.1, 1.3, 0.7], [-28.2, -9.0, 1.2, 0.6]]) heapOf(x, z, q, h, 0.8); for (const [x, z, q, h] of [[-32.9, -8.6, 1.35, 0.75], [-34.0, -6.1, 1.4, 0.7], [-34.2, -3.4, 1.5, 0.85], [-34.0, -0.6, 1.4, 0.7], [-34.3, 2.2, 1.5, 0.8], [-34.1, 5.0, 1.4, 0.7], [-34.2, 7.8, 1.5, 0.75]]) heapOf(x, z, q, h, 0.8, west);
+    rock(k, P, -22.2, 11.0, 0.5, 2, -0.1); rock(k, P, -27.4, 11.3, 0.62, 6, -0.15); rock(k, P, -33.4, 10.9, 0.7, 9, -0.1); rock(west, P, -32.7, 4.3, 0.34, 4); rock(west, P, -32.5, 0.2, 0.42, 7); rock(west, P, -33.6, -4.5, 0.95, 3, 0.1); rock(west, P, -33.3, -6.2, 0.7, 6, 0.05); rock(west, P, -33.35, -2.9, 0.62, 9, 0.05); // rocks close the way to the hollow rock(k, P, -23.4, 6.9, 0.36, 3); rock(k, P, -24.0, 6.6, 0.24, 8);
+    for (const [x, z, h, s] of [[-24.9, -8.25, 2.1, 1], [-32.7, -7.6, 2.1, 1], [-33.2, 3.6, 2.2, 1], [-17.9, 8.2, 2.2, -1]]) lampPost(x < -32 ? west : k, P, x, z, h, s);
+    cane(k, -23.35, -8.0, 1.75, -0.4, 0.1); cane(k, -18.0, -8.05, 1.6, PI + 0.3, 0.08); cane(west, -32.75, -3.75, 1.7, 0.4, -0.1);
     parcel(k, -17.75, 0.35, -8.75, 0.7, 0.3, 0x3aa7e8, WHITE, 0.6); parcel(k, -23.95, 0.1, -8.15, 0.82, 0.25, RED, 0xffd45a); parcel(k, -23.92, 0.68, -8.17, 0.58, -0.35, 0x2f9e78, WHITE, 0.66); parcel(k, -23.25, 0.0, -8.45, 0.6, 0.6, 0x7a6ff0, 0xffe07a);
     // Snowman
     k.at([-26.0, 0.12, -8.15], [0, 0.28, 0], 1.12, () => { k.add(ball(0.52, 14, 10), P.snow, { p: [0, 0.42, 0], s: [1.08, 0.94, 1.05], ao: 0.22 }); k.add(ball(0.38, 13, 9), P.snow, { p: [0, 1.08, 0], ao: 0.2 }); k.add(ball(0.29, 13, 9), P.snow, { p: [0, 1.6, 0], ao: 0.14 }); k.add(new THREE.ConeGeometry(0.07, 0.36, 7), 0xff8a2b, { p: [0, 1.6, 0.42], r: [PI / 2, 0, 0], ao: 0 });
@@ -104,7 +104,7 @@ FJ.makeMarket = K => {
     k.at([-28.1, 0, -8.0], [0, 0.12, 0], 1, () => { for (let i = 0; i < 3; i++) { k.add(rbox(1.5, 0.08, 0.16, 0.03), P.woodPale, { p: [0, 0.48, -0.18 + i * 0.19], ao: 0 }); if (i < 2) k.add(rbox(1.5, 0.15, 0.07, 0.03), P.wood, { p: [0, 0.74 + i * 0.22, -0.32 - i * 0.04], r: [-0.18, 0, 0], ao: 0 }); } for (const s of [-1, 1]) { k.add(rbox(0.1, 0.48, 0.46, 0.03), P.metal2, { p: [s * 0.58, 0.24, 0], ao: 0.1 }); k.add(rbox(0.08, 0.6, 0.08, 0.03), P.metal2, { p: [s * 0.58, 0.72, -0.36], r: [-0.18, 0, 0], ao: 0 }); } k.add(rbox(0.9, 0.09, 0.3, 0.045), P.snow, { p: [-0.2, 0.54, -0.04], ao: 0 }); k.add(rbox(1.3, 0.1, 0.12, 0.05), P.snow, { p: [0, 1.06, -0.38], ao: 0 }); });
     // Parcels under the big tree
     parcel(k, TR.x - 0.7, 0, TR.z + 0.5, 0.5, 0.5, RED, 0xffe07a); parcel(k, TR.x - 0.2, 0, TR.z + 0.92, 0.46, -0.2, 0x3aa7e8, WHITE, 0.55); parcel(k, TR.x + 0.42, 0, TR.z + 0.82, 0.5, 0.4, 0xffc233, RED);
-    return [k, soft];
+    return [k, soft, west];
   };
 
   /* ---------- The big tree: 5 m, plain until it is lit ---------- */
@@ -302,7 +302,7 @@ const q = F.s[i] * F.k[i]; swimmer(F.x[i], F.y[i] - 0.05 * ss(1.2, 2.6, v), F.z[
   };
 
   /* ---------- Built with the harbor's palette, thrown away with it ---------- */
-  let things = null, stallG = null, grillG = null, penG = null, forest = null, spits = null, tree = null, pool = null, rings = null, coalM = null, growT = -1, litK = 0, litGoal = 0, smokeT = 0, steamT = 0, twinkT = 0, seeK = 0, night = 0; const ringMat = decal({}); ringMat.map = ringTex();
+  let things = null, edge = null, edgeP = null, holT = -1, stallG = null, grillG = null, penG = null, forest = null, spits = null, tree = null, pool = null, rings = null, coalM = null, growT = -1, litK = 0, litGoal = 0, smokeT = 0, steamT = 0, twinkT = 0, seeK = 0, night = 0; const ringMat = decal({}); ringMat.map = ringTex();
   const poolM = new THREE.MeshBasicMaterial({ map: K.glowM.map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const trodden = nightly => { // footprints on the paths, painted once
     const X0 = -33, Z0 = -7.6, W = 16, D = 16, q = 34, c = canvasOf(W * q, D * q), g = c.getContext('2d'), rnd = seeded(31), ink = nightly ? '110,70,130' : '168,108,72'; g.scale(q, q); g.translate(-X0, -Z0); g.lineCap = 'round';
@@ -313,7 +313,7 @@ const q = F.s[i] * F.k[i]; swimmer(F.x[i], F.y[i] - 0.05 * ss(1.2, 2.6, v), F.z[
 
   const theme = home => {
     const P = K.P; night = P.night; uHaze.value.set(P.sky); trodM.map = trodT[night] || (trodT[night] = trodden(night)); trodM.needsUpdate = true;
-    { const [k, soft] = standing(P); things = k.mesh(festM); things.add(soft.mesh(festM, { cast: false })); home.add(things); } tree = new THREE.Mesh(bigTreeGeo(P), treeM); tree.position.set(TR.x, 0, TR.z); tree.castShadow = tree.receiveShadow = true; home.add(tree);
+    { const [k, soft, west] = standing(P); things = k.mesh(festM); things.add(soft.mesh(festM, { cast: false }), edge = west.mesh(festM)); home.add(things); } tree = new THREE.Mesh(bigTreeGeo(P), treeM); tree.position.set(TR.x, 0, TR.z); tree.castShadow = tree.receiveShadow = true; home.add(tree);
     forest = [0, 1].map(q => { const g = spruceGeo(P, q), a = iattr(g, 'iT', trees.length, 4), m = new THREE.InstancedMesh(g, festM, trees.length); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); home.add(m); return { m, a, n: 0 }; });
     const c = C.counters[2]; stallG = new THREE.Group(); stallG.add(stallKit(P).mesh(festM)); stallG.position.set(c.x, 0, c.z); home.add(stallG);
     { const { k, hot } = grillKit(P); coalM = new THREE.MeshBasicMaterial({ vertexColors: true }); grillG = new THREE.Group(); grillG.add(k.mesh(matte), hot.mesh(coalM, { cast: false, receive: false })); grillG.position.set(Q.x, 0, Q.z); home.add(grillG); }
@@ -321,14 +321,14 @@ const q = F.s[i] * F.k[i]; swimmer(F.x[i], F.y[i] - 0.05 * ss(1.2, 2.6, v), F.z[
     { const k = new Kit(); for (const [p, i] of [[Q.in, 0], [Q.out, 1]]) k.add(flat, 0xffffff, { p: [p.x, 0.022, p.z], r: [0, YAW, 0], s: [2.35, 1, 2.35], ao: 0, uv: (u, v) => [u * 0.5 + i * 0.5, v] }); rings = new THREE.Mesh(k.geometry({ uv: true }), ringMat); rings.receiveShadow = true; rings.renderOrder = 1; home.add(rings); }
     { const { k, net } = penKit(P), n = net.mesh(M.net, { uv: true, cast: false }); n.renderOrder = 3; penG = new THREE.Group(); penG.add(k.mesh(matte), n); penG.position.set(ST.x, 0, ST.z); home.add(penG); }
     poolM.color.set(P.glow); pool = new THREE.Mesh(flat.clone(), poolM); pool.scale.set(7.6, 1, 7.6); pool.position.set(TR.x, 0.03, TR.z); pool.renderOrder = 1; home.add(pool);
-    things.userData.pools = null; if (night) { const k = new Kit(); for (const [x, z, r] of [[-17.1, 1.8, 2.6], [-20.6, -6.2, 3.4], [-24.5, -7.8, 2.4], [-32.3, -7.2, 2.4], [-32.8, 3.8, 2.4], [-18.3, 7.8, 2.2], [-20.7, -1.6, 2.6]]) k.add(flat, 0xffffff, { p: [x, 0.04, z], s: [r * 2, 1, r * 2], ao: 0 }); const m = new THREE.Mesh(k.geometry({ uv: true }), K.glowM); m.renderOrder = 1; home.add(m); things.userData.pools = m; }
+    things.userData.pools = null; edgeP = null; if (night) for (const far of [0, 1]) { const k = new Kit(); for (const [x, z, r] of far ? [[-32.3, -7.2, 2.4], [-32.8, 3.8, 2.4]] : [[-17.1, 1.8, 2.6], [-20.6, -6.2, 3.4], [-24.5, -7.8, 2.4], [-18.3, 7.8, 2.2], [-20.7, -1.6, 2.6]]) k.add(flat, 0xffffff, { p: [x, 0.04, z], s: [r * 2, 1, r * 2], ao: 0 }); const m = new THREE.Mesh(k.geometry({ uv: true }), K.glowM); m.renderOrder = 1; home.add(m); if (far) edgeP = m; else things.userData.pools = m; }
     heapN = -1;
   };
   const layout = () => {
-    const b = S.built, g = !!b.grove; things.visible = tree.visible = stallG.visible = water.visible = trod.visible = pool.visible = g; if (!g) forest[0].m.visible = forest[1].m.visible = false; if (things.userData.pools) things.userData.pools.visible = g; grillG.visible = rings.visible = spits.visible = !!b.grill; penG.visible = !!b.store; growT = g ? 9 : -1; litGoal = b.lights ? 1 : 0; litK = litGoal;
+    const b = S.built, g = !!b.grove; things.visible = tree.visible = stallG.visible = water.visible = trod.visible = pool.visible = g; if (!g) forest[0].m.visible = forest[1].m.visible = false; if (things.userData.pools) things.userData.pools.visible = g; holT = b.hollow ? 9 : -1; edge.visible = !b.hollow; edge.position.y = 0; if (edgeP) edgeP.visible = g && !b.hollow; grillG.visible = rings.visible = spits.visible = !!b.grill; penG.visible = !!b.store; growT = g ? 9 : -1; litGoal = b.lights ? 1 : 0; litK = litGoal;
   };
   const built = id => {
-    if (id === 'grove') { growT = 0; K.dropIn(stallG); K.dropIn(tree); things.position.y = -3; } else if (id === 'grill') K.dropIn(grillG); else if (id === 'store') K.dropIn(penG);
+    if (id === 'grove') { growT = 0; K.dropIn(stallG); K.dropIn(tree); things.position.y = -3; } else if (id === 'grill') K.dropIn(grillG); else if (id === 'store') K.dropIn(penG); else if (id === 'hollow') { holT = 0; edge.visible = true; }
     else if (id === 'lights') { litK = 0; K.quake(0.3); const cs = BAUBLES(K.P); for (let i = 0; i < 90; i++) { const u = random(), a = random() * TAU, r = lerp(1.5, 0.2, u); bit(TR.x + cos(a) * r, 0.9 + u * 4, TR.z + sin(a) * r, cos(a) * (1.5 + random() * 3.5), 2 + random() * 5, sin(a) * (1.5 + random() * 3.5), 1.2 + random() * 0.8, 0.1, cs[i % 6], 7, 1); } for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; puff(i & 1 ? 10 : 7, TR.x + cos(a) * 0.4, STAR, TR.z + sin(a) * 0.4, cos(a) * 2.6, 1.2 + random(), sin(a) * 2.6, 1.2, 0.35, 0.9, i & 1 ? 0xffffff : 0xfff0b0); } puff(9, TR.x, 0.1, TR.z, 0, 0, 0, 0.9, 1, 9, 0xffe9a8, 0.9); }
   };
 
@@ -344,7 +344,7 @@ const q = F.s[i] * F.k[i]; swimmer(F.x[i], F.y[i] - 0.05 * ss(1.2, 2.6, v), F.z[
       case 'bear-eat': { bv.chew = 0.55; const o = K.carrySpot(p.carry.length, p.carry.length + 1), h = bv.yaw; fly(true, e.kind, o.x, o.y, o.z, 4, e.x + sin(h) * 0.75, 2.0, e.z + cos(h) * 0.75, 0.26, 0.9); break; }
       case 'bear-happy': for (let i = 0; i < 9; i++) puff(i % 3 ? 6 : 7, e.x + rr1() * 0.9, 1.7 + random(), e.z + rr1() * 0.4, rr1() * 0.9, 1.6 + random(), 0, 1.2, 0.4, 0.85); break;
       case 'bear-raid': bv.loot = e.n; snowBurst(e.x, e.z, 8, 1.6); break;
-      case 'grill-in': { const h = e.helper ? near('netter') : null; let x, y, z; if (h) { x = h.x - sin(h.heading) * 0.6; y = 0.9; z = h.z - cos(h.heading) * 0.6; } else { const o = K.carrySpot(p.carry.length, p.carry.length + 1); x = o.x; y = o.y; z = o.z; } fly(true, e.kind, x, y, z, 4, Q.x - 1.62, 0.55, Q.z, 0.24, 0.7); break; }
+      case 'grill-in': { const h = e.helper ? near(e.kind === 'shroom' ? 'forager' : 'netter') : null; let x, y, z; if (h) { x = h.x - sin(h.heading) * 0.6; y = 0.9; z = h.z - cos(h.heading) * 0.6; } else { const o = K.carrySpot(p.carry.length, p.carry.length + 1); x = o.x; y = o.y; z = o.z; } fly(true, e.kind, x, y, z, 4, Q.x - 1.62, 0.55, Q.z, 0.24, 0.7); break; }
       case 'grilled': { const o = doneSlot(max(0, S.grill.done.length - 1)); if (onScreen(Q.x, Q.z, 2)) { fly(true, e.kind, Q.x + SPIT0 + 0.2, SPITY, Q.z, 4, o.x, o.y, o.z, 0.2, 0.45); puff(8, Q.x + 0.9, 1.3, Q.z, 0.2, 0.9, 0, 0.6, 0.2, 0.7, 0xffffff, 0.6); } break; }
       case 'pickup': { const o = doneSlot(S.grill.done.length); fly(true, p.carry[p.carry.length - 1] || 'g-herring', o.x, o.y, o.z, 3, 0, 0, 0, 0.2, 0.7); break; }
     }
@@ -362,7 +362,7 @@ const q = F.s[i] * F.k[i]; swimmer(F.x[i], F.y[i] - 0.05 * ss(1.2, 2.6, v), F.z[
   };
   const forestStep = dt => {
     if (growT < 0) return; if (growT < 5) growT += dt; forest[0].n = forest[1].n = 0; const sa = atan2(-K.L.z, -K.L.x), sx = cos(sa), sz = sin(sa);
-    for (let i = 0; i < trees.length; i++) { const t = trees[i], g = growT >= 5 ? 1 : clamp((growT - 0.25 - t.late * 1.5) * 1.9, 0, 1); if (g <= 0 || !onScreen(t.x, t.z, 3.6)) continue; const f = forest[t.plain || K.wide && t.back ? 1 : 0], A = f.m.instanceMatrix.array, V = f.a.array, n = f.n++, q = g - 1, e = g >= 1 ? 1 : 1 + 2.7 * q * q * q + 1.7 * q * q, s = max(0.02, t.s * e); putM(A, n, t.x, t.y, t.z, t.yaw, 0, s, s * (1.04 + 0.12 * t.ph), s); const o = n * 4; V[o] = t.star; V[o + 1] = t.ph; V[o + 2] = t.haze; V[o + 3] = 0; if (!t.plain) board(8, t.x + sx * s * 1.0, t.y + 0.09, t.z + sz * s * 1.0, 3.2 * s, sa, -1.35, 0.02, shadeC.r, shadeC.g, shadeC.b, 0.78); }
+    for (let i = 0; i < trees.length; i++) { const t = trees[i], g = t.hol && holT >= 0 ? holT > 2 ? 0 : 1 - ss(0, 0.4, holT - 0.05 - t.gone) : growT >= 5 ? 1 : clamp((growT - 0.25 - t.late * 1.5) * 1.9, 0, 1); if (g <= 0 || !onScreen(t.x, t.z, 3.6)) continue; const f = forest[t.plain || K.wide && t.back ? 1 : 0], A = f.m.instanceMatrix.array, V = f.a.array, n = f.n++, q = g - 1, e = g >= 1 ? 1 : 1 + 2.7 * q * q * q + 1.7 * q * q, s = max(0.02, t.s * e); putM(A, n, t.x, t.y, t.z, t.yaw, 0, s, s * (1.04 + 0.12 * t.ph), s); const o = n * 4; V[o] = t.star; V[o + 1] = t.ph; V[o + 2] = t.haze; V[o + 3] = 0; if (!t.plain) board(8, t.x + sx * s * 1.0, t.y + 0.09, t.z + sz * s * 1.0, 3.2 * s, sa, -1.35, 0.02, shadeC.r, shadeC.g, shadeC.b, 0.78); }
     for (let i = 0; i < 2; i++) { const f = forest[i]; f.m.count = f.n; f.m.visible = f.n > 0; if (f.n) f.m.instanceMatrix.needsUpdate = f.a.needsUpdate = true; }
   };
   const grillStep = dt => {
@@ -384,6 +384,7 @@ const q = F.s[i] * F.k[i]; swimmer(F.x[i], F.y[i] - 0.05 * ss(1.2, 2.6, v), F.z[
   const begin = () => { nL = nS = 0; };
   const frame = dt => {
     if (growT >= 0 && things.position.y < 0) things.position.y = growT > 4 ? 0 : min(0, -3 * (1 - ss(0.35, 1.5, growT)));
+    if (holT >= 0 && holT < 2.2) { holT += dt; edge.position.y = -3.2 * ss(0.05, 1.0, holT); if (holT > 1.1) edge.visible = false; } // the west edge makes way for the mushroom hollow
     forestStep(dt); grillStep(dt); treeStep(dt); cold(dt); bearStep(dt); gifts(dt);
     const L1 = !!S.built.grove && onScreen(LAG.x, LAG.z, 5.5); water.visible = L1 && growT > 1.0; if (water.visible) school(dt);
   };

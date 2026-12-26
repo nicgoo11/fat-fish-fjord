@@ -34,6 +34,11 @@
   const pine = c => P('M24 3l9 11h-4l8 10h-5l9 12H7l9-12h-5l8-10h-4z', c);
   const PICKAXE = P('M9 42L31 17', 'none', 'stroke-width="10"') + P('M9 42L31 17', 'none', `stroke="${BARK}" stroke-width="4.400"`) + P('M7 10C19 2 33 3 39 9s8 20 1 32c-1-9-4-15-9-20S18 11 7 10z', MIST) + P('M21 7.500c6 0 10 1 13 4', 'none', line(SNOW));
 
+  // A mushroom with a fat spotted cap; f: colour of the cap.
+  const SHROOM = (f = '#ff8a3c') => P('M17 25c1 6-1 10-3 14-2 7 22 7 20 0-2-4-4-8-3-14z', SNOW) + P('M3.500 25C3.500 12 13 4.500 24 4.500S44.500 12 44.500 25c0 5-41 5-41 0z', f) + O(15, 16.500, 3.800, SNOW, flat) + O(27.500, 11.500, 3.200, SNOW, flat) + O(35.500, 20, 3, SNOW, flat) + O(24.500, 22, 2.200, SNOW, flat);
+  const BLOCK = P('M3 17L11 6l13-3 13 4 8 12-1 17-8 9H13l-9-8z', '#9adcec') + P('M3 17l10 7 20-1 12-4M13 24l1 20', 'none', thin) + P('M13 11l10-3 9 2', 'none', line(SNOW));
+  const antler = 'M18 17C9 19 3 14 1.500 3.500l5.500 5 .5-7 5.500 6 3-5.500 3 9z';
+
   const ICON = {
     note: P('M8 38h32', 'none', line('#17705b')) + B(3, 11, 42, 24, 4.500, MONEY) + `<ellipse cx="24" cy="23" rx="11" ry="8" fill="#d9f5e4" stroke="none"/>` + fishMark(23.500, 23, .92, '#17705b') + O(9.500, 17.500, 1.600, '#d9f5e4', flat) + O(38.500, 28.500, 1.600, '#d9f5e4', flat),
     gear: P(teeth(8, 14.500, 20.500), MUST) + O(24, 24, 6, SNOW),
@@ -75,7 +80,18 @@
     cook: penguin(P('M20 23h8l-4 6z', MUST, thin)) + P('M14 13V8C7 7 8-1 15 0c3-4 15-4 18 0 7-1 8 7 1 8v5c-6 2-14 2-20 0z', SNOW) + P('M20 5v3.500M28 5v3.500', 'none', thin) + P('M12 35c7 4 17 4 24 0', 'none', 'stroke-width="7"') + P('M12 35c7 4 17 4 24 0', 'none', 'stroke="#ff6b57" stroke-width="2.600"'),
     bear: O(10.500, 12, 6.500, SNOW) + O(37.500, 12, 6.500, SNOW) + O(10.500, 12, 2.400, '#e7b9a6', flat) + O(37.500, 12, 2.400, '#e7b9a6', flat) + P('M24 6c12 0 19 8 19 18 0 11-8 19-19 19S5 35 5 24C5 14 12 6 24 6z', SNOW) + `<ellipse cx="24" cy="31" rx="10" ry="8" fill="#eadccb" stroke="none"/>` + O(15, 21, 2.600, INK, flat) + O(33, 21, 2.600, INK, flat) + P('M20.500 26h7L24 29.500z', INK) + P('M24 30v2.500c-1 3-4 3-5.500 1.500M24 32.500c1 3 4 3 5.500 1.500', 'none', thin),
     gift: P('M24 12C17 0 6 4 11 11c3 3 8 2 13 1zM24 12C31 0 42 4 37 11c-3 3-8 2-13 1z', MUST) + B(7, 20, 34, 24, 2.500, CORAL) + B(3.500, 12, 41, 10, 2.500, CORAL) + P('M20 13.500h8v7h-8zM20 23.500h8v19h-8z', MUST, flat) + P('M20 13v8M28 13v8M20 23v20M28 23v20', 'none', thin),
-    hungry: penguin(P('M16 24c5-4 11-4 16 0-1 9-4 12-8 12s-7-3-8-12z', MUST) + P('M20 27c3-1 5-1 8 0-.5 4-2 6-4 6s-3.500-2-4-6z', '#a8392b', flat))
+    hungry: penguin(P('M16 24c5-4 11-4 16 0-1 9-4 12-8 12s-7-3-8-12z', MUST) + P('M20 27c3-1 5-1 8 0-.5 4-2 6-4 6s-3.500-2-4-6z', '#a8392b', flat)),
+    boom: P('M12 21V9l6-5h13l6 5v12z', '#9adcec') + P('M18 9.500h11', 'none', line(SNOW)) + B(1.500, 18, 20, 14, 6, BARK) + B(26.500, 18, 20, 14, 6, BARK) + P('M7 22.500v5M12 22.500v5M36.500 22.500v5M41.500 22.500v5', 'none', 'stroke="#8d5630" stroke-width="2.400"') + P('M18 25h12', 'none', 'stroke-width="8"') + P('M18.500 25h11', 'none', line(MUST)) + P('M3 41c4-4.500 7-4.500 10.500 0s7 4.500 10.500 0 7-4.500 10.500 0 7 4.500 10.500 0', 'none', `stroke="${TEAL}" stroke-width="4.500"`),
+    breaker2: `<g transform="translate(-6 -2) scale(.8)">${penguin(P('M20 23h8l-4 6z', MUST, thin))}</g><g transform="translate(9 9) scale(.84)">${penguin(P('M20 23h8l-4 6z', MUST, thin))}<g transform="translate(18 17) scale(.68)">${PICKAXE}</g></g>`,
+    trawl: P('M34 5C20 7 7 17 3 30c6 8 20 13 31 13z', MIST) + P('M27 7l4 35M18 11l5 31M10 18l4 22M7 23l26-7M4 31l30-5M12 38l22-3', 'none', 'stroke="#6fa9b0" stroke-width="2"') + fishMark(16, 27, 1.050, CORAL) + fishMark(25, 34.500, .92, MUST) + fishMark(26, 18.500, .92, MUST) + P('M34 5C20 7 7 17 3 30c6 8 20 13 31 13') + '<ellipse cx="34.500" cy="24" rx="6.500" ry="19" fill="#5b98a3" stroke-width="7"/>' + `<ellipse cx="34.500" cy="24" rx="6.500" ry="19" stroke="${BARK}" stroke-width="2.600"/>` + O(35, 5.500, 4, CORAL) + O(42, 15, 4, SNOW) + O(43, 28, 4, CORAL) + O(37.500, 41, 4, SNOW),
+    bale: P('M3 12c7-6 23-6 30-1l11-5c-1 5-1 7 0 11l-11-4C26 19 10 18 3 12z', '#a9d8e8') + P('M3 24c7-6 23-6 30-1l11-5c-1 5-1 7 0 11l-11-4C26 31 10 30 3 24z', '#7cc4dc') + P('M3 36c7-6 23-6 30-1l11-5c-1 5-1 7 0 11l-11-4C26 43 10 42 3 36z', '#a9d8e8') + O(9, 11.500, 1.700, INK, flat) + O(9, 23.500, 1.700, INK, flat) + O(9, 35.500, 1.700, INK, flat) + P('M21 5v38', 'none', 'stroke-width="8.500"') + P('M21 5v38', 'none', line(CORAL)),
+    shroom: SHROOM(),
+    hollow: O(24, 22, 20.500, '#ffe39a') + `<g transform="translate(9 3) scale(.8)">${SHROOM()}</g><g transform="translate(0 24) scale(.46)"><g stroke-width="5.500">${SHROOM(MUST)}</g></g>` + P('M4 44h40', 'none', 'stroke-width="5"') + P('M5 44h38', 'none', 'stroke="#fff8f0" stroke-width="1.600"'),
+    forager: penguin(P('M20 23h8l-4 6z', MUST, thin)) + `<g transform="translate(4 20) scale(.42)"><g stroke-width="6">${SHROOM()}</g></g><g transform="translate(24 20) scale(.42)"><g stroke-width="6">${SHROOM()}</g></g>` + P('M4 33h40l-4 12H8z', BARK) + P('M6 38.500h36M16 33l1 12M32 33l-1 12', 'none', 'stroke-width="2"'),
+    giant: BLOCK + fishMark(15.500, 34, .92, CORAL) + fishMark(33, 30, 1.050, CORAL) + fishMark(30, 39.500, .8, MUST),
+    moose: P(antler, '#f0c98e') + `<g transform="translate(48 0) scale(-1 1)">${P(antler, '#f0c98e')}</g>` + P('M14 19l-8 1c1 4 4 6 8 5zM34 19l8 1c-1 4-4 6-8 5z', BARK) + P('M15 17c3-4 15-4 18 0l1 11c4 4 4 9 2 13-3 6-21 6-24 0-2-4-2-9 2-13z', BARK) + '<ellipse cx="24" cy="37" rx="9.500" ry="6.500" fill="#e9bd8d" stroke="none"/>' + O(20.500, 36, 1.800, INK, flat) + O(27.500, 36, 1.800, INK, flat) + O(19, 23.500, 2.300, INK, flat) + O(29, 23.500, 2.300, INK, flat) + P('M15.500 18.500l5 2M32.500 18.500l-5 2', 'none', thin),
+    run: `<g transform="translate(12 1) scale(.82)">` + P('M13 5h17v18c0 4 3 5 7 6 4 1 7 4 7 9H13z', MUST) + P('M13 12h17', 'none', thin) + P('M10 38h34v7H10z', SNOW) + '</g>' + P('M4 12h11M1.500 23h12M4 34h9', 'none', 'stroke-width="7"') + P('M4 12h11M1.500 23h12M4 34h9', 'none', 'stroke="#fff8f0" stroke-width="2.600"'),
+    falls: P('M2 9h21c13 0 18 7 18 17v15H19V29c0-4-2-6-6-6H2z', '#7cc4dc') + P('M6 15h15c9 0 13 4 13 12v8M27 32v-5c0-3-1-5-4-5.500', 'none', line(SNOW)) + O(16, 41, 5, SNOW) + O(43, 41, 4, SNOW) + O(30, 42.500, 5.500, SNOW) + `<g transform="translate(20 -4) rotate(16) scale(.44)"><g stroke-width="6">${P('M5 16L15 6h20l8 9v20l-9 8H13l-8-9z', '#d8f4fb')}</g></g>`
   };
   const ic = name => svg(ICON[name] || ICON.hammer);
 
@@ -101,6 +117,10 @@
   const KNOB = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="34" r="27" fill="#c98420" stroke="${INK}" stroke-width="4"/><circle cx="32" cy="29" r="27" fill="${MUST}" stroke="${INK}" stroke-width="4"/><ellipse cx="32" cy="35" rx="9" ry="7" fill="${INK}"/><g fill="${INK}"><circle cx="19.500" cy="26.500" r="4"/><circle cx="27.500" cy="19.500" r="4"/><circle cx="36.500" cy="19.500" r="4"/><circle cx="44.500" cy="26.500" r="4"/></g></svg>`;
   const HAND = `<svg viewBox="0 0 64 80" aria-hidden="true" focusable="false"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M22 6c4-3 10 0 10 6v19l17 4c6 2 8 6 7 12l-3 14H22L8 44c-3-4 2-10 7-7l5 4V12c0-3 0-4 2-6z" fill="${SNOW}"/><path d="M41 34v7M49 36v7" fill="none"/><path d="M19 61h37v15H19z" fill="${MUST}"/></g></svg>`;
 
+  // The moose's attention: an eye that fills from below.
+  const LID = 'M5 23C15 6 53 6 63 23 53 40 15 40 5 23z';
+  const EYE = `<svg viewBox="0 0 68 46" aria-hidden="true" focusable="false"><defs><clipPath id="lid"><path d="${LID}"/></clipPath></defs><path d="${LID}" fill="${SNOW}" stroke="${SNOW}" stroke-width="10" stroke-linejoin="round"/><g clip-path="url(#lid)"><rect class="tide" y="8" width="68" height="30"/></g><path d="${LID}" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/><circle cx="34" cy="23" r="8.500" fill="${INK}"/><circle cx="37.500" cy="19.500" r="2.800" fill="${SNOW}"/></svg>`;
+
   const harborName = h => FJ.HARBORS[h % 3].name + (h > 2 ? ' ' + (Math.floor(h / 3) + 1) : '');
   const oneDigit = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
 
@@ -110,17 +130,21 @@
 
     // Lines of the settings panel: label, value, and when to show it at all (always, if not given).
     const market = () => s.built.grove || s.stats.scooped + s.stats.gifts > 0;
+    const river = () => s.built.ice || s.stats.giants > 0, dragged = () => s.built.trawl || s.stats.bales > 0, hollow = () => s.built.hollow || s.stats.shrooms + s.stats.caught > 0;
     const STATS = [
       ['Fish hauled', () => FJ.fmt(Math.max(0, s.stats.fish - s.fish.filter(f => f.state === 'leap' || f.state === 'beached').length))],   // stats.fish counts every fish that leapt
-      ['Ice blocks smashed', () => FJ.fmt(s.stats.ice)], ['Slabs cut', () => FJ.fmt(s.stats.slabs)], ['Penguins fed', () => FJ.fmt(s.stats.served)],
+      ['Slabs cut', () => FJ.fmt(s.stats.slabs)], ['Penguins fed', () => FJ.fmt(s.stats.served)], ['Earned in all', () => FJ.fmt(s.earned)],
+      ['Ice blocks smashed', () => FJ.fmt(s.stats.ice), river], ['Giant blocks broken', () => FJ.fmt(s.stats.giants), river], ['Fish bales made', () => FJ.fmt(s.stats.bales), dragged],
       ['Fish scooped', () => FJ.fmt(s.stats.scooped), market], ['Presents opened', () => FJ.fmt(s.stats.gifts), market], ['Fish grilled', () => FJ.fmt(s.stats.grilled), market], ['Bears fed', () => FJ.fmt(s.stats.bears), market],
-      ['Earned in all', () => FJ.fmt(s.earned)], ['Cold store', () => `${s.tray.length} of ${sim.trayCap()}`, () => s.built.store]
+      ['Mushrooms picked', () => FJ.fmt(s.stats.shrooms), hollow], ['Caught by the moose', () => FJ.fmt(s.stats.caught), hollow], ['Cold store', () => `${s.tray.length} of ${sim.trayCap()}`, () => s.built.store]
     ];
 
     root.innerHTML = `
       <div class="stick" aria-hidden="true"><div class="ring">${RING}</div><div class="knob">${KNOB}</div></div>
       <div class="arrow" aria-hidden="true"><div class="pin"></div><div class="face"></div></div>
       <div class="at oof" aria-hidden="true"><div class="bub"><i>${ic('drop')}</i>Oof!<i>${ic('drop')}</i></div></div>
+      <div class="at tug" aria-hidden="true"><div class="sign ink"><i class="pic">${ic('fish')}</i><div class="gauge"><i></i><span></span></div></div></div>
+      <div class="at eye" aria-hidden="true"><div>${EYE}</div></div>
       <div class="at pad" aria-hidden="true"><div class="sign snow">
         <i class="pic"></i><div class="words"><b class="name"></b><span class="blurb"></span></div>
         <div class="meter"><i></i><span class="sum"></span></div><div class="short">${ic('note')}<span></span></div><i class="tail"></i>
@@ -142,7 +166,9 @@
       <div class="stack" aria-hidden="true">
         <div class="sign coral rush"><i class="pic">${ic('hungry')}</i><div><b>Hungry rush! Double prices</b><div class="fuse"><i></i></div></div></div>
         <div class="banner"><div class="sign snow"><i class="pic"></i><div class="words"><b class="name"></b><span class="blurb"></span></div></div></div>
+        <div class="sign coral shout"><i class="pic">${ic('moose')}</i><b>Run for the gate!</b></div>
         <div class="sign must hint"><i class="pic"></i><span></span></div>
+        <div class="sign ink drift"><div class="track"><i></i><div class="ice">${ic('giant')}</div></div><i class="end">${ic('falls')}</i></div>
       </div>
       <div class="grand" aria-hidden="true">${flags('FJORD')}<div class="sign teal"><span class="small">Welcome to</span><b class="name"></b><span class="blurb">Prices doubled. Your skills came with you.</span></div></div>
       <div class="said" role="status" aria-live="polite"></div>
@@ -154,9 +180,10 @@
       </section>
       <section class="panel settings" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings">
         <header><h2>Settings</h2><div class="share"></div><button type="button" class="btn close" aria-label="Close settings">${ic('x')}</button></header>
+        <div class="inner">
         <button type="button" class="toggle" role="switch" data-key="sound"><i>${ic('speaker')}</i><span>Sound</span><em><i></i></em></button>
         <button type="button" class="toggle" role="switch" data-key="music"><i>${ic('tune')}</i><span>Music</span><em><i></i></em></button>
-        <dl>${STATS.map(([name]) => `<div><dt>${name}</dt><dd></dd></div>`).join('')}</dl>
+        <dl>${STATS.map(([name]) => `<div><dd></dd><dt>${name}</dt></div>`).join('')}</dl>
         <div class="move">
           <b>Play on another device</b><p>Copy your code here and load it there.</p>
           <button type="button" class="copy">Copy my code</button>
@@ -165,6 +192,7 @@
         </div>
         <button type="button" class="wipe">Start over</button>
         <p class="where"></p>
+        </div>
       </section>
       <section class="panel welcome" role="dialog" aria-modal="true" tabindex="-1" aria-label="Welcome back">
         ${flags('FISH')}<h2>Your crew kept working</h2><p>While you were away they earned</p>
@@ -220,7 +248,7 @@
     // Old iOS habits: rubber-band scroll, magnifier, pinch, long-press menu, text selection.
     for (const t of ['touchstart', 'touchmove']) stage.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     // Same on the controls, except lists that really scroll: a swipe there would leave a fling behind that swallows the next tap.
-    root.addEventListener('touchmove', e => { const list = e.target.closest?.('.rows, .panel'); if (e.cancelable && !(list && list.scrollHeight > list.clientHeight + 1)) e.preventDefault(); }, { passive: false });
+    root.addEventListener('touchmove', e => { const list = e.target.closest?.('.rows, .inner, .panel'); if (e.cancelable && !(list && list.scrollHeight > list.clientHeight + 1)) e.preventDefault(); }, { passive: false });
     for (const t of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart', 'dblclick']) { stage.addEventListener(t, e => e.preventDefault()); root.addEventListener(t, e => { if (e.target.id !== 'save-code') e.preventDefault(); }); }
 
     addEventListener('keydown', e => {
@@ -320,7 +348,7 @@
     const toggles = [...root.querySelectorAll('.toggle')], wipe = $('.wipe');
     const drawSettings = () => {
       text($('.where'), FJ.game.where()); text($('.note'), ''); const g = audio.get(); toggles.forEach(t => { t.setAttribute('aria-checked', String(!!g[t.dataset.key])); });
-      root.querySelectorAll('.settings dl > div').forEach((n, i) => { const [, value, when] = STATS[i], on = !when || when(); flag(n, 'off', !on); if (on) text(n.lastChild, value()); });
+      root.querySelectorAll('.settings dl > div').forEach((n, i) => { const [, value, when] = STATS[i], on = !when || when(); flag(n, 'off', !on); if (on) text(n.firstChild, value()); });
     };
     toggles.forEach(t => t.addEventListener('click', () => { const k = t.dataset.key, g = audio.get(); audio.set({ [k]: !g[k] }); drawSettings(); audio.play('ui'); }));
     // Carrying progress to another device
@@ -366,9 +394,10 @@
     // ---- signs in the world ----------------------------------------------------------------------------------------------------
     const pad = { n: $('.pad'), sign: $('.pad .sign'), pic: $('.pad .pic'), name: $('.pad .name'), blurb: $('.pad .blurb'), bar: $('.pad .meter i'), sum: $('.pad .sum'), short: $('.pad .short'), need: $('.pad .short span'), tail: $('.pad .tail'), id: '', b: null, cost: 0, w: 210, h: 92 };
     const hint = { n: $('.hint'), pic: $('.hint .pic'), text: $('.hint span'), now: null, key: '', t: 0 }, arrow = { n: $('.arrow'), pin: $('.arrow .pin'), face: $('.arrow .face') };
-    const HINTPIC = { fish: 'fish', saw: 'saw', pick: 'slab', sell: 'counter', cash: 'note', build: 'hammer', ice: 'pick', lagoon: 'dip', bear: 'bear', market: 'grove', grill: 'grill' };
+    const HINTPIC = { fish: 'fish', saw: 'saw', pick: 'slab', sell: 'counter', cash: 'note', build: 'hammer', ice: 'pick', lagoon: 'dip', bear: 'bear', market: 'grove', grill: 'grill', giant: 'giant', trawl: 'trawl', shroom: 'shroom', run: 'run' };
     const hintPic = h => h.key === 'pick' && h.x < C.westX0 ? 'hot' : HINTPIC[h.key];   // off the grill, not off the tray
-    const oof = $('.oof'), rush = { n: $('.rush'), fuse: $('.fuse i') };
+    const oof = $('.oof'), rush = { n: $('.rush'), fuse: $('.fuse i') }, shout = { n: $('.shout'), t: 0 };
+    const drift = { n: $('.drift'), bar: $('.track i'), ice: $('.track .ice') }, tug = { n: $('.tug'), bar: $('.gauge i'), sum: $('.gauge span') }, eye = { n: $('.eye'), box: $('.eye > div'), tide: $('.tide') };
     let oofT = 0;
     const drawPad = () => {
       const id = s.onPad && !s.built[s.onPad] ? s.onPad : '';
@@ -384,66 +413,92 @@
       const paid = Math.min(pad.cost, s.paid[id] || 0), left = Math.ceil(pad.cost - paid - .01), broke = s.cash < 1 && left > 0;
       text(pad.sum, `${FJ.fmt(paid)} / ${FJ.fmt(pad.cost)}`); fill(pad.bar, paid / pad.cost); show(pad.short, broke); if (broke) text(pad.need, `${FJ.fmt(left)} more to go`);
       const at = world.screen(pad.b.x, 0, pad.b.z), x0 = at.x, y0 = at.y, head = world.screen(s.player.x, 2.3, s.player.z);
-      const half = pad.w / 2 + 8, x = clamp(x0, half, W - half), foot = broke ? 22 : 10, top = 62 + (hint.n._on ? 46 : 0) + (rush.n._on ? 56 : 0);
+      const half = pad.w / 2 + 8, x = clamp(x0, half, W - half), foot = broke ? 22 : 10, top = 62 + (hint.n._on ? 46 : 0) + (rush.n._on ? 56 : 0) + (drift.n._on ? 42 : 0);
       let y = Math.min(head.y, y0 - 60) - foot; const below = y - pad.h < top; if (below) y = Math.min(H - 24, y0 + 72 + pad.h);
       flag(pad.sign, 'below', below); put(pad.n, x, y); put(pad.tail, clamp(x0 - x, -half + 34, half - 34), 0, ' rotate(45deg)');
     };
     const drawHint = dt => {
       hint.t -= dt; if (hint.t <= 0) { hint.t = .22; hint.now = sim.hint(); }
       const h = hint.now, on = h && !open && !pad.b && !(banner.t > 0) && !(grand.t > 0);   // one instruction at a time
-      show(hint.n, on); if (!on) { show(arrow.n, false); return; }
+      show(hint.n, on && !(shout.t > 0)); if (!on) { show(arrow.n, false); return; }
+      const urgent = h.key === 'run'; flag(hint.n, 'run', urgent); flag(arrow.n, 'run', urgent);
       if (hint.text._t !== h.text) { const name = hintPic(h); if (hint.key !== name) { hint.key = name; const p = ic(name); hint.pic.innerHTML = p; arrow.face.innerHTML = p; } text(hint.text, h.text); anim(hint.n, [{ transform: 'translateY(-10px) scale(.94)' }, { transform: 'none' }], 200); }
-      const p = world.screen(h.x, .4, h.z), top = rush.n._on ? 176 : 126, inside = p.on && p.x > 14 && p.x < W - 14 && p.y > top - 40 && p.y < H - 20 && !(p.x > W - 126 && p.y > H - 146);
+      const p = world.screen(h.x, .4, h.z), top = (rush.n._on ? 176 : 126) + (drift.n._on ? 38 : 0), inside = p.on && p.x > 14 && p.x < W - 14 && p.y > top - 40 && p.y < H - 20 && !(p.x > W - 126 && p.y > H - 146);
       show(arrow.n, !inside); if (inside) return;
       const cx = W / 2, cy = H / 2; let dx = p.x - cx, dy = p.y - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
       const k = Math.min(dx ? (cx - 36) / Math.abs(dx) : 1e9, dy < 0 ? (cy - top) / -dy : dy > 0 ? (cy - 40) / dy : 1e9);
       let x = cx + dx * k, y = cy + dy * k; if (x > W - 142 && y > H - 146) { if (Math.abs(dx) > Math.abs(dy)) y = H - 146; else x = W - 142; }      // keep off the Upgrades button
       put(arrow.n, x, y); put(arrow.pin, 0, 0, ` rotate(${Math.round(Math.atan2(dy, dx) * 180 / Math.PI)}deg)`);
     };
-    const drawOof = dt => { oofT = s.player.straining ? .25 : oofT - dt; const on = oofT > 0 && !open && !pad.b; show(oof, on); if (on) { const p = world.screen(s.player.x, 2.05, s.player.z); put(oof, p.x + 40, p.y); } };
+    const drawOof = dt => { oofT = s.player.straining && !s.trawl.on ? .25 : oofT - dt; const on = oofT > 0 && !open && !pad.b; show(oof, on); if (on) { const p = world.screen(s.player.x, 2.05, s.player.z); put(oof, p.x + 40, p.y); } };
     const drawRush = () => { const on = s.rush > 0; if (rush.n._on !== on && on) anim(rush.n, [{ transform: 'translateY(-24px) scale(.8)' }, { transform: 'scale(1.06)' }, { transform: 'none' }], 320); show(rush.n, on); if (on) fill(rush.fuse, s.rush / C.rushLen); };
 
+    // How far the giant block has drifted: a little block on a line that ends at the waterfall. Gone once the log boom holds it back.
+    const DRIFT0 = -9, TRACK = 138;
+    const giant = () => { for (const b of s.ice) if (b.size === 'giant') return b; return null; };
+    const drawDrift = () => {
+      const b = s.built.boom ? null : giant(), on = b && !open && s.player.x > C.westX0 && !(banner.t > 0) && !(grand.t > 0);
+      show(drift.n, on); if (!on) return;
+      const k = clamp((b.x - DRIFT0) / (C.river.falls - DRIFT0), 0, 1); flag(drift.n, 'late', k > .6); fill(drift.bar, k); put(drift.ice, k * TRACK, 0);
+    };
+    // The drag net's filling, over the otter while it pulls.
+    const drawTug = () => {
+      const on = s.trawl.on && !open; show(tug.n, on); if (!on) return;
+      const max = sim.trawlMax(), p = world.screen(s.player.x, 2.5, s.player.z);
+      text(tug.sum, `${Math.floor(s.trawl.load + .01)} / ${max}`); fill(tug.bar, s.trawl.load / max); flag(tug.n, 'full', s.trawl.load >= max - .01); put(tug.n, clamp(p.x, 84, W - 84), p.y);
+    };
+    // How sure the moose is of having seen the otter.
+    const drawEye = () => {
+      const m = s.moose, on = m && m.see > .03 && !s.player.toss && !open; show(eye.n, on); if (!on) return;
+      const hot = m.see > .72; if (hot && !eye.n._hot) bump(eye.box, 1.35, 260); flag(eye.n, 'hot', hot);
+      const k = Math.round(m.see * 40) / 40; if (eye.tide._k !== k) { eye.tide._k = k; eye.tide.style.transform = `scaleY(${k})`; }
+      const p = world.screen(s.player.x, 2.7, s.player.z); put(eye.n, p.x, p.y);
+    };
+
     // ---- floating words ----------------------------------------------------------------------------------------------------------
-    const pool = Array.from({ length: 14 }, () => { const n = el(`<div class="at float"><div><i>${ic('note')}</i><b></b></div></div>`); $('.floats').append(n); return { n, in: n.firstChild, i: n.querySelector('i'), b: n.querySelector('b'), kind: '', t: 0, life: 0, x: 0, y: 0, z: 0, side: 0, up: 0, o: 1 }; });
-    const FLOATPIC = { cashup: 'note', treasure: 'note', gold: 'koi', scoop: 'herring', gift: 'gift', 'gift big': 'gift', yum: 'bear', hey: 'bear' };
+    const pool = Array.from({ length: 14 }, () => { const n = el(`<div class="at float"><div><i>${ic('note')}</i><b></b></div></div>`); $('.floats').append(n); return { n, in: n.firstChild, i: n.querySelector('i'), b: n.querySelector('b'), kind: '', t: 0, life: 0, x: 0, y: 0, z: 0, side: 0, up: 0, o: 1, mine: false }; });
+    const FLOATPIC = { cashup: 'note', treasure: 'note', gold: 'koi', scoop: 'herring', gift: 'gift', 'gift big': 'gift', yum: 'bear', hey: 'bear', bales: 'bale', shroom: 'shroom', butt: 'shroom', lost: 'falls' };
+    const WIDE = { gold: 124, treasure: 124, 'gift big': 124, boom: 128, lost: 104, butt: 80, phew: 60, tip: 112, bales: 80 };   // room to the edge of the screen; 76 if not named
+    const STAYS = { gold: 1, treasure: 1, 'gift big': 1, boom: 1, lost: 1, butt: 1 };                       // never off the screen
     const float = (kind, words, x, y, z, life = 1, rise = 46, side = 0) => {
       let f = pool[0]; for (const q of pool) { if (!q.life) { f = q; break; } if (q.t / q.life > f.t / f.life) f = q; }
-      if (f.kind !== kind) { f.kind = kind; f.in.className = kind; if (FLOATPIC[kind]) f.i.innerHTML = ic(FLOATPIC[kind]); }
-      text(f.b, words); f.t = 0; f.life = life; f.x = x; f.y = y; f.z = z; f.side = side; f.up = calm.matches ? 0 : rise; anim(f.in, [{ transform: 'scale(.5)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 190);
+      if (f.kind !== kind) { f.kind = kind; f.in.className = kind; f.in._none = false; if (FLOATPIC[kind]) f.i.innerHTML = ic(FLOATPIC[kind]); }
+      text(f.b, words); f.t = 0; f.life = life; f.x = x; f.y = y; f.z = z; f.side = side; f.mine = false; f.up = calm.matches ? 0 : rise; anim(f.in, [{ transform: 'scale(.5)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 190);
       return f;
     };
-    // Fish out of the lagoon: one note that stays over the otter and counts up while the net keeps dipping, then drifts off.
+    // Fish out of the lagoon, or mushrooms: one note that stays over the otter and counts up while more keep coming, then drifts off.
     let haul = null, hauled = 0;
-    const scooped = n => {
-      if (haul && haul.life && haul.kind === 'scoop') { hauled += n; text(haul.b, '+' + hauled); bump(haul.in, 1.2, 170); }
-      else { hauled = n; haul = float('scoop', '+' + n, s.player.x, 2.2, s.player.z, .8, 40, 54); }
+    const tally = (kind, n) => {
+      if (haul && haul.life && haul.kind === kind) { hauled += n; text(haul.b, '+' + hauled); bump(haul.in, 1.2, 170); }
+      else { hauled = n; haul = float(kind, '+' + n, s.player.x, 2.2, s.player.z, .8, 40, 54); }
       haul.t = -.62;                                                     // a dip takes half a second: the next one finds the note still there
     };
     const drawFloats = dt => {
       for (const f of pool) {
         if (!f.life) continue; f.t += dt; const k = Math.max(0, f.t / f.life); if (k >= 1) { f.life = 0; show(f.n, false); continue; }
-        if (f === haul && f.t < 0) { f.x = s.player.x; f.z = s.player.z; }
+        if (f.mine || f === haul && f.t < 0) { f.x = s.player.x; f.z = s.player.z; }
         const p = world.screen(f.x, f.y, f.z); let x = p.x + f.side, y = p.y - f.up * k * (1.5 - .5 * k);
-        if (f.kind === 'gold' || f.kind === 'treasure' || f.kind === 'gift big') { x = clamp(x, 124, W - 124); y = clamp(y, 170, H - 130); } else if (!p.on) { show(f.n, false); continue; } else if (f.kind !== 'cashup') x = clamp(x, 76, W - 76);
+        const room = WIDE[f.kind] || 76; if (STAYS[f.kind]) { x = clamp(x, room, W - room); y = clamp(y, 170, H - 130); } else if (!p.on) { show(f.n, false); continue; } else if (f.kind !== 'cashup') x = clamp(x, room, W - room);
         show(f.n, true); put(f.n, x, y); const o = k > .7 ? Math.round((1 - k) / .3 * 20) / 20 : 1; if (o !== f.o) { f.o = o; f.n.style.opacity = o; }
       }
     };
     // Health of the ice block under the pick. Three bars, so a block just left keeps its bar while the next one gets its own.
     const frosts = Array.from({ length: 3 }, () => { const n = el('<div class="at frost"><div><i></i><i></i></div></div>'); $('.frosts').append(n); return { n, box: n.firstChild, lag: n.querySelector('i'), bar: n.querySelector('i + i'), b: null, t: 0, slow: 1 }; });
+    const TOP = { small: 1.8, big: 2.6, giant: 4.3 };                     // metres up, just over the block
     const chipped = e => {
       let q = frosts.find(q => q.t > 0 && q.b.id === e.id);
-      if (!q) { q = frosts.reduce((a, c) => c.t < a.t ? c : a); q.b = s.ice.find(b => b.id === e.id); if (!q.b) { q.t = 0; return; } q.slow = 1; flag(q.n, 'big', q.b.size === 'big'); }
+      if (!q) { q = frosts.reduce((a, c) => c.t < a.t ? c : a); q.b = s.ice.find(b => b.id === e.id); if (!q.b) { q.t = 0; return; } q.slow = 1; flag(q.n, 'big', q.b.size === 'big'); flag(q.n, 'giant', q.b.size === 'giant'); }
       q.t = 2.2; bump(q.box, 1.14, 150);
     };
     const drawFrosts = dt => {
       for (const q of frosts) {
         if (q.t > 0) q.t -= dt; const on = q.t > 0 && q.b.hp > 0 && !open; if (!on) { show(q.n, false); continue; }
-        const k = q.b.hp / q.b.max, p = world.screen(q.b.x, q.b.size === 'big' ? 2.6 : 1.8, q.b.z); q.slow += (k - q.slow) * Math.min(1, dt * 7);
-        const seen = p.x > -50 && p.x < W + 50 && p.y > 60 && p.y < H; show(q.n, seen); if (seen) { put(q.n, clamp(p.x, 56, W - 56), p.y); fill(q.bar, k); fill(q.lag, q.slow); }   // a block half off screen keeps its bar in view
+        const huge = q.b.size === 'giant', edge = huge ? 82 : 56, out = huge ? 110 : 50, k = q.b.hp / q.b.max, p = world.screen(q.b.x, TOP[q.b.size], q.b.z); q.slow += (k - q.slow) * Math.min(1, dt * 7);
+        const seen = p.x > -out && p.x < W + out && p.y > 60 && p.y < H && !(tug.n._on && Math.abs(clamp(p.x, edge, W - edge) - tug.n._x) < edge + 74 && Math.abs(p.y - tug.n._y) < 40); show(q.n, seen); if (seen) { put(q.n, clamp(p.x, edge, W - edge), p.y); fill(q.bar, k); fill(q.lag, q.slow); }   // a block half off screen keeps its bar in view
       }
     };
     const WORDS = { small: ['Crack!', 'Crunch!'], big: ['Smash!', 'Crash!'] };
-    let smashes = 0, word = null, byHelper = false;                      // word: what the last broken block shouts, unless it held something better
+    let smashes = 0, word = null, byHelper = false, byGiant = false, brim = null;     // word: what the last broken block shouts, unless it held something better
 
     const sales = C.counters.map(c => ({ sum: 0, t: 0, x: c.x, z: C.fenceZ - .75 })); let lane = 0;
     const drawSales = dt => { for (const q of sales) if (q.sum && (q.t -= dt) <= 0) { float('cashup', '+' + FJ.fmt(Math.max(1, Math.round(q.sum))), q.x, 1.7, q.z, .95, 62, [0, -62, 62][lane = (lane + 1) % 3]); q.sum = 0; } };
@@ -452,48 +507,81 @@
     const banner = { n: $('.banner'), sign: $('.banner .sign'), pic: $('.banner .pic'), name: $('.banner .name'), blurb: $('.banner .blurb'), t: 0 }, grand = { n: $('.grand'), name: $('.grand .name'), t: 0 };
     const popIn = n => anim(n, [{ transform: 'translateY(-18px) scale(.6) rotate(-3deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .6 }, { transform: 'none' }], 360);
     const notice = (pic, name, blurb, secs, aloud) => { banner.t = secs; banner.pic.innerHTML = ic(pic); text(banner.name, name); text(banner.blurb, blurb); popIn(banner.sign); say(aloud); };
-    const drawBanners = dt => { for (const b of [banner, grand]) { if (b.t > 0) b.t -= dt; show(b.n, b.t > 0 && !open); } };
+    let news = 0;                                                        // a giant block still to be announced; waits for the sign that is up now
+    const drawBanners = dt => {
+      if (shout.t > 0) shout.t -= dt; show(shout.n, shout.t > 0 && !open);
+      if (news && !open && !(banner.t > 0) && !(grand.t > 0)) {
+        const b = giant(), words = s.built.boom ? 'Smash it for treasure' : 'Smash it before the waterfall';
+        if (b && b.id === news && s.player.x > C.westX0) notice('giant', 'Giant ice block!', words, 2.3, 'Giant ice block! ' + words);
+        news = 0;
+      }
+      for (const b of [banner, grand]) { if (b.t > 0) b.t -= dt; show(b.n, b.t > 0 && !open); }
+    };
 
     // ---- sounds -----------------------------------------------------------------------------------------------------------------------------
-    let stride = 0, wasSaw = 0, wasFry = 0, wasMood = -1, wasDip = 0, wasBear = '', west = false;
+    let stride = 0, wasSaw = 0, wasFry = 0, wasMood = -1, wasDip = 0, wasBear = '', wasFalls = 0, wasTug = 0, wasRun = 0, tipT = 0, west = false, deep = false;
     const away = e => Math.hypot(e.x - s.player.x, e.z - s.player.z);
     const near = e => clamp(1.2 - away(e) / 15, west ? 0 : .1, 1);       // the yard is always faintly there, but not from as far off as the market
     const beside = e => clamp(1.25 - away(e) / 8, 0, 1);                  // small things of the market, and what helpers do: only within ten metres
     const GRILL = C.grove.grill;
     const mood = () => {
       west = s.built.grove && s.player.x < C.westX0 + (west ? 1.2 : -.3);   // a little slack, so that the tune does not flip back and forth in the gate
-      const m = s.harbor * 4 + (s.rush > 0 ? 2 : 0) + (west ? 1 : 0); if (m !== wasMood) { wasMood = m; audio.play('mood', { harbor: s.harbor, rush: s.rush > 0, grove: west }); }
+      deep = s.built.hollow && s.player.x < C.hollow.x1 - (deep ? -.6 : .4);
+      const m = s.harbor * 8 + (s.rush > 0 ? 4 : 0) + (deep ? 2 : 0) + (west ? 1 : 0); if (m !== wasMood) { wasMood = m; audio.play('mood', { harbor: s.harbor, rush: s.rush > 0, grove: west, hollow: deep }); }
     };
+    // The waterfall swells on the way down the river and is only a murmur from the yard.
+    const roar = p => { const k = clamp(1.08 - Math.hypot(p.x - C.river.falls, (p.z - 12.6) * .8) / 10.5, 0, 1); return Math.round(k * k * clamp((p.z - 6.6) / 3, .4, 1) * 20) / 20; };
     const drone = dt => {
       const still = FJ.game?.paused, p = s.player;
       let saw = 0; if (!still && s.tray.length < sim.trayCap()) for (const f of s.fish) if (f.state === 'cutting') saw = Math.round(near(C.saw) * 10) / 10;
       if (saw !== wasSaw) { wasSaw = saw; audio.play('saw', { vol: saw }); }
       const fry = still || !s.built.grill || !s.grill.raw.length ? 0 : Math.round(clamp(1.1 - away(GRILL) / 9, 0, 1) * 10) / 10;
       if (fry !== wasFry) { wasFry = fry; audio.play('sizzle', { vol: fry }); }
+      const falls = still || !s.built.ice || p.x < -4 ? 0 : roar(p); if (falls !== wasFalls) { wasFalls = falls; audio.play('falls', { vol: falls }); }
+      const load = s.trawl.load / sim.trawlMax(), pulls = !still && s.trawl.on && p.moving, churn = pulls ? Math.round((s.trawl.z > C.river.z0 ? .3 + .7 * load : .12) * 10) / 10 : 0; if (churn !== wasTug) { wasTug = churn; audio.play('churn', { vol: churn }); }
+      const chase = !still && s.moose && s.moose.state === 'chase' ? Math.round(near(s.moose) * 10) / 10 : 0; if (chase !== wasRun) { wasRun = chase; audio.play('gallop', { vol: chase }); }
       if (still) return;
+      if (tipT > 0) tipT -= dt;
       if (p.scoop > 0 && (!wasDip || p.scoop < wasDip)) audio.play('dip'); wasDip = p.scoop;   // the net goes in; what comes up is the 'scoop' event
       const bear = s.bear ? s.bear.state : ''; if (bear !== wasBear) { wasBear = bear; if (bear === 'raid') audio.play('sneak', { vol: near(s.bear) }); }
       if (p.moving) { stride += p.speed * dt; if (stride > 1.15) { stride = 0; audio.play(p.wading ? 'wade' : 'step'); } } else stride = .7;
-      if (p.straining) audio.play('strain'); mood();
+      if (pulls) audio.play('creak', { vol: .35 + .65 * load, k: load }); else if (p.straining) audio.play('strain'); mood();
     };
 
     const ON = {
       leap: e => audio.play('leap', { vol: near(e) }), land: e => audio.play('land', { vol: near(e) }), tow: () => audio.play('tow'), queued: e => audio.play('queued', { vol: near(e) }),
       slab: e => audio.play('slab', { vol: near(e) }), 'saw-done': e => audio.play('saw-done', { vol: near(e) }), pickup: e => audio.play('pickup', e), drop: e => audio.play('drop', { vol: e.helper ? beside(e) * .45 : 1, far: e.helper }),
-      chip: e => { audio.play('chip', { k: e.k, vol: e.helper ? near(e) * .35 : 1, far: e.helper }); if (!e.helper) chipped(e); },
+      chip: e => { const huge = e.size === 'giant'; audio.play('chip', { k: e.k, giant: huge, vol: e.helper ? near(e) * .35 : 1, far: e.helper }); if (!e.helper || huge) chipped(e); },
       shatter: e => {
-        audio.play('shatter', { big: e.size === 'big', vol: e.helper ? near(e) * .4 : 1, far: e.helper }); byHelper = e.helper; if (e.helper) return;
+        const huge = e.size === 'giant'; audio.play('shatter', { big: e.size !== 'small', giant: huge, vol: e.helper ? near(e) * (huge ? .7 : .4) : 1, far: e.helper }); byHelper = e.helper; byGiant = huge;
+        if (huge) { for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0; if (s.player.x > C.westX0) float('boom', 'Kaboom!', e.x, 5.5, e.z, 2, 30); return; }
+        if (e.helper) return;
         for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0;
         if (smashes++ % 3 === 0) { const w = WORDS[e.size]; word = { text: w[smashes % 2 ? 0 : 1], x: e.x, z: e.z }; }
       },
       treasure: e => { // always follows its shatter; the ice breaker's finds stay where they are, the otter's never leave the screen
         word = null; audio.play('treasure', { vol: byHelper ? near(e) * .4 : 1, far: byHelper });
-        float(byHelper ? 'cashup' : 'treasure', `+${FJ.fmt(e.amount)}${byHelper ? '' : ' Treasure!'}`, e.x, 3.2, e.z, byHelper ? 1.1 : 2, byHelper ? 50 : 40); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
+        float(byHelper ? 'cashup' : 'treasure', `+${FJ.fmt(e.amount)}${byHelper ? '' : ' Treasure!'}`, e.x, byGiant ? 3.8 : 3.2, e.z, byHelper ? 1.1 : 2, byHelper ? 50 : 40); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
       },
+      giant: e => { audio.play('giant', { vol: Math.max(.4, near(e)) }); news = e.id; },
+      'ice-fall': e => {
+        const huge = e.size === 'giant'; audio.play('ice-fall', { giant: huge, vol: near(e) * (huge ? 1 : .3), far: !huge }); if (!huge) return;
+        for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0; if (s.player.x > C.westX0) float('lost', 'Over the falls!', e.x, 1.6, e.z, 2.6, -26);
+      },
+      'trawl-take': () => audio.play('tow'), 'trawl-drop': e => { audio.play('queued', { vol: .7 }); if (tipT > 0) return; tipT = 60; float('tip', 'The net stays at the river', e.x, 2.7, e.z, 2.4, 12).mine = true; },
+      'trawl-full': e => { audio.play('full'); brim = float('full', 'Net is full', s.player.x, 4, s.player.z, 1.5, 18); brim.mine = true; },   // over the meter
+      'trawl-in': e => { audio.play('trawl-in', { n: e.n }); if (brim) { brim.t = brim.life; brim = null; } float('bales', `+${e.n} ${e.n === 1 ? 'bale' : 'bales'}`, e.x, 2.4, e.z, 1.7, 46); },
+      'crate-full': e => { audio.play('nope', { vol: .45 }); float('full', 'Crate is full', e.x, 2.4, e.z, 1.6, 22); },
+      shroom: e => { if (e.helper) return audio.play('shroom', { vol: beside(e) * .35, far: true }); audio.play('shroom'); tally('shroom', 1); },
+      'moose-huh': e => audio.play('moose-huh', { vol: near(e) }),
+      'moose-chase': e => { audio.play('moose-chase', { vol: near(e) }); shout.t = 1.5; hint.t = 0; popIn(shout.n); say('Run for the gate!'); },
+      'moose-butt': e => { audio.play('moose-butt'); shout.t = hint.t = 0; if (haul) haul.t = haul.life; const f = float('butt', e.n ? 'Oof! -' + e.n : 'Oof!', e.x, 2.5, e.z, 1.9, 44); flag(f.in, 'none', !e.n); },
+      'moose-lost': e => { audio.play('moose-lost'); shout.t = hint.t = 0; float('phew', 'Phew!', s.player.x, 2.5, s.player.z, 1.6, 26).mine = true; },
+      tossed: () => { audio.play('tossed'); audio.play('smug', { vol: .5 }); },
       'bank-full': e => { audio.play('nope', { vol: .45 }); float('full', 'Bank is full', e.x, 2.5, e.z, 1.5, 22); },
       gold: e => { word = null; audio.play('gold'); float('gold', 'Golden koi!', e.x, 2.4, e.z, 2.2, 30); },
       full: e => { audio.play('full'); float('full', 'Full', e.x, 2.4, e.z, 1.1, 26); },
-      scoop: e => { if (e.helper) return audio.play('scoop', { n: e.n, vol: beside(e) * .35, far: true }); audio.play('scoop', { n: e.n }); scooped(e.n); },
+      scoop: e => { if (e.helper) return audio.play('scoop', { n: e.n, vol: beside(e) * .35, far: true }); audio.play('scoop', { n: e.n }); tally('scoop', e.n); },
       'grill-in': e => audio.play('grill-in', { vol: e.helper ? beside(e) * .4 : 1, far: e.helper }), grilled: e => audio.play('grilled', { vol: beside(e) }),
       gift: e => {
         audio.play('gift', { big: e.big }); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
@@ -509,7 +597,7 @@
       pay: e => { audio.play('pay', e); if (pad.b) bump(pad.pic, 1.1, 90); },
       build: e => { const b = FJ.BUILDS.find(b => b.id === e.id); audio.play('build'); if (e.id === 'lights') audio.play('lights'); notice(b.icon, e.name, b.blurb, 2.4, `${e.name} is ready. ${b.blurb}.`); drawPlace(); bump(bar, 1.12, 300); },
       'rush-start': () => { audio.play('rush-start'); say('Hungry rush! Double prices'); }, 'rush-end': () => audio.play('rush-end'),
-      harbor: e => { readCosts(); drawPlace(); banner.t = 0; haul = null; for (const q of frosts) q.t = 0; if (e.reset) { shown = s.cash; return; } audio.play('harbor'); grand.t = 4.6; const n = harborName(e.harbor); text(grand.name, n); popIn(grand.n); say(`Welcome to ${n}. Prices doubled. Your skills came with you.`); }
+      harbor: e => { readCosts(); drawPlace(); banner.t = shout.t = news = 0; haul = null; for (const q of frosts) q.t = 0; if (e.reset) { shown = s.cash; return; } audio.play('harbor'); grand.t = 4.6; const n = harborName(e.harbor); text(grand.name, n); popIn(grand.n); say(`Welcome to ${n}. Prices doubled. Your skills came with you.`); }
     };
 
     // ---- first look ---------------------------------------------------------------------------------------------------------------------------
@@ -522,7 +610,7 @@
       if (word) { float('crack', word.text, word.x, 2.6, word.z, .9, 34); word = null; }
       bumpT -= dt; drawCash(dt); drawBadge(); slow -= dt; if (slow <= 0) { slow = .5; drawPlace(); }
       if (open === sheet) drawAfford(); if (wipeT > 0) { wipeT -= dt; if (wipeT <= 0) armWipe(false); } if (useT > 0) { useT -= dt; if (useT <= 0) armUse(false); }
-      drawRush(); drawBanners(dt); drawPad(); drawHint(dt); drawOof(dt); drawFrosts(dt); drawSales(dt); drawFloats(dt); drone(dt);
+      drawRush(); drawBanners(dt); drawDrift(); drawPad(); drawHint(dt); drawOof(dt); drawTug(); drawEye(); drawFrosts(dt); drawSales(dt); drawFloats(dt); drone(dt);
       show(teach, !walked && !open);
     };
     return { update, input };

@@ -3,9 +3,12 @@
    One-shots:  step tow strain leap land queued slab saw-done pickup drop full collect sale pay build skill
                rush-start rush-end gold happy harbor ui open close nope chip shatter wade treasure
    Market:     dip scoop {n} grill-in grilled gift {big} bear bear-eat bear-happy sneak bear-raid lights
+   River:      chip and shatter {giant: true} giant (one sets out) ice-fall {giant} creak {k: load 0..1} trawl-in {n}
+   Hollow:     shroom moose-huh moose-chase moose-butt tossed smug moose-lost
    Held state: play('saw', {vol: 0..1})             the blade, 0 = quiet
                play('sizzle', {vol: 0..1})          the grill, 0 = quiet
-               play('mood', {harbor, rush: bool, grove: bool})   what the music plays; grove = the winter market tune
+               play('mood', {harbor, rush: bool, grove: bool, hollow: bool})   what the music plays; grove = the winter market tune, hollow = tiptoe
+               play('falls' | 'churn' | 'gallop', {vol: 0..1})   the waterfall, the drag net in the water, the moose at full tilt
    Common options: vol 0..1 (how near the sound is), far: true (a helper's; never crowds out the player's own). */
 {
   const FJ = window.FJ = window.FJ || {}, KEY = 'fat-fish-fjord-audio';
@@ -20,9 +23,10 @@
     collect: .055, sale: .11, pay: .06, build: .4, skill: .12, 'rush-start': 2, 'rush-end': 2, gold: .6, happy: .7, harbor: 2,
     chip: .1, shatter: .12, wade: .16, treasure: .4,
     dip: .3, scoop: .12, 'grill-in': .1, grilled: .3, gift: .15, bear: 1, 'bear-eat': .13, 'bear-happy': 1, sneak: 1, 'bear-raid': .6, lights: 2,
+    giant: 3, 'ice-fall': .5, creak: .4, 'trawl-in': 1, shroom: .07, 'moose-huh': 1.2, 'moose-chase': 2, 'moose-butt': 1, tossed: .6, smug: 2, 'moose-lost': 1,
     ui: .04, open: .08, close: .08, nope: .15
   };
-  const BIG = { build: 1, skill: 1, 'rush-start': 1, gold: 1, harbor: 1, shatter: 1, treasure: 1, gift: 1, bear: 1, 'bear-happy': 1, 'bear-raid': 1, lights: 1, ui: 1, open: 1, close: 1, nope: 1 }; // never dropped for being one too many
+  const BIG = { build: 1, skill: 1, 'rush-start': 1, gold: 1, harbor: 1, shatter: 1, treasure: 1, gift: 1, bear: 1, 'bear-happy': 1, 'bear-raid': 1, lights: 1, giant: 1, 'ice-fall': 1, 'trawl-in': 1, 'moose-huh': 1, 'moose-chase': 1, 'moose-butt': 1, tossed: 1, smug: 1, 'moose-lost': 1, ui: 1, open: 1, close: 1, nope: 1 }; // never dropped for being one too many
 
   // Music: roots, chords and scale for the three harbor themes. Numbers are semitones above the root.
   const MAJOR = { scale: [0, 2, 4, 7, 9], I: [0, 4, 7], ii: [2, 5, 9], IV: [5, 9, 12], V: [7, 11, 14], vi: [9, 12, 16] };
@@ -39,6 +43,12 @@
     road: ['I', 'vi', 'IV', 'V', 'I', 'IV', 'V', 'I', 'IV', 'I', 'ii', 'V', 'IV', 'vi', 'V', 'I'],
     tune: ['5.35.7', '6.4...', '4.54.6', '3..1..', '5.35.7', '8.76.4', '6..343', '5.....', '.45.64', '7..53.', '.46.76', '8..6..', '.45.64', '7.54.2', '1.3.46', '5.....']
   };
+  // The mushroom hollow: sixteen bars on tiptoe, plucked, in the minor key next door. Semitones above its root, dots are rests; two bass notes to the bar.
+  const HOLLOW = {
+    bass: ['0 7', '0 6', '0 7', '5 0', '0 7', '7 2', '5 8', '7 -1', '0 3', '8 3', '5 0', '7 2', '0 7', '5 6', '7 -1', '0 0'].map(b => b.split(' ').map(Number)),
+    tune: ['0 . . 3 . .', '2 . 3 . . .', '7 . . 6 . .', '5 6 5 3 . .', '0 . . 3 . .', '2 . 3 5 . .', '8 . 7 . 3 .', '2 . . -1 . .', '0 3 7 . . .', '8 . 7 . . 3', '5 8 12 . . .', '11 . 8 . 7 .', '12 . . 7 . .', '6 . 5 . . .', '3 . 2 . -1 .', '0 . . . . 12'].map(b => b.split(' ').map(n => n === '.' ? null : +n))
+  };
+  const STAMPEDE = [0, null, 3, null, 6, 5, 3, null, 0, null, 3, null, 7, 6, 3, -1];   // what the moose hums while it runs: low, quick and silly
   const LILTS = ['x.xx.x', 'x.xx..', 'xxxx..', 'x..x.x', 'x.xxxx', 'x..xx.'];  // six eighths to the bar
   const ACCENT = [1, .5, .68, .9, .5, .74];
 
@@ -79,7 +89,7 @@
     const tine = (t, f, v, to = sfx) => { tone(t, f, { v, d: .55, to }); tone(t, f * 2.01, { v: v * .16, d: .28, to }); tone(t, f * 5.4, { v: v * .1, d: .05, to }); }; // kalimba
     const bell = (t, f, v, d = .5, to = sfx) => { tone(t, f, { v, d, to }); tone(t, f * 2.76, { v: v * .4, d: d * .5, to }); tone(t, f * 5.4, { v: v * .18, d: d * .25, to }); };
     const jing = (t, v, to = sfx) => { for (const d of [0, .034]) { hiss(t + d, 7600, { q: 2.6, v: v * (d ? .6 : 1), a: .004, d: .07, to }); tone(t + d, 5150 + rnd() * 500, { v: v * .13, d: .09, to }); } tone(t, 6700 + rnd() * 500, { v: v * .1, d: .11, to }); }; // one shake of a strap of sleigh bells
-    const pizz = (t, f, v) => { tone(t, f, { type: 'triangle', v, d: .13, cut: 1700 }); tone(t, f * 2.01, { v: v * .3, d: .06 }); hiss(t, 1900, { v: v * .22, d: .012 }); };
+    const pizz = (t, f, v, to = sfx) => { tone(t, f, { type: 'triangle', v, d: .13, cut: 1700, to }); tone(t, f * 2.01, { v: v * .3, d: .06, to }); hiss(t, 1900, { v: v * .22, d: .012, to }); };
     // A big soft throat: a buzz behind two moving mouth filters. f to f2 is the pitch, m to m2 how far the mouth is open.
     const throat = (t, f, f2, len, v, m, m2) => {
       const o = ctx.createOscillator(), g = gain(0, sfx); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f2, t + len);
@@ -109,6 +119,37 @@
       let pop = 0, fall = 0;
       for (let i = 0; i < n; i++) { if (rnd() < 34 / ctx.sampleRate) { pop = .2 + rnd() * rnd() * .6; fall = Math.exp(-1 / (ctx.sampleRate * (.0008 + rnd() * .003))); } pop *= fall; const w = rnd() * 2 - 1; d[i] = w * (.13 + .035 * Math.sin(i / n * 6.2832 * 5) + pop); }
       s.buffer = b; s.loop = true; h.type = 'highpass'; h.frequency.value = 2300; l.type = 'lowpass'; l.frequency.value = 8200; fire = gain(0, sfx); s.connect(h); h.connect(l); l.connect(fire); s.start();
+    };
+
+    // Water that runs for as long as one is near it. Built when first heard and taken down again once out of earshot, so it costs nothing elsewhere.
+    let long = null;
+    const water = () => { if (!long) { const n = Math.floor(ctx.sampleRate * 3.1), d = (long = ctx.createBuffer(1, n, ctx.sampleRate)).getChannelData(0); for (let i = 0; i < n; i++) d[i] = rnd() * 2 - 1; } return long; };
+    const flow = (to, rate, type, f, q, v) => { const n = ctx.createBufferSource(), l = ctx.createBiquadFilter(), g = gain(v, to); n.buffer = water(); n.loop = true; n.playbackRate.value = rate; l.type = type; l.frequency.value = f; l.Q.value = q; n.connect(l); l.connect(g); return { n, l, g }; };
+    const sway = (rate, depth, param) => { const o = ctx.createOscillator(); o.frequency.value = rate; o.connect(gain(depth, param)); return o; };
+    const bed = (top, build) => {
+      let on = null;
+      return (t, vol) => {
+        if (!vol) { if (!on) return; const { g, all } = on; on = null; g.gain.setTargetAtTime(0, t, .22); all.forEach(n => n.stop(t + 1.8)); all[0].onended = () => g.disconnect(); return; }
+        if (!on) { const g = gain(0, sfx), all = build(g); all.forEach(n => n.start(t)); on = { g, all }; }
+        on.g.gain.setTargetAtTime(clamp(vol, 0, 1) * top, t, .2);
+      };
+    };
+    const falls = bed(.38, g => { // a deep rumble that leans back and forth, and spray over it
+      const low = flow(g, .5, 'lowpass', 190, .8, .95), mid = flow(g, .83, 'bandpass', 620, .5, .34), top = flow(g, 1, 'bandpass', 3400, .45, .17);
+      return [low.n, mid.n, top.n, sway(.31, .22, low.g.gain), sway(.47, .05, top.g.gain), sway(.19, 130, mid.l.frequency)];
+    });
+    const churn = bed(.42, g => { const a = flow(g, .9, 'bandpass', 430, 1.4, .7), b = flow(g, 1, 'bandpass', 1900, .8, .16); return [a.n, b.n, sway(2.3, .34, a.g.gain), sway(1.7, 170, a.l.frequency), sway(3.7, .09, b.g.gain)]; });
+
+    // The moose at full tilt: ba-da-DUM, ba-da-DUM, its lantern jingling, and the tune it hums. Laid out ahead in tick() while it lasts.
+    const hoof = gain(0, sfx), herd = { on: false, next: 0, n: 0 };
+    const gallop = (t, vol) => {
+      hoof.gain.setTargetAtTime(clamp(vol, 0, 1), t, vol ? .03 : .06); if (!!vol === herd.on) return;
+      herd.on = !!vol; duck.gain.cancelScheduledValues(t); duck.gain.setTargetAtTime(vol ? .3 : 1, t, vol ? .08 : .5); if (vol) { herd.next = t + .06; herd.n = 0; }
+    };
+    const stride = (t, n) => {
+      [[0, 150, .34], [.085, 128, .38], [.18, 104, .62]].forEach(([d, f, v]) => { const w = .95 + rnd() * .1; tone(t + d, f * w, { f2: f * .5, v, d: .085, to: hoof }); hiss(t + d, 720, { type: 'lowpass', f2: 260, v: v * .42, d: .05, to: hoof }); });
+      tone(t + .25, 2350 + (n & 1) * 420, { v: .022, d: .1, to: hoof }); hiss(t + .24, 6800, { q: 2.4, v: .02, d: .03, to: hoof });
+      for (const i of [0, 1]) { const m = STAMPEDE[(n * 2 + i) % 16]; if (m !== null) { const f = hz(low() + m); pizz(t + i * .19, f, .3, hoof); tone(t + i * .19, f, { type: 'sawtooth', cut: 520, v: .16, a: .012, d: .11, to: hoof }); } }
     };
 
     // Rising runs: each quick repeat climbs a step, a pause starts again from the bottom.
@@ -161,16 +202,64 @@
       },
       // Ice: uneven overtones make it glassy. The weaker the block (k), the higher it rings.
       chip: (t, v, o) => {
+        if (o.giant) { // a blow on something the size of a shed: a thud first, the ring far below that of the small ones
+          const f = 720 * (1 + (1 - clamp(o.k ?? 1, 0, 1)) * .5) * (.95 + rnd() * .1); v *= .6;
+          tone(t, 210, { f2: 62, v: .52 * v, d: .15 }); hiss(t, 2400, { f2: 900, v: .2 * v, d: .07 }); [[1, .13, .3], [1.47, .08, .22], [2.31, .05, .14], [3.9, .03, .07]].forEach(([k, g, d]) => tone(t, f * k, { v: g * v, d }));
+          for (let i = 0; i < 3; i++) tone(t + .07 + i * .045 + rnd() * .03, 2100 + rnd() * 1500, { v: .022 * v, d: .05 }); return;
+        }
         v *= .8; const f = 1650 * (1 + (1 - clamp(o.k ?? 1, 0, 1)) * .42) * (.94 + rnd() * .12);
         tone(t, f, { v: .13 * v, d: .13 }); tone(t, f * 1.73, { v: .075 * v, d: .09 }); tone(t, f * 2.61, { v: .045 * v, d: .05 }); hiss(t, 5600, { type: 'highpass', v: .11 * v, d: .03 }); tone(t, 430, { f2: 190, v: .22 * v, d: .05 });
         tone(t + .05 + rnd() * .03, f * 2.2, { v: .03 * v, d: .06 });
       },
       shatter: (t, v, o) => {
         const big = !!o.big, n = big ? 13 : 7, len = big ? .5 : .28;
+        if (o.giant) { // two deep cracks run through it, then it comes down in one long glittering slide
+          hush(t, 1.9, .25); [[0, .5], [.13, .34]].forEach(([d, g]) => { hiss(t + d, 3000, { f2: 700, v: g * .6 * v, d: .1 }); tone(t + d, 260, { f2: 70, v: g * v, d: .16 }); });
+          const at = t + .26; tone(at, 118, { f2: 34, v: .66 * v, d: .75 }); hiss(at, 1500, { type: 'lowpass', f2: 180, v: .34 * v, a: .01, d: .8 }); hiss(at, 2400, { type: 'highpass', v: .16 * v, a: .004, d: .34 }); hiss(at + .1, 6800, { f2: 2000, v: .11 * v, d: 1, q: .7 });
+          for (let i = 0; i < 24; i++) { const w = i / 24, f = 3700 - w * 2300 + rnd() * 700; tone(at + .02 + Math.pow(w, 1.4) * 1.15 + rnd() * .03, f, { f2: f * .96, v: (.06 - .03 * w) * v, d: .1 + rnd() * .16 }); }
+          hiss(at + .5, 2200, { type: 'lowpass', f2: 260, v: .22 * v, a: .08, d: .9 }); [.7, .86, 1.08].forEach((d, i) => tone(at + d, 280 + i * 50, { f2: 700 + i * 90, v: .05 * v, d: .09 })); return;
+        }
         hiss(t, big ? 2600 : 3800, { type: 'highpass', v: .26 * v, a: .003, d: big ? .22 : .13 }); hiss(t + .02, 7000, { f2: 2400, v: .16 * v, d: len, q: .7 }); tone(t, big ? 150 : 230, { f2: big ? 42 : 90, v: (big ? .55 : .32) * v, d: big ? .32 : .13 });
         for (let i = 0; i < n; i++) { const w = i / n, f = 1500 + rnd() * 2600; tone(t + .015 + w * w * len + rnd() * .02, f, { f2: f * .97, v: (.085 - .045 * w) * v, d: .07 + rnd() * .12 }); }
         hiss(t + (big ? .16 : .1), 2600, { type: 'lowpass', f2: 380, v: (big ? .2 : .1) * v, a: .03, d: big ? .4 : .2 }); if (big) { tone(t + .3, 300, { f2: 720, v: .07 * v, d: .1 }); tone(t + .42, 360, { f2: 840, v: .05 * v, d: .08 }); }
       },
+      giant: (t, v) => { // somewhere up the river a mountain clears its throat
+        hush(t, 2.2, .4); const l = ctx.createBiquadFilter(), g = gain(0, sfx); l.type = 'lowpass'; l.Q.value = 2.2; l.connect(g); l.frequency.setValueAtTime(170, t); l.frequency.linearRampToValueAtTime(760, t + .55); l.frequency.linearRampToValueAtTime(210, t + 2);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.36 * v, t + .3); g.gain.setValueAtTime(.36 * v, t + 1.1); g.gain.linearRampToValueAtTime(0, t + 2.05);
+        [[82, -8], [82, 7], [123, 3]].forEach(([f, c], i) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = c; o.frequency.setValueAtTime(f * .9, t); o.frequency.linearRampToValueAtTime(f, t + .4); o.frequency.setValueAtTime(f, t + .95); o.frequency.linearRampToValueAtTime(f * .8, t + 2); o.connect(l); o.start(t); o.stop(t + 2.1); if (!i) o.onended = () => g.disconnect(); });
+        hiss(t, 260, { type: 'lowpass', v: .3 * v, a: .5, d: 1.5 }); for (let i = 0; i < 5; i++) { const f = 760 + rnd() * 700; tone(t + .35 + i * .24 + rnd() * .1, f, { f2: f * 1.13, v: .035 * v, a: .01, d: .16 }); }
+      },
+      'ice-fall': (t, v, o) => { // over the edge, a moment of nothing, then the pool below
+        if (!o.giant) { tone(t, 620, { f2: 260, v: .05 * v, a: .02, d: .3 }); hiss(t + .34, 2300, { type: 'lowpass', f2: 320, v: .3 * v, a: .015, d: .6 }); tone(t + .34, 170, { f2: 70, v: .22 * v, d: .16 }); hiss(t + .42, 3600, { v: .06 * v, a: .05, d: .5 }); return; }
+        hush(t, 2.4, .3); tone(t, 380, { f2: 92, bend: .6, type: 'triangle', cut: 900, v: .2 * v, a: .06, d: .6 }); hiss(t, 500, { f2: 1300, v: .14 * v, a: .4, d: .24 });
+        const at = t + .68; tone(at, 104, { f2: 31, v: .7 * v, d: .8 }); hiss(at, 3200, { type: 'lowpass', f2: 230, v: .46 * v, a: .02, d: 1.7 }); hiss(at + .06, 4200, { f2: 1500, v: .14 * v, a: .08, d: 1.3, q: .6 }); hiss(at + .5, 1500, { type: 'lowpass', f2: 200, v: .2 * v, a: .15, d: 1 });
+        for (let i = 0; i < 9; i++) { const f = 420 + rnd() * 700; tone(at + .35 + i * .12 + rnd() * .08, f, { f2: f * 1.7, v: .04 * v, d: .05 }); }
+        [[.75, 58], [1.12, 57], [1.49, 53]].forEach(([d, n], i) => wood(at + d, hz(n), (.13 + i * .02) * v));   // ah well
+      },
+      // The drag net
+      creak: (t, v, o) => { // a wet rope taking the strain, slower and lower the more is in the net
+        const k = clamp(o.k || 0, 0, 1), f = (74 - 28 * k) * (.9 + rnd() * .2), len = .22 + .16 * k, up = rnd() < .6 ? 1.35 : .78;
+        for (const c of [430, 960]) { const s = ctx.createOscillator(), l = ctx.createBiquadFilter(), g = gain(0, sfx); s.type = 'sawtooth'; s.frequency.setValueAtTime(f, t); s.frequency.linearRampToValueAtTime(f * up, t + len); l.type = 'bandpass'; l.Q.value = 8; l.frequency.setValueAtTime(c, t); l.frequency.linearRampToValueAtTime(c * (up > 1 ? 1.22 : .84), t + len); s.connect(l); l.connect(g); shape(g, t, .06, .6 * v, len); run(s, g, t, len + .1); }
+      },
+      'trawl-in': (t, v, o) => { // the whole catch slithers out, flop upon flop, slower towards the end, and a knot is pulled tight
+        const n = Math.min(17, 5 + (o.n || 1) * 2), len = .45 + n * .05; hush(t, len + .3, .6); hiss(t, 700, { f2: 1900, v: .2 * v, a: .06, d: len * .8, q: .7 });
+        for (let i = 0; i < n; i++) { const w = i / n, at = t + Math.pow(w, 1.25) * len + rnd() * .025, f = 250 + rnd() * 130; tone(at, f, { f2: f * .42, v: (.26 - .1 * w) * v, d: .07 }); hiss(at, 1500 + rnd() * 900, { type: 'lowpass', f2: 380, v: (.24 - .08 * w) * v, d: .06 }); if (i % 3 === 1) hiss(at + .012, 3300, { v: .07 * v, d: .025 }); }
+        const at = t + len + .1; hiss(at, 900, { f2: 2600, v: .1 * v, a: .05, d: .04 }); tone(at + .09, 196, { f2: 120, v: .28 * v, d: .08 }); [0, 1, 2].forEach(i => tine(at + .13 + i * .07, hz(72 + [0, 5, 9][i]), .085 * v));
+      },
+      // The mushroom hollow
+      shroom: (t, v, o) => { const f = hz(60 + penta(climb(o.far ? 'shroom~' : 'shroom', t, 13, 1.3))); tone(t, f * .5, { f2: f * 1.04, bend: .05, v: .3 * v, a: .003, d: .075 }); tone(t + .035, f * 2, { v: .055 * v, d: .05 }); hiss(t, 1300, { v: .12 * v, d: .018, q: 1.6 }); },
+      'moose-huh': (t, v) => { hiss(t, 700, { f2: 1700, v: .34 * v, a: .02, d: .09, q: 1.5 }); hiss(t + .02, 3200, { v: .07 * v, a: .02, d: .07 }); throat(t + .13, 142, 250, .2, .95 * v, 380, 820); },      // a snort, then "huh?"
+      'moose-chase': (t, v) => { throat(t, 150, 236, .17, .85 * v, 500, 880); throat(t + .19, 236, 118, .5, 1 * v, 900, 360); hiss(t + .2, 1200, { f2: 500, v: .13 * v, a: .04, d: .4 }); },                    // "mu-AAAW"
+      'moose-butt': (t, v) => { // thump, a spring let go, and a slide whistle for the flight
+        tone(t, 190, { f2: 48, v: .6 * v, d: .2 }); hiss(t, 1100, { type: 'lowpass', f2: 240, v: .3 * v, d: .1 });
+        const o = ctx.createOscillator(), w = ctx.createOscillator(), dep = ctx.createGain(), l = ctx.createBiquadFilter(), g = gain(0, sfx); o.type = 'triangle'; l.type = 'lowpass'; l.frequency.value = 1900;
+        o.frequency.setValueAtTime(128, t); o.frequency.exponentialRampToValueAtTime(330, t + .55); w.frequency.setValueAtTime(27, t); w.frequency.linearRampToValueAtTime(11, t + .6); dep.gain.setValueAtTime(74, t); dep.gain.linearRampToValueAtTime(14, t + .6); w.connect(dep); dep.connect(o.frequency); o.connect(l); l.connect(g);
+        shape(g, t + .015, .012, .42 * v, .62); run(o, g, t, .7); w.start(t); w.stop(t + .7);
+        tone(t + .08, 520, { f2: 1380, bend: .3, v: .055 * v, a: .05, d: .27 }); tone(t + .4, 1380, { f2: 430, bend: .34, v: .06 * v, a: .02, d: .33 });
+      },
+      tossed: (t, v) => { tone(t, 120, { f2: 42, v: .6 * v, d: .26 }); hiss(t, 900, { type: 'lowpass', f2: 170, v: .32 * v, d: .16 }); hiss(t + .03, 2100, { v: .1 * v, a: .02, d: .24, q: .5 }); tone(t + .19, 106, { f2: 55, v: .2 * v, d: .1 }); [[.3, 88], [.42, 84], [.54, 89]].forEach(([d, n]) => tone(t + d, hz(n), { f2: hz(n) * 1.03, v: .035 * v, d: .16 })); },
+      smug: (t, v) => { throat(t + .3, 104, 98, .2, .75 * v, 290, 250); throat(t + .62, 98, 131, .5, .85 * v, 260, 340); tone(t + .62, 98, { f2: 131, type: 'triangle', cut: 700, v: .12 * v, a: .06, d: .5 }); },     // "mm-hmmm"
+      'moose-lost': (t, v) => { hiss(t, 2300, { f2: 640, v: .25 * v, a: .07, d: .5, q: .9 }); tone(t + .02, 560, { f2: 250, v: .1 * v, a: .06, d: .42 }); tine(t + .5, hz(72), .06 * v); tine(t + .6, hz(77), .06 * v); },                  // "phew"
       wade: (t, v) => { foot ^= 1; const w = foot ? 1 : 1.18; hiss(t, 420 * w, { f2: 1500 * w, v: .15 * v, a: .035, d: .12, q: 1.1 }); hiss(t + .07, 3200, { v: .035 * v, a: .02, d: .09 }); const f = (300 + rnd() * 130) * w; tone(t + .06, f, { f2: f * 1.9, v: .05 * v, d: .055 }); },
       treasure: (t, v) => {
         hush(t, 1, .45); [77, 81, 84, 89, 93].forEach((n, i) => { bell(t + i * .07, hz(n), (.075 + i * .006) * v, i === 4 ? .8 : .3); tine(t + i * .07, hz(n - 12), .09 * v); });
@@ -208,11 +297,22 @@
     };
 
     // ---- music -------------------------------------------------------------------------------------------
-    const mood = { harbor: 0, rush: false, grove: false };
-    let playing = false, nextBar = 0, bar = 0, gbar = 0, road = ROADS[0], lilt = [], turn = [], at = 5, restful = false;
+    const mood = { harbor: 0, rush: false, grove: false, hollow: false };
+    let playing = false, nextBar = 0, bar = 0, gbar = 0, hbar = 0, road = ROADS[0], lilt = [], turn = [], at = 5, restful = false;
     const pick = a => a[Math.floor(rnd() * a.length)];
     const newTune = () => { road = pick(ROADS); const a = pick(LILTS), b = pick(LILTS); lilt = [a, b, a, 'x..x..', a, b, pick(LILTS), 'x.....']; turn = Array.from({ length: 6 }, () => pick([-2, -1, -1, 1, 1, 2, 0])); };
+    const low = () => { const key = KEYS[mood.harbor % 3]; return key.root - (key.set === MAJOR ? 3 : 0); };   // root of the minor key that shares the harbor's notes
+    // In the hollow: plucked strings on tiptoe. The tune, then eight bars of holding one's breath.
+    const tiptoe = t => {
+      const g = hbar++ % 24, sung = g < 16, root = low(), eighth = 60 / (mood.rush ? 108 : 88) / 3, beat = i => t + i * eighth + (rnd() - .5) * .008, [a, b] = HOLLOW.bass[g % 16];
+      pizz(beat(0), hz(root - 12 + a), .58, music); pizz(beat(0), hz(root + a), .25, music); if (sung || g % 2) { pizz(beat(3), hz(root - 12 + b), .42, music); pizz(beat(3), hz(root + b), .16, music); }
+      if (sung) HOLLOW.tune[g].forEach((m, i) => { if (m === null) return; pizz(beat(i), hz(root + 12 + m), .44 * ACCENT[i], music); if (g > 7) tone(beat(i), hz(root + 24 + m), { v: .045 * ACCENT[i], d: .5, to: music }); });
+      else if (g % 2) { const m = pick([0, 3, 7, 10]); pizz(beat(1), hz(root + 24 + m), .1, music); pizz(beat(2), hz(root + 24 + m + pick([-1, 2, 3])), .13, music); }
+      if (g % 2) tone(beat(5), 1180, { v: .06, d: .03, to: music }); if (g % 4 === 3) tone(beat(4), 940, { v: .05, d: .03, to: music }); if (mood.rush) for (const i of [1, 2, 4, 5]) hiss(beat(i), 6400, { to: music, type: 'highpass', v: .03, a: .01, d: .03 });
+      nextBar = t + eighth * 6;
+    };
     const playBar = t => {
+      if (mood.hollow) return tiptoe(t);
       const grove = mood.grove, g = gbar % 24, sung = grove && g < 16;      // at the market: its tune twice through, then eight free bars on the bells
       const n = (grove ? g : bar) % 8, key = KEYS[mood.harbor % 3], set = key.set, eighth = 60 / (mood.rush ? 112 : 92) / 3;
       if (grove) { if (!lilt.length) newTune(); if (g === 0) at = 5; } else if (n === 0 || !lilt.length) { if (bar % 16 === 0 || !lilt.length) newTune(); restful = !mood.rush && bar % 32 === 24; at = 3 + Math.floor(rnd() * 3); }
@@ -241,14 +341,20 @@
       bar++; nextBar = t + eighth * 6;
     };
     const chime = (t, f, v) => { tone(t, f, { v, d: 1.1, to: music }); tone(t, f * 2.76, { v: v * .22, d: .4, to: music }); tone(t, f * 5.4, { v: v * .08, d: .09, to: music }); }; // little brass bell
-    const tick = (now, ahead = .35) => { if (!playing) return; if (nextBar < now) nextBar = now + .05; while (nextBar < now + ahead) playBar(nextBar); };
+    const tick = (now, ahead = .35) => {
+      if (herd.on) { if (herd.next < now) herd.next = now + .02; while (herd.next < now + ahead) { stride(herd.next, herd.n++); herd.next += .38; } }
+      if (!playing) return; if (nextBar < now) nextBar = now + .05; while (nextBar < now + ahead) playBar(nextBar);
+    };
 
     // ---- the door ------------------------------------------------------------------------------------------
     const last = {}; let recent = [];
     const play = (name, o = {}, t = ctx.currentTime) => {
       if (name === 'saw') { blade.gain.setTargetAtTime(clamp(o.vol || 0, 0, 1) * .27, t, o.vol ? .06 : .12); return; }
       if (name === 'sizzle') { if (!fire) { if (!o.vol) return; fry(); } fire.gain.setTargetAtTime(clamp(o.vol || 0, 0, 1) * .21, t, o.vol ? .15 : .25); return; }
-      if (name === 'mood') { mood.harbor = o.harbor || 0; mood.rush = !!o.rush; if (o.grove && !mood.grove) gbar = 0; mood.grove = !!o.grove; return; }
+      if (name === 'mood') { mood.harbor = o.harbor || 0; mood.rush = !!o.rush; if (o.grove && !mood.grove) gbar = 0; mood.grove = !!o.grove; if (o.hollow && !mood.hollow) hbar = 0; mood.hollow = !!o.hollow; return; }
+      if (name === 'falls') return falls(t, o.vol);
+      if (name === 'churn') return churn(t, o.vol);
+      if (name === 'gallop') return gallop(t, o.vol);
       if (o.vol === 0) return;                                         // too far off to hear
       const fx = FX[name], lane = o.far ? name + '~' : name; if (!fx || t - (last[lane] ?? -99) < GAP[name]) return;
       recent = recent.filter(r => t - r < .09);
@@ -266,7 +372,7 @@
   const prefs = { sound: true, music: true };
   try { const p = JSON.parse(localStorage.getItem(KEY)); if (p) { prefs.sound = p.sound !== false; prefs.music = p.music !== false; } } catch { /* no storage: defaults */ }
   let ctx = null, eng = null, timer = 0, dead = false;
-  const held = { saw: null, mood: null, sizzle: null };                              // remembered until the first tap
+  const held = { mood: null, saw: null, sizzle: null, falls: null, churn: null, gallop: null };                             // remembered until the first tap
 
   const wake = () => { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); };
   const unlock = () => {
@@ -275,7 +381,7 @@
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { dead = true; return; }
       try { ctx = new AC({ latencyHint: 'interactive' }); eng = makeEngine(ctx); } catch (e) { dead = true; ctx = eng = null; return; }
       eng.sound(prefs.sound); eng.music(prefs.music);
-      if (held.mood) eng.play('mood', held.mood); if (held.saw) eng.play('saw', held.saw); if (held.sizzle) eng.play('sizzle', held.sizzle);
+      for (const k in held) if (held[k]) eng.play(k, held[k]);
       timer = setInterval(() => { if (ctx.state === 'running') eng.tick(ctx.currentTime); }, 80);
       document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend().catch(() => {}); else wake(); });
       addEventListener('pagehide', () => { ctx.suspend().catch(() => {}); });

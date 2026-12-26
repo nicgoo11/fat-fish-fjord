@@ -7,7 +7,7 @@
   const wrap = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a; };
   const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const SEA_Y = -0.3, KINDS = ['salmon', 'tuna', 'glacier', 'gold'], KIND_ID = {}, KIND_HOT = {};
-  KINDS.concat('herring').forEach((k, i) => { KIND_ID[k] = KIND_ID['g-' + k] = i === 4 ? 8 : i; KIND_HOT['g-' + k] = 1; });
+  KINDS.concat('herring', 'shroom', 'bale').forEach((k, i) => { KIND_ID[k] = KIND_ID['g-' + k] = i >= 4 ? i + 4 : i; KIND_HOT['g-' + k] = 1; }); // 0-3 slabs, 8 herring, 9 mushroom, 10 fish bale
 
   /* ---------- Palettes: harbor % 3 ---------- */
   // `lit` and `shade` are the colours white snow should have in the sun and in shadow; the lights are worked out from them.
@@ -43,19 +43,23 @@
   const south = x => lerp(11.9 + 0.4 * sin(x * 0.55) + 0.2 * sin(x * 1.21 + 2) + 7 * (1 - ss(-60, -50, x)), 10.45 + 0.12 * sin(x * 1.3) + 0.08 * sin(x * 2.9 + 1), ss(-11, -8.2, x)); // yard side of the river, then the ship's berth
   const ISLE = { x: 0.2, z: 18.4, hx: 9.2, hz: 2.55 }; // far bank of the river
   const isleD = (x, z) => { const a = abs(x - ISLE.x) - ISLE.hx + 2.3, b = abs(z - ISLE.z) - ISLE.hz + 2.3; return Math.hypot(max(a, 0), max(b, 0)) + min(max(a, b), 0) - 2.3 + 0.16 * sin(x * 0.9) + 0.09 * sin(x * 2.3 + 1); };
-  const seaD = (x, z) => { const a = x - coast(z), b = z - south(x), h = max(2.6 - abs(a - b), 0) / 2.6; return min(max(a, b) + h * h * 0.65, isleD(x, z)); };
+  // The waterfall at the river's end: an oval basin. poolE: metres outside its edge, negative inside. rimD: the land round it, a bank north of the river and a ring wherever no water comes in.
+  const POOL = { x: 12.3, z: 15.9, rx: 4.2, rz: 4.4, deep: -6.1 }, poolE = (x, z) => (Math.hypot((x - POOL.x) / POOL.rx, (z - POOL.z) / POOL.rz) - 1) * 4.3;
+  const rimD = (x, z) => { const t = clamp((x - 7.3) / 6.9, 0, 1), bank = Math.hypot(x - 7.3 - 6.9 * t, z - 9.7 - 0.2 * t) - 0.8, ring = max(abs(poolE(x, z) - 1.2) - 1.2, min(13.5 - x, POOL.z - z)); return min(bank, ring) + 0.13 * sin(x * 1.3 + z * 0.9) + 0.07 * sin(x * 2.7 - z * 2.1); };
+  const oldD = (x, z) => { const a = x - coast(z), b = z - south(x), h = max(2.6 - abs(a - b), 0) / 2.6; return min(max(a, b) + h * h * 0.65, isleD(x, z)); }, seaD = (x, z) => min(oldD(x, z), rimD(x, z));
   const SEA_GLSL = `
+    float rimD(vec2 p){ float t = clamp((p.x-7.3)/6.9,0.,1.), e = (length((p-vec2(12.3,15.9))/vec2(4.2,4.4))-1.)*4.3; return min(length(p-vec2(7.3+6.9*t,9.7+.2*t))-.8, max(abs(e-1.2)-1.2, min(13.5-p.x, 15.9-p.y))) + .13*sin(p.x*1.3+p.y*.9) + .07*sin(p.x*2.7-p.y*2.1); }
     float seaD(vec2 p){
       float a = p.x - (7.95 + .28*sin(p.y*.62+1.) + .16*sin(p.y*1.43+.5) + 4.2*(1.-smoothstep(-21.,-10.,p.y)));
       float b = p.y - mix(11.9 + .4*sin(p.x*.55) + .2*sin(p.x*1.21+2.) + 7.*(1.-smoothstep(-60.,-50.,p.x)), 10.45 + .12*sin(p.x*1.3) + .08*sin(p.x*2.9+1.), smoothstep(-11.,-8.2,p.x));
       float h = max(2.6-abs(a-b),0.)/2.6; vec2 q = abs(p-vec2(.2,18.4))-vec2(9.2,2.55)+2.3;
-      return min(max(a,b)+h*h*.65, length(max(q,0.))+min(max(q.x,q.y),0.)-2.3 + .16*sin(p.x*.9) + .09*sin(p.x*2.3+1.)); }`;
+      return min(min(max(a,b)+h*h*.65, length(max(q,0.))+min(max(q.x,q.y),0.)-2.3 + .16*sin(p.x*.9) + .09*sin(p.x*2.3+1.)), rimD(p)); }`;
   // The lagoon of the winter market: 0 in its middle, 1 at the water's edge. Same function in GLSL.
   const LAG = FJ.CFG.grove.lagoon, lagW = t => 1 + 0.035 * sin(t * 3 + 1) + 0.022 * sin(t * 5 + 2), lagE = (x, z) => { const a = (x - LAG.x) / LAG.rx, b = (z - LAG.z) / LAG.rz; return Math.hypot(a, b) * lagW(Math.atan2(b, a)); };
   const lagY = e => e < 1 ? lerp(-0.92, -0.16, ss(0.68, 1, e)) : lerp(-0.16, 0.014, ss(1, 1.09, e));
   const LAG_GLSL = `float lagE(vec2 p){ vec2 q = (p-vec2(${LAG.x.toFixed(2)},${LAG.z.toFixed(2)}))/vec2(${LAG.rx.toFixed(2)},${LAG.rz.toFixed(2)}); float t = atan(q.y,q.x); return length(q)*(1.+.035*sin(t*3.+1.)+.022*sin(t*5.+2.)); }`;
   const landY = (x, z) => {
-    const d = seaD(x, z), up = max(1 - ss(-34, -19.5, z), 1 - ss(-48, -35, x)); if (lagE(x, z) < 1.13) return -2.4; // a hole: the bowl has its own finer mesh
+    const d = oldD(x, z), up = max(1 - ss(-34, -19.5, z), 1 - ss(-48, -35, x)); if (lagE(x, z) < 1.13) return -2.4; if (poolE(x, z) < 0.35) return -9; // holes: the bowl and the basin of the waterfall have their own finer meshes
     return up * (1.7 + 0.9 * sin(x * 0.35 + z * 0.2) + 0.6 * sin(x * 0.2 - z * 0.4)) * ss(1, 6, -d) - 0.95 * ss(-0.6, 0.4, d) - 2 * ss(0.4, 3, d);
   };
 
@@ -355,16 +359,5 @@
       g.lineWidth = 6; for (let i = 0; i < 3; i++) { const a = i / 3 * PI + PI / 6, c = cos(a), s = sin(a); g.beginPath(); g.moveTo(50 - c * 25, 26 - s * 25); g.lineTo(50 + c * 25, 26 + s * 25); for (const q of [-1, 1]) for (const e of [-0.55, 0.55]) { g.moveTo(50 + q * c * 14, 26 + q * s * 14); g.lineTo(50 + q * (c * 14 + cos(a + e) * 9), 26 + q * (s * 14 + sin(a + e) * 9)); } g.stroke(); }
       for (const [x, y] of [[30, 56], [10, 70], [51, 70], [0, 84], [35, 84], [70, 84]]) { rr(g, x + 1, y, 33, 12, 5); g.fill(); } g.strokeStyle = INK; g.lineWidth = 3; for (const [x, y] of [[30, 56], [10, 70], [51, 70], [0, 84], [35, 84], [70, 84]]) for (const q of [11, 21]) { g.beginPath(); g.moveTo(x + q, y + 1); g.lineTo(x + q + 4, y + 11); g.stroke(); } },
     lights(g) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - PI / 2, q = i % 2 ? 14 : 32; g.lineTo(50 + cos(a) * q, 35 + sin(a) * q); } g.closePath(); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(2, 66); g.quadraticCurveTo(50, 92, 98, 66); g.stroke(); for (const [x, y, t] of [[14, 73, 0.3], [38, 81, 0.1], [62, 81, -0.1], [86, 73, -0.3]]) { g.save(); g.translate(x, y); g.rotate(t); g.beginPath(); g.ellipse(0, 9, 7.5, 11, 0, 0, TAU); g.fill(); g.restore(); } },
-    ship(g) { poly(g, 47, 6, 47, 64, 10, 64); g.fill(); poly(g, 55, 16, 88, 64, 55, 64); g.fill(); g.beginPath(); g.moveTo(4, 70); g.lineTo(96, 70); g.quadraticCurveTo(88, 95, 72, 95); g.lineTo(26, 95); g.quadraticCurveTo(10, 95, 4, 70); g.fill(); }
-  };
-  const PAD_W = 256, PAD_H = 272;
-  const drawPad = (g, icon, rem, k, rich) => {
-    g.clearRect(0, 0, PAD_W, PAD_H); rr(g, 16, 16, 224, 240, 34); g.fillStyle = 'rgba(28,48,78,.80)'; g.fill();
-    g.save(); g.clip(); if (k > 0) { const y = 256 - 240 * k, gr = g.createLinearGradient(0, 256, 0, 16); gr.addColorStop(0, '#1fa87f'); gr.addColorStop(1, '#4fe0ae'); g.fillStyle = gr; g.fillRect(16, y, 224, 240 * k); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(16, y - 3, 224, 6); } g.restore();
-    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; rr(g, 24, 24, 208, 224, 28); g.stroke();
-    // Corner brackets
-    g.strokeStyle = rich ? '#ffd84a' : '#ffffff'; g.lineWidth = 12; g.lineCap = g.lineJoin = 'round';
-    for (const [x, y, sx, sy] of [[8, 8, 1, 1], [248, 8, -1, 1], [8, 264, 1, -1], [248, 264, -1, -1]]) { g.beginPath(); g.moveTo(x, y + sy * 52); g.lineTo(x, y + sy * 26); g.quadraticCurveTo(x, y, x + sx * 26, y); g.lineTo(x + sx * 52, y); g.stroke(); }
-    g.save(); g.translate(64, 36); g.scale(1.28, 1.28); g.fillStyle = g.strokeStyle = '#ffffff'; g.lineCap = g.lineJoin = 'round'; ICONS[icon](g); g.restore();
-    // Price
-    const txt = FJ.fmt(rem); g.font = '900 58px ' + FONT; const w = g.measureText(txt).width, x = 128 - (w + 62) / 2;
+    boom(g) { // a chain of logs on the water, ice held back behind it
+      g.save(); g.globalAlpha = 0.75; poly(g, 33, 36, 40, 10, 66, 6, 74, 34); g.fill(); g.globalAlpha = 1; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(52, 9); g.lineTo(47, 21); g.lineTo(56, 32); g.stroke(); g.restore();

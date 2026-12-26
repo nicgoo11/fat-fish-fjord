@@ -4,7 +4,7 @@ A one-thumb 3D arcade game. Plain HTML, CSS and JavaScript, plus one small funct
 
 - `src/js/config.js`: prices, speeds, places. `sim.js`: the rules. `ui.js`, `audio.js`: buttons and sound. `cloud.js`, `main.js`: saving and the game loop.
 - `src/world/1.js` to `5.js`: the 3D scene, one long script kept in parts. `build.mjs` joins them and adds the 3D engine and fonts from npm.
-- `src/js/market.js`: the winter market with its lagoon, grill, forest and bear.
+- `src/js/market.js`: the winter market with its lagoon, grill, forest and bear. `river.js`: waterfall, log boom and drag net. `hollow.js`: mushrooms and moose.
 - `api/save.js`: the save server.
 
 ## Where progress is kept

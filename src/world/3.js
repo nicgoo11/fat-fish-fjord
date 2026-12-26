@@ -1,3 +1,54 @@
+    head.add(ring(0.275, 0.035, 5, 18), 0x1b8f6a, { p: [0, 0.27, 0], r: [PI / 2 - 0.08, 0, 0], ao: 0 }); head.add(new THREE.CylinderGeometry(0.4, 0.42, 0.035, 16, 1, false, -1.15, 2.3), 0x35c98f, { p: [0, 0.28, 0.02], r: [0.2, 0, 0], ao: 0 });
+    arm.add(ball(0.16, 8, 6), G, { p: [0, -0.15, 0.03], s: [0.45, 1.15, 0.75], ao: 0 });
+    desk.add(rbox(1.15, 0.5, 0.5, 0.06), P.wood, { p: [0, 0.25, 0] }); desk.add(rbox(1.3, 0.1, 0.64, 0.045), P.woodPale, { p: [0, 0.54, 0], ao: 0 }); for (let i = 0; i < 4; i++) desk.add(rbox(0.05, 0.44, 0.03, 0.01), P.woodDark, { p: [-0.42 + i * 0.28, 0.25, 0.25], ao: 0 });
+    desk.add(rbox(0.42, 0.2, 0.34, 0.05), P.main, { p: [0.28, 0.69, 0], ao: 0 }); desk.add(rbox(0.36, 0.16, 0.08, 0.03), P.cream, { p: [0.28, 0.85, -0.08], ao: 0 }); for (let i = 0; i < 6; i++) desk.add(new THREE.BoxGeometry(0.07, 0.03, 0.05), P.cream, { p: [0.17 + (i % 3) * 0.11, 0.8, 0.04 + (i > 2) * 0.08], ao: 0 });
+    return rig(mat, { body: [body, 0, 0.12, -0.55], head: [head, 0, 0.9, -0.5], armL: [arm, -0.33, 0.72, -0.42], armR: [arm, 0.33, 0.72, -0.42], desk: [desk, 0, 0, 0, true] });
+  };
+
+  /* ---------- Buildings and props that belong to a harbor ---------- */
+  // Everything takes the palette P. `lit` collects glowing bits, `pools` the spots where lantern light falls on the snow.
+  const stall = (P, lit, w) => { // counter with striped awning; origin at the counter's middle
+    const k = new Kit(), n = 8, sw = (w + 0.3) / n;
+    for (let i = 0; i < 9; i++) k.add(rbox(w / 9 - 0.02, 0.78, 0.12, 0.03), i % 2 ? P.wood : P.woodPale, { p: [-w / 2 + (i + 0.5) * w / 9, 0.42, 0.34], ao: 0.25 });
+    k.add(rbox(w - 0.1, 0.74, 0.56, 0.05), P.woodDark, { p: [0, 0.4, 0] });
+    k.add(rbox(w + 0.12, 0.13, 0.98, 0.055), P.woodPale, { p: [0, 0.88, 0], ao: 0 }); k.add(rbox(w - 0.16, 0.05, 0.74, 0.02), P.ice, { p: [0, 0.95, 0], ao: 0 });
+    for (const s of [-1, 1]) k.add(cyl(0.065, 0.075, 2.05, 8), P.wood, { p: [s * (w / 2 + 0.02), 1.02, -0.42] });
+    // Awning: one row of bowed stripes with round ends. Kept low and shallow so the customers behind it stay in view.
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 - 0.15 + (i + 0.5) * sw, c = i % 2 ? P.cream : P.main;
+      k.add(rbox(sw + 0.004, 0.07, 0.34, 0.03), c, { p: [x, 2.05, -0.38], r: [0.2, 0, 0], ao: 0 }); k.add(rbox(sw + 0.004, 0.07, 0.36, 0.03), c, { p: [x, 1.93, -0.09], r: [0.6, 0, 0], ao: 0 });
+      k.add(cyl(sw / 2, sw / 2, 0.07, 12), c, { p: [x, 1.8, 0.06], r: [PI / 2 + 0.12, 0, 0], ao: 0.1 });
+    }
+    k.add(caps(0.05, w + 0.25, 2, 7), P.woodDark, { p: [0, 2.07, -0.56], r: [0, 0, PI / 2], ao: 0 });
+    // Fish sign on the front boards
+    k.at([0, 0.44, 0.45], [-0.1, 0, 0], 0.82, () => {
+      k.add(plate(s => { s.moveTo(-0.62, 0); s.bezierCurveTo(-0.42, 0.36, 0.1, 0.36, 0.36, 0.08); s.lineTo(0.66, 0.3); s.quadraticCurveTo(0.54, 0, 0.66, -0.3); s.lineTo(0.36, -0.08); s.bezierCurveTo(0.1, -0.36, -0.42, -0.36, -0.62, 0); }, 0.08, 0.04, 6), P.second, { ao: 0.1 });
+      k.add(ball(0.055, 7, 5), P.cream, { p: [-0.36, 0.07, 0.08], ao: 0 }); k.add(tube([[-0.16, 0.16, 0.085], [-0.09, 0, 0.09], [-0.16, -0.16, 0.085]], 0.022, 6, 5), P.cream, { ao: 0 });
+    });
+    for (const s of [-1, 1]) lit.add(caps(0.075, 0.05, 2, 7), P.glow, { p: [s * (w / 2 + 0.02), 1.62, -0.28], ao: 0 });
+    return k;
+  };
+
+  // Cutting station. The blade works in the plane x = +0.35; fish come in from +x, slabs leave toward -x.
+  const SAWS = [{ r: 1.12, reach: 1.5, y: 2.15, z: -1.4, low: -0.34, high: 0.5, hub: 0.22 }, { r: 1.5, reach: 1.7, y: 2.65, z: -1.6, low: -0.36, high: 0.42, hub: 0.29 }];
+  const sawStation = (P, lit, lv) => {
+    const B = SAWS[lv], k = new Kit(), arm = new Kit(), blade = new Kit(), body = lv ? P.main : P.machine, trim = lv ? P.yellow : P.metal;
+    k.add(rbox(2.5, 0.44, 1.7, 0.1, 2), body, { p: [0, 0.22, 0], ao: 0.3 }); k.add(rbox(2.36, 0.1, 1.5, 0.045), P.metal, { p: [0, 0.45, 0], ao: 0 }); k.add(new THREE.BoxGeometry(0.09, 0.012, 1.5), P.navy, { p: [0.35, 0.503, 0], ao: 0 });
+    for (let i = 0; i < 10; i++) k.add(rbox(0.262, 0.15, 0.06, 0.02), i % 2 ? P.navy : P.yellow, { p: [-1.18 + i * 0.262, 0.22, 0.845], r: [0, 0, 0], ao: 0 });
+    for (const s of [-1, 1]) for (const x of [-0.95, 0.95]) k.add(cyl(0.13, 0.16, 0.12, 9), P.navy, { p: [x, 0.05, s * 0.72], ao: 0 });
+    // Roller bed that carries the fish in, chute that sends slabs out.
+    for (const s of [-1, 1]) { k.add(rbox(1.9, 0.16, 0.1, 0.04), trim, { p: [2.15, 0.36, s * 0.55], ao: 0 }); for (const x of [1.6, 2.85]) k.add(rbox(0.11, 0.34, 0.11, 0.03), P.metal2, { p: [x, 0.17, s * 0.55] }); }
+    for (let i = 0; i < 7; i++) k.add(cyl(0.085, 0.085, 1.04, 9), i % 2 ? P.metal2 : P.metal, { p: [1.36 + i * 0.27, 0.41, 0], r: [PI / 2, 0, 0], ao: 0 });
+    k.add(rbox(0.72, 0.06, 1.16, 0.025), P.metal, { p: [-1.5, 0.37, 0], r: [0, 0, 0.42], ao: 0 }); for (const s of [-1, 1]) k.add(rbox(0.74, 0.16, 0.06, 0.025), trim, { p: [-1.5, 0.43, s * 0.58], r: [0, 0, 0.42], ao: 0 });
+    // Tower
+    const tz = B.z, th = B.y; k.add(rbox(lv ? 1.25 : 0.86, th + 0.28, 0.56, 0.12, 2), body, { p: [0.35, (th + 0.28) / 2, tz], ao: 0.3 }); k.add(rbox(lv ? 1.36 : 0.96, 0.18, 0.66, 0.07), trim, { p: [0.35, th * 0.62, tz], ao: 0 }); k.add(rbox(lv ? 1.36 : 0.96, 0.2, 0.7, 0.08), P.navy, { p: [0.35, 0.12, tz], ao: 0 });
+    for (let i = 0; i < 3; i++) k.add(rbox(0.36, 0.05, 0.04, 0.015), P.navy, { p: [0.35, 0.7 + i * 0.13, tz + 0.29], ao: 0 });
+    k.add(dome(0.13, 10, 5), P.metal2, { p: [0.35 + (lv ? 0.4 : 0.26), th + 0.27, tz], ao: 0 }); lit.add(dome(0.11, 10, 5), lv ? 0xff5a48 : P.yellow, { p: [0.35 + (lv ? 0.4 : 0.26), th + 0.33, tz], ao: 0 });
+    if (lv) { // twin exhausts and side tank
+      for (const x of [-0.2, 0.0]) { k.add(cyl(0.075, 0.075, 0.6, 9), P.metal2, { p: [x, th + 0.5, tz - 0.05], ao: 0 }); k.add(cyl(0.1, 0.1, 0.09, 9), trim, { p: [x, th + 0.8, tz - 0.05], ao: 0 }); }
+      k.add(caps(0.3, 0.5, 4, 12), P.metal, { p: [-0.7, 0.86, tz + 0.05], ao: 0.15 }); for (const y of [0.68, 1.04]) k.add(ring(0.3, 0.035, 5, 14), trim, { p: [-0.7, y, tz + 0.05], r: [PI / 2, 0, 0], ao: 0 });
+    }
+    // Arm: along +z from the pivot, with motor and striped guard over the blade.
     arm.add(cyl(0.22, 0.22, 0.7, 14), trim, { r: [0, 0, PI / 2], ao: 0 }); for (const x of [-0.26, 0.26]) arm.add(rbox(0.13, 0.24, B.reach + 0.2, 0.05), trim, { p: [x, 0, B.reach / 2], ao: 0 });
     arm.add(cyl(0.24, 0.24, 0.46, 14), P.navy, { p: [0.5, 0.1, B.reach * 0.45], r: [0, 0, PI / 2], ao: 0 }); for (let i = 0; i < 3; i++) arm.add(ring(0.245, 0.03, 5, 14), P.metal, { p: [0.4 + i * 0.12, 0.1, B.reach * 0.45], r: [0, PI / 2, 0], ao: 0 }); arm.add(cyl(0.1, 0.1, 0.62, 10), P.metal2, { p: [0, 0, B.reach], r: [0, 0, PI / 2], ao: 0 });
     const seg = 8, a0 = 0.12, a1 = PI + 0.1; for (let i = 0; i < seg; i++) { const s0 = a0 + (a1 - a0) * i / seg, s1 = a0 + (a1 - a0) * (i + 1) / seg; arm.add(plate(s => { s.absarc(0, 0, B.r * 1.1, s0, s1, false); s.absarc(0, 0, B.r * 0.72, s1, s0, true); }, 0.2, 0.025, 4), i % 2 ? P.navy : P.yellow, { p: [0, 0, B.reach], r: [0, -PI / 2, 0], ao: 0 }); }
@@ -100,8 +151,8 @@
     for (let i = 0; i < 10; i++) k.add(rbox(1.9, 0.1, 0.4, 0.035), i & 1 ? P.wood : P.woodPale, { p: [-12.5, 0.02, 8.5 + i * 0.42], r: [0, (rnd() - 0.5) * 0.03, 0], ao: 0 }); for (let i = 0; i < 17; i++) k.add(rbox(0.4, 0.1, 1.05, 0.035), i & 1 ? P.woodPale : P.wood, { p: [-11.75 - i * 0.42, 0.03, 12.75], r: [0, (rnd() - 0.5) * 0.03, 0], ao: 0 }); for (const x of [-11.6, -14.2, -16.4, -18.5]) k.add(cyl(0.11, 0.13, 1.5, 8), P.woodDark, { p: [x, 0.1, 13.3] });
     // Snow banks, rocks, pines
     for (const [x, z, r, h] of [[-8.4, 9.7, 1.0, 0.5], [-15.9, 10.1, 1.6, 0.8], [-6.2, 18.6, 1.5, 0.6], [0.6, 19.2, 1.7, 0.65], [6.6, 18.7, 1.4, 0.55], [8.1, -10.6, 1.3, 0.55]]) mound(k, P, x, z, r, h, 0, 0.8);
-    rock(k, P, 7.9, 9.75, 0.5, 1, -0.25); rock(k, P, 8.5, -8.3, 0.55, 3, -0.2); rock(k, P, -3.6, 16.6, 0.42, 5); rock(k, P, 4.6, 16.4, 0.5, 7); rock(k, P, 8.6, 17.4, 0.62, 9, -0.1); rock(k, P, 9.4, -13.2, 0.8, 8, -0.1); rock(k, P, 1.2, 16.3, 0.3, 4);
-    for (const [x, z, s] of [[-7.7, 18.2, 0.85], [-4.4, 19.5, 0.95], [-1.4, 18.6, 0.72], [2.6, 19.6, 0.95], [4.9, 18.4, 0.7], [7.9, 19.3, 0.9], [-17.2, 10.7, 0.8]]) pine(k, P, x, z, s, 0, x);
+    rock(k, P, 7.9, 9.75, 0.5, 1, -0.25); rock(k, P, 8.5, -8.3, 0.55, 3, -0.2); rock(k, P, -3.6, 16.6, 0.42, 5); rock(k, P, 4.6, 16.4, 0.5, 7); rock(k, P, 7.2, 16.7, 0.5, 9, -0.05); rock(k, P, 9.4, -13.2, 0.8, 8, -0.1); rock(k, P, 1.2, 16.3, 0.3, 4);
+    for (const [x, z, s] of [[-7.7, 18.2, 0.85], [-4.4, 19.5, 0.95], [-1.4, 18.6, 0.72], [2.6, 19.6, 0.95], [4.9, 18.4, 0.7], [6.3, 20.0, 0.85], [-17.2, 10.7, 0.8]]) pine(k, P, x, z, s, 0, x);
     const groves = [new Kit(), new Kit(), new Kit()], spots = []; for (let t = 0; t < 900 && spots.length < 52; t++) { const x = lerp(-40, 13, rnd()), z = lerp(-38, 14, rnd()); if (z > -17.6 && x > -20.8 || seaD(x, z) - (x < -19 ? 7 * (1 - ss(-30, -19, x)) : 0) > -1.6 || spots.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.1)) continue; spots.push([x, z]); const s = 0.95 + rnd() * 0.75; if (x > -46 && z > -25 && x < -15.5) { if (lagE(x, z) > 1.3 && seaD(x, z) < -1.4) pine(wildW, P, x, z, s, landY(x, z), x * 7); } else if (seaD(x, z) < -1.4) pine(groves[x < -20 ? 0 : x < -4 ? 1 : 2], P, x, z, s, landY(x, z), x * 7); }
     // Driftwood and igloos
     k.add(tube([[5.4, 0.0, 17.2], [6.1, 0.12, 17.5], [6.9, 0.02, 17.3]], 0.13, 8, 7), mix(P.wood, 0xffffff, 0.35), { ao: 0.1 }); k.add(tube([[6.1, 0.12, 17.45], [6.3, 0.42, 17.2]], 0.06, 4, 6), mix(P.wood, 0xffffff, 0.35), { ao: 0 });
@@ -112,10 +163,10 @@
     flags(k, P, [-0.45, 2.0, F], [-4.55, 2.0, F], 9, 0.12); flags(k, P, [-9.95, 2.0, F], [-14.05, 2.0, F], 9, 0.12);
     // Icebergs
     const berg = (x, z, s, seed) => { const g = new THREE.IcosahedronGeometry(1, 1), A = g.attributes.position; for (let i = 0; i < A.count; i++) { const X = A.getX(i), Y = A.getY(i), Z = A.getZ(i), q = 1 + 0.2 * sin(X * 4 + seed) + 0.16 * sin(Z * 5 + seed * 3); A.setXYZ(i, X * q, max(-0.3, Y * (1.2 + 0.45 * sin(X * 2 + seed))), Z * q); } g.computeVertexNormals(); const a = col(P.ice), b = col(P.snow); k.add(g, (c, X, Y, Z, nx, ny) => c.copy(a).lerp(b, ss(-0.1, 0.55, ny)), { p: [x, SEA_Y + s * 0.12, z], s: [s, s, s], r: [0, seed, 0], ao: 0.2 }); k.add(cyl(s * 1.32, s * 1.32, 0.02, 18), P.foam, { p: [x, SEA_Y + 0.012, z], ao: 0 }); };
-    berg(17.5, -13, 1.9, 1); berg(23, -5, 2.5, 4); berg(19.5, 11.5, 1.7, 7); berg(14.5, -21, 1.6, 2); berg(27, -19, 2.8, 5); berg(15.5, 19.5, 1.7, 3); berg(-5, 27.5, 2.2, 9); berg(6, 25.5, 1.5, 12); berg(-25, 20.5, 1.7, 6);
+    berg(17.5, -13, 1.9, 1); berg(23, -5, 2.5, 4); berg(22.5, 10.6, 1.7, 7); berg(14.5, -21, 1.6, 2); berg(27, -19, 2.8, 5); berg(21.5, 20.5, 1.7, 3); berg(-5, 27.5, 2.2, 9); berg(6, 25.5, 1.5, 12); berg(-25, 20.5, 1.7, 6);
     // Ice floes and the rowing boat drift together
     const fl = new Kit(), floe = (x, z, r, seed) => { const n = 11, prof = [[0.88, -0.2], [1, -0.02], [0.98, 0.1], [0.86, 0.16], [0, 0.17]], g = lathe(prof, n), A = g.attributes.position; for (let i = 0; i < A.count; i++) { const a = Math.atan2(A.getX(i), A.getZ(i)), q = 1 + 0.13 * sin(a * 2 + seed) + 0.08 * sin(a * 3 + seed * 2); A.setX(i, A.getX(i) * q); A.setZ(i, A.getZ(i) * q); } g.computeVertexNormals(); const a = col(P.ice), b = col(P.snow); fl.add(g, (c, X, Y) => c.copy(a).lerp(b, ss(0.02, 0.12, Y)), { p: [x, SEA_Y + 0.02, z], s: [r, 1.15, r * 0.85], r: [0, seed, 0], ao: 0 }); fl.add(cyl(r * 1.24, r * 1.24, 0.014, 18), P.foam, { p: [x, SEA_Y + 0.018, z], s: [1, 1, 0.87], r: [0, seed, 0], ao: 0 }); };
-    for (const [x, z, r, s] of [[10.6, -9.4, 0.8, 1], [13.2, -7.6, 1.25, 2], [16.4, -3.2, 0.85, 3], [18.6, 3.4, 1.3, 4], [15.6, 8.6, 0.95, 5], [16.6, 13.6, 1.15, 6], [1.8, 22.7, 1.0, 7], [-3.6, 23.4, 1.2, 8], [8.6, 22.6, 0.8, 9], [-11.6, 20.4, 1.1, 10], [20.6, -9.4, 1.0, 11], [12.8, -16.6, 1.0, 12]]) floe(x, z, r, s);
+    for (const [x, z, r, s] of [[10.6, -9.4, 0.8, 1], [13.2, -7.6, 1.25, 2], [16.4, -3.2, 0.85, 3], [18.6, 3.4, 1.3, 4], [17.4, 7.4, 0.95, 5], [21.6, 15.4, 1.15, 6], [1.8, 22.7, 1.0, 7], [-3.6, 23.4, 1.2, 8], [8.6, 22.6, 0.8, 9], [-11.6, 20.4, 1.1, 10], [20.6, -9.4, 1.0, 11], [12.8, -16.6, 1.0, 12]]) floe(x, z, r, s);
     out.floes = fl.mesh(M.matte, { cast: true });
     const bt = new Kit(); { const a = col(P.main), b = col(P.cream), h = hullPlate(3.0, 1.35, 0.55); bt.add(h, (c, x, y) => c.copy(y > 0.44 ? b : a), { ao: 0.15 }); bt.add(lathe([[0, 0], [1, 0], [1, 0.05], [0, 0.05]], 16), P.woodPale, { p: [0, 0.2, 0], s: [1.15, 1, 0.5], ao: 0 }); for (const s of [-1, 1]) { const r = []; for (let i = 0; i <= 10; i++) { const u = i / 5 - 1, w = Math.pow(max(0, 1 - Math.pow(abs(u) * 0.985, 2.6)), 0.62); r.push([u * 1.5, 0.56 + 0.12 * u * u, s * 0.67 * w]); } bt.add(tube(r, 0.05, 18, 5), P.woodPale, { ao: 0 }); bt.add(tube([[-0.2, 0.62, s * 0.5], [0.4, 0.66, s * 1.0], [0.8, 0.45, s * 1.45]], 0.035, 5, 5), P.wood, { ao: 0 }); bt.add(rbox(0.36, 0.05, 0.18, 0.02), P.wood, { p: [0.9, 0.42, s * 1.55], r: [0, -s * 0.9, 0], ao: 0 }); } for (const x of [-0.5, 0.45]) bt.add(rbox(0.24, 0.07, 1.16, 0.025), P.wood, { p: [x, 0.44, 0], ao: 0 }); bt.add(cyl(1, 1, 0.012, 20), P.foam, { p: [0, 0.1, 0], s: [1.62, 1, 0.8], ao: 0 }); }
     out.boat = bt.mesh(M.gloss); out.boat.position.set(9.75, SEA_Y - 0.1, -6.4); out.boat.rotation.y = 1.25;
@@ -199,7 +250,12 @@
       for (let i = 0; i < M1; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })(), ground.material); bowl.receiveShadow = true; bowl.visible = false; scene.add(bowl);
 
     const seaG = gridGeo(lines(-42, 30, 3, -120, 130), lines(-30, 24, 3, -120, 60), () => SEA_Y); { // no sea under dry land: the lagoon's bed lies lower than the sea
-      const I = seaG.index.array, A = seaG.attributes.position, keep = []; for (let i = 0; i < I.length; i += 6) { const x0 = A.getX(I[i]), z0 = A.getZ(I[i]), x1 = A.getX(I[i + 5]), z1 = A.getZ(I[i + 5]); let wet = false; for (let a = 0; a < 5 && !wet; a++) for (let b = 0; b < 5; b++) if (seaD(lerp(x0, x1, a / 4), lerp(z0, z1, b / 4)) > -0.9) { wet = true; break; } if (wet) for (let j = 0; j < 6; j++) keep.push(I[i + j]); } seaG.setIndex(keep); }
+      const I = seaG.index.array, A = seaG.attributes.position, keep = []; for (let i = 0; i < I.length; i += 6) { const x0 = A.getX(I[i]), z0 = A.getZ(I[i]), x1 = A.getX(I[i + 5]), z1 = A.getZ(I[i + 5]); let wet = false; for (let a = 0; a < 5 && !wet; a++) for (let b = 0; b < 5; b++) if (seaD(lerp(x0, x1, a / 4), lerp(z0, z1, b / 4)) > -0.9) { wet = true; break; } if (x0 > 5.9 && x1 < 18.1 && z0 > 8.9 && z1 < 21.1) wet = false; if (wet) for (let j = 0; j < 6; j++) keep.push(I[i + j]); }
+      // The square round the waterfall: a ring from its sides to the edge of the basin.
+      const pos = Array.from(A.array), nor = Array.from(seaG.attributes.normal.array), as = [], X0 = 5.97, X1 = 18.03, Z0 = 8.97, Z1 = 21.03; for (let i = 0; i < 96; i++) as.push(i / 96 * TAU); for (const x of [X0, X1]) for (const z of [Z0, Z1]) as.push((Math.atan2(z - POOL.z, x - POOL.x) + TAU) % TAU); as.sort((a, b) => a - b);
+      const b0 = pos.length / 3; for (const a of as) { const c = cos(a), s = sin(a), q = min(c > 0 ? (X1 - POOL.x) / c : c < 0 ? (X0 - POOL.x) / c : 1e9, s > 0 ? (Z1 - POOL.z) / s : s < 0 ? (Z0 - POOL.z) / s : 1e9), h = 1.012 / Math.hypot(c / POOL.rx, s / POOL.rz); pos.push(POOL.x + c * q, SEA_Y, POOL.z + s * q, POOL.x + c * h, SEA_Y, POOL.z + s * h); nor.push(0, 1, 0, 0, 1, 0); }
+      for (let i = 0; i < as.length; i++) { const a = b0 + i * 2, b = b0 + (i + 1) % as.length * 2; keep.push(a, a + 1, b, a + 1, b + 1, b); }
+      seaG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); seaG.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); seaG.setIndex(keep); }
     const sea = new THREE.Mesh(seaG, patch(new THREE.MeshLambertMaterial(), 'sea', {
       ...wpos, uni: { uNoise: U.noise, uT: U.time, uAur: U.aur, uShallow: G.shallow, uDeep: G.deep, uFoam: G.foam, uGlint: G.glint, uGK: G.glintK },
       fPars: `varying vec3 vW; uniform sampler2D uNoise; uniform float uT, uAur, uGK; uniform vec3 uShallow, uDeep, uFoam, uGlint; ${SEA_GLSL}`,
@@ -213,41 +269,3 @@
         float w = d+(b.g-.5)*.55+sin(uT*.8+p.y*.35-p.x*.3)*.09, edge = 1.-smoothstep(.30,.36,w);
         float t = fract(uT*.085+(a.g)*.5), wv = 1.7-t*1.35, line = (1.-smoothstep(.05,.10,abs(w-wv)))*smoothstep(.0,.25,t)*smoothstep(.40,.52,a.g+b.r*.12);
         c = mix(c, uFoam, max(edge, line*.75)); c = mix(c, mix(uShallow,uFoam,.45), (smoothstep(1.15,.36,w))*(1.-edge)*.55); diffuseColor.rgb = c;`,
-      fOut: `{ float s = dot(vW.xz, vec2(.10,.16)) + texture2D(uNoise, vW.xz*.03+uT*.01).r*3.; outgoingLight += uAur*(vec3(.05,.5,.32)*pow(.5+.5*sin(s*1.5+uT*.2),5.) + vec3(.42,.08,.4)*pow(.5+.5*sin(s*1.5+2.4+uT*.17),6.))*.6; }`
-    }));
-    sea.receiveShadow = true; sea.frustumCulled = false; scene.add(sea);
-
-    /* Pools: slabs, cash, bits of matter, billboards. Counts are rebuilt every frame without making objects. */
-    const putM = (a, i, x, y, z, yaw, tilt, sx, sy, sz) => { const ca = cos(yaw), sa = sin(yaw), cb = cos(tilt), sb = sin(tilt); i *= 16; a[i] = ca * cb * sx; a[i + 1] = sb * sx; a[i + 2] = -sa * cb * sx; a[i + 3] = 0; a[i + 4] = -ca * sb * sy; a[i + 5] = cb * sy; a[i + 6] = sa * sb * sy; a[i + 7] = 0; a[i + 8] = sa * sz; a[i + 9] = 0; a[i + 10] = ca * sz; a[i + 11] = 0; a[i + 12] = x; a[i + 13] = y; a[i + 14] = z; a[i + 15] = 1; };
-    const inst = (geo, mat, n, cast) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = cast; m.receiveShadow = cast; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
-    const iattr = (geo, name, n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(name, a); return a; };
-
-    const SLABS = 260, sGeo = slabGeo(), sKind = iattr(sGeo, 'aKind', SLABS, 2);
-    sGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(sGeo.attributes.position.count * 3).fill(1), 3));
-    const slabMat = patch(new THREE.MeshPhongMaterial({ vertexColors: true, map: flesh, specular: 0x4a4a4a, shininess: 60 }), 'slab', { uni: { uRim: U.rim, uGloss: { value: 0.16 } }, vPars: 'attribute vec2 aKind; varying float vBr; varying vec3 vLp;', vMain: 'vUv.x += aKind.x * .25; vBr = aKind.y; vLp = position;', fPars: glossP + BROWN, fColor: 'if (vBr > .01) { diffuseColor.rgb = mix(diffuseColor.rgb, browned(diffuseColor.rgb, (vLp.x+vLp.z*.45)*24., step(.1,vLp.y)), vBr); }', fOut: RIM + GLOSS });
-    const faceMat = glossy({ map: flesh }, 0.12, 'gloss'), slabs = inst(sGeo, slabMat, SLABS, true); let nSlab = 0;
-    const slabB = (x, y, z, yaw, tilt, s, kind, brown) => { // brown: 0 raw .. 1 grilled. Herring stay whole.
-      const id = KIND_ID[kind] || 0; if (id === 8) { market.little(x, y + 0.11 * s, z, yaw + PI / 2, tilt - PI / 2 + 0.32, s * 1.14, brown, 0, 0); return; }
-      if (nSlab >= SLABS) return; putM(slabs.instanceMatrix.array, nSlab, x, y, z, yaw, tilt, s, s, s); sKind.array[nSlab * 2] = id; sKind.array[nSlab++ * 2 + 1] = brown; };
-    const slab = (x, y, z, yaw, tilt, s, kind) => slabB(x, y, z, yaw, tilt, s, kind, KIND_HOT[kind] || 0);
-
-    const NOTES = 170, cash = inst(cashGeo(), patch(new THREE.MeshLambertMaterial({ vertexColors: true, map: cashTex() }), 'matte', { uni: rimU, fPars: rimP, fOut: RIM }), NOTES, true); let nCash = 0;
-    const note = (x, y, z, yaw, tilt, s, thick) => { if (nCash < NOTES) putM(cash.instanceMatrix.array, nCash++, x, y, z, yaw, tilt, s, s * thick, s); };
-
-    const BITS = 260, bits = inst(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial(), BITS, false), bitC = new THREE.InstancedBufferAttribute(new Float32Array(BITS * 3).fill(1), 3); bits.instanceColor = bitC;
-    const B = { x: new Float32Array(BITS), y: new Float32Array(BITS), z: new Float32Array(BITS), vx: new Float32Array(BITS), vy: new Float32Array(BITS), vz: new Float32Array(BITS), t: new Float32Array(BITS), life: new Float32Array(BITS), size: new Float32Array(BITS), g: new Float32Array(BITS), flat: new Uint8Array(BITS), r: new Float32Array(BITS * 3), n: 0 }, tc = new THREE.Color(), colours = {};
-    const lin = h => colours[h] || (colours[h] = new THREE.Color(h));
-    const bit = (x, y, z, vx, vy, vz, life, size, color, g = 9, flat = 0) => { const i = B.n = (B.n + 1) % BITS; B.x[i] = x; B.y[i] = y; B.z[i] = z; B.vx[i] = vx; B.vy[i] = vy; B.vz[i] = vz; B.t[i] = 0; B.life[i] = life; B.size[i] = size; B.g[i] = g; B.flat[i] = flat; const c = lin(color); B.r[i * 3] = c.r; B.r[i * 3 + 1] = c.g; B.r[i * 3 + 2] = c.b; };
-
-    const FX = 640, fxG = new THREE.InstancedBufferGeometry(); fxG.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); fxG.setIndex([0, 1, 2, 0, 2, 3]); fxG.instanceCount = 0;
-    const fxP = iattr(fxG, 'iPos', FX, 4), fxA = iattr(fxG, 'iFx', FX, 4), fxC = iattr(fxG, 'iCol', FX, 4), boardC = canvasOf(512, 1024); boardArt(boardC); const boardT = texOf(boardC);
-    const fxM = new THREE.Mesh(fxG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: boardT } },
-      vertexShader: `attribute vec4 iPos, iFx, iCol; varying vec2 vU; varying vec4 vC; void main(){ float c = iFx.x; vU = (vec2(mod(c,4.), 7.-floor(c/4.)) + position.xy + .5)*vec2(.25,.125); vC = iCol; float s = sin(iFx.y), k = cos(iFx.y); vec2 q = position.xy*vec2(abs(iFx.z),1.); q = vec2(q.x*k-q.y*s, q.x*s+q.y*k)*iPos.w; vec4 mv; if (iFx.z < 0.) mv = viewMatrix*vec4(iPos.x+q.x, iPos.y, iPos.z+q.y, 1.); else { mv = viewMatrix*vec4(iPos.xyz,1.); mv.xy += q; } mv.z += iFx.w; gl_Position = projectionMatrix*mv; }`,
-      fragmentShader: 'uniform sampler2D map; varying vec2 vU; varying vec4 vC; void main(){ gl_FragColor = texture2D(map, vU)*vC; if (gl_FragColor.a < .01) discard;\n#include <encodings_fragment>\n}' }));
-    fxM.frustumCulled = false; fxM.renderOrder = 8; scene.add(fxM); let nFx = 0;
-    const board = (cell, x, y, z, size, turn, wide, lift, r, g, b, a) => { if (nFx >= FX) return; const i = nFx++ * 4, p = fxP.array, f = fxA.array, c = fxC.array; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = size; f[i] = cell; f[i + 1] = turn; f[i + 2] = wide; f[i + 3] = lift; c[i] = r; c[i + 1] = g; c[i + 2] = b; c[i + 3] = a; };
-    // A negative `wide` lays the picture flat on the ground or the water, turned by `turn`.
-    const PUFFS = 140, Q = { cell: new Uint8Array(PUFFS), x: new Float32Array(PUFFS), y: new Float32Array(PUFFS), z: new Float32Array(PUFFS), vx: new Float32Array(PUFFS), vy: new Float32Array(PUFFS), vz: new Float32Array(PUFFS), t: new Float32Array(PUFFS), life: new Float32Array(PUFFS), s0: new Float32Array(PUFFS), s1: new Float32Array(PUFFS), a: new Float32Array(PUFFS), col: new Array(PUFFS).fill(null), n: 0 };
-    const puff = (cell, x, y, z, vx, vy, vz, life, s0, s1, color = 0xffffff, a = 1) => { const i = Q.n = (Q.n + 1) % PUFFS; Q.cell[i] = cell; Q.x[i] = x; Q.y[i] = y; Q.z[i] = z; Q.vx[i] = vx; Q.vy[i] = vy; Q.vz[i] = vz; Q.t[i] = 0; Q.life[i] = life; Q.s0[i] = s0; Q.s1[i] = s1; Q.a[i] = a; Q.col[i] = lin(color); };
-    const rr1 = () => Math.random() * 2 - 1;
-    const snowBurst = (x, z, n, power, y = 0.1) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = power * (0.4 + Math.random() * 0.8); bit(x + cos(a) * 0.4, y, z + sin(a) * 0.4, cos(a) * v, 1.5 + Math.random() * power, sin(a) * v, 0.5 + Math.random() * 0.4, 0.05 + Math.random() * 0.07, P.snow, 10); } for (let i = 0; i < n / 3; i++) { const a = Math.random() * TAU, v = power * 0.5; puff(8, x + cos(a) * 0.5, y + 0.2, z + sin(a) * 0.5, cos(a) * v, 0.5, sin(a) * v, 0.55, 0.5, 1.5, P.snow, 0.75); } };

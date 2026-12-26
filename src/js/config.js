@@ -38,8 +38,12 @@ window.FJ = window.FJ || {};
     // Walkable once built: the bank (yard.z1..z0) and the shallow water (z0..z1), both between x0 and yard.x1.
     river: {
       x0: -6.4, z0: 10.4, z1: 15.2, flow: 0.42, every: 4.4, max: 5, wade: 0.85, swing: 0.45,
-      small: { r: 0.8, hp: 4 }, big: { r: 1.25, hp: 10 },
-      bank: [{ x: -0.6, z: 8.8 }, { x: 3.4, z: 8.8 }, { x: -4.2, z: 8.8 }, { x: 1.4, z: 9.9 }, { x: -2.6, z: 9.9 }] // freed fish land here
+      small: { r: 0.8, hp: 4 }, big: { r: 1.25, hp: 10 }, giant: { r: 1.95, hp: 45, every: 75, first: 20 }, // hp of a giant grows with each harbor
+      falls: 8.2,            // the river drops over a waterfall here; what gets past is lost
+      // The drag net of the "trawl" build: taken from the rack by the falls, pulled upstream through the swarm, emptied at the crate.
+      trawl: { rack: { x: 5.9, z: 9.5, r: 0.95 }, crate: { x: -5.1, z: 9.5, r: 1.3 }, perBale: 8, cap: 24, swarm: 90, regrow: 2.6 },
+      boom: 7.5,             // with the "boom" build, a chain of logs here holds the ice back
+      bank: [{ x: -0.6, z: 8.7 }, { x: 3.4, z: 8.7 }, { x: 1.6, z: 9.9 }, { x: -1.6, z: 9.9 }] // freed fish land here
     },
 
     // Winter market: opens west of the west yard with the "grove" build. A lagoon full of small fish, a stall, presents, a hungry bear.
@@ -48,11 +52,19 @@ window.FJ = window.FJ || {};
       x0: -32.6, price: 1.6, lights: 1.5,                    // lights: extra factor once the big tree is lit
       lagoon: { x: -27.6, z: 2.5, rx: 4.6, rz: 4.3, wade: 0.8, scoop: 0.5, max: 60, regrow: 2.2 }, // ellipse; scoop = seconds per dip of the net
       tree: { x: -20.2, z: 3.4, r: 0.8 },                    // the big tree of the "lights" build, solid
-      gifts: [{ x: -18.4, z: 1.2 }, { x: -22.2, z: 6.9 }, { x: -25.4, z: -2.9 }, { x: -29.2, z: -4.4 }, { x: -31.4, z: -3.4 }, { x: -18.0, z: 6.6 }, { x: -18.0, z: -4.6 }],
+      gifts: [{ x: -18.4, z: 1.2 }, { x: -22.2, z: 6.9 }, { x: -25.4, z: -2.9 }, { x: -29.2, z: -4.4 }, { x: -30.2, z: -2.7 }, { x: -18.0, z: 6.6 }, { x: -18.0, z: -4.6 }],
       giftEvery: 16, giftMax: 3,
       bear: { every: 55, from: { x: -30.5, z: -8.6 }, wait: { x: -27.0, z: -5.0 }, patience: 30, speed: 2.3, reach: 2.6 },
       // The grill of the "grill" build: raw fish go in on the west side, hot ones land on the board on the east side.
       grill: { x: -20.6, z: -1.6, w: 2.4, d: 1.5, cap: 40, time: 0.35, in: { x: -22.9, z: -1.6, r: 1.25 }, out: { x: -18.3, z: -1.6, r: 1.25 } }
+    },
+
+    // Mushroom hollow: opens west of the winter market with the "hollow" build, through a gap in the rocks (gate, z z0..gateZ at x = x1).
+    // Mushrooms grow in patches; a moose with a lantern walks its round and does not like visitors.
+    hollow: {
+      x0: -46, x1: -32.6, z0: -6.9, z1: 7.4, gateZ: -2.9, gate: { x: -32.6, z: -4.9 },
+      patches: [{ x: -36.0, z: 4.8 }, { x: -41.0, z: 5.7 }, { x: -44.5, z: 1.6 }, { x: -43.6, z: -4.6 }, { x: -38.6, z: -5.1 }], perPatch: 9, grow: 3.2,
+      moose: { round: [{ x: -38.0, z: 0.2 }, { x: -41.2, z: -1.6 }, { x: -42.2, z: 2.0 }, { x: -38.6, z: 2.9 }], speed: 1.6, rest: 1.5, sight: 4.9, half: 0.5, notice: 0.55, chase: 5 } // half: half the angle of its light, radians
     },
 
     player: { speed: 4.6, r: 0.45, cap: 6, tow: 0.42 },  // tow = share of speed kept while hauling a weight-1 fish
@@ -72,11 +84,13 @@ window.FJ = window.FJ || {};
     tuna:    { name: 'Tuna',        price: 6,  slabs: 9,  weight: 1.5, len: 3.7, girth: 0.92 },
     glacier: { name: 'Glacier cod', price: 13, slabs: 12, weight: 2.1, len: 4.3, girth: 1.12 },
     gold:    { name: 'Golden koi',  price: 25, slabs: 6,  weight: 1.0, len: 3.0, girth: 0.78 },
-    herring: { name: 'Herring',     price: 5,  slabs: 1,  weight: 0.2, len: 0.8, girth: 0.16, small: true } // scooped whole from the lagoon, never hauled or cut
+    herring: { name: 'Herring',     price: 5,  slabs: 1,  weight: 0.2, len: 0.8, girth: 0.16, small: true }, // scooped whole from the lagoon, never hauled or cut
+    shroom:  { name: 'Mushroom',    price: 8,  slabs: 1,  weight: 0.2, len: 0.6, girth: 0.25, small: true }, // picked in the hollow
+    bale:    { name: 'Fish bale',   price: 24, slabs: 1,  weight: 0.5, len: 0.8, girth: 0.3, small: true, noGrill: true } // eight or so river fish, pressed and tied
   };
   // Off the grill: 'g-salmon' and so on. Same fish, browned, worth 2.5 times as much.
   FJ.GRILL_PRICE = 2.5;
-  for (const k of Object.keys(FJ.FISH)) FJ.FISH['g-' + k] = { ...FJ.FISH[k], name: 'Grilled ' + FJ.FISH[k].name.toLowerCase(), price: FJ.FISH[k].price * FJ.GRILL_PRICE, raw: k, grilled: true };
+  for (const k of Object.keys(FJ.FISH)) if (!FJ.FISH[k].noGrill) FJ.FISH['g-' + k] = { ...FJ.FISH[k], name: 'Grilled ' + FJ.FISH[k].name.toLowerCase(), price: FJ.FISH[k].price * FJ.GRILL_PRICE, raw: k, grilled: true };
 
   // Things built by standing on a pad and pouring cash in. A pad shows once everything in `after` is built.
   FJ.BUILDS = [
@@ -89,11 +103,16 @@ window.FJ = window.FJ || {};
     { id: 'cashier',  name: 'Hire a cashier',  blurb: 'Cash goes to you by itself',   cost: 450,  x: 5.2,   z: -5.6, after: ['yard'],             icon: 'cashier' },
     { id: 'hauler',   name: 'Hire a hauler',   blurb: 'Drags fish to the saw',        cost: 700,  x: -2.6,  z: 6.6,  after: ['tuna'],             icon: 'hauler' },
     { id: 'breaker',  name: 'Hire an ice breaker', blurb: 'Smashes blocks all day', cost: 900,  x: -5.4,  z: 6.8,  after: ['ice', 'hauler'],    icon: 'breaker' },
+    { id: 'boom',     name: 'Log boom',        blurb: 'Stops the ice at the waterfall', cost: 1250, x: -5.4, z: 6.8, after: ['breaker'],          icon: 'boom' },
+    { id: 'breaker2', name: 'Second ice breaker', blurb: 'Two pickaxes, twice the fish', cost: 3000, x: -5.4, z: 6.8, after: ['breaker', 'boom'], icon: 'breaker2' },
+    { id: 'trawl',    name: 'Drag net',        blurb: 'Pull it upstream, full of fish', cost: 750, x: 5.9, z: 9.5, after: ['ice', 'hauler'],     icon: 'trawl' },
     { id: 'smoke',    name: 'Smokehouse',      blurb: 'Every slab sells for double',  cost: 1100, x: -12.5, z: 2.4,  after: ['yard', 'tuna'],     icon: 'smoke' },
     { id: 'grove',    name: 'Winter market',   blurb: 'A lagoon, presents, better prices', cost: 420, x: -15.2, z: -1.6, after: ['yard', 'tuna'], icon: 'grove' },
     { id: 'netter',   name: 'Hire a fisher',   blurb: 'Scoops fish for the market',   cost: 1300, x: -21.6, z: 1.3, after: ['grove', 'hauler'], icon: 'netter' },
     { id: 'grill',    name: 'Fish grill',      blurb: 'Hot fish sells for far more',  cost: 950,  x: -20.6, z: -1.6, after: ['grove'],            icon: 'grill' },
     { id: 'cook',     name: 'Hire a cook',     blurb: 'Takes hot fish to the stall',  cost: 2600, x: -17.9, z: -4.6, after: ['grill', 'netter'],  icon: 'cook' },
+    { id: 'hollow',   name: 'Mushroom hollow', blurb: 'Pick mushrooms, mind the moose', cost: 2400, x: -31.0, z: -5.2, after: ['grove', 'smoke'], icon: 'hollow' },
+    { id: 'forager',  name: 'Hire a forager',  blurb: 'Picks mushrooms, friend of the moose', cost: 4200, x: -34.6, z: -4.9, after: ['hollow', 'netter'], icon: 'forager' },
     { id: 'store',    name: 'Cold store',      blurb: 'Holds 400 slabs, the saw never stops', cost: 1900, x: -6.6, z: -5.2, after: ['yard', 'hauler'], icon: 'store' },
     { id: 'lights',   name: 'Light the big tree', blurb: 'Market pays half as much again', cost: 2200, x: -20.2, z: 5.8, after: ['grove', 'smoke'], icon: 'lights' },
     { id: 'counter2', name: 'Second counter',  blurb: 'Serve two lines at once',      cost: 1700, x: -12,   z: -4.2, after: ['smoke'],            icon: 'counter' },
