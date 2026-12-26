@@ -13,6 +13,9 @@
     const d = await r.json(); if (!r.ok && r.status !== 409) throw new Error(d.error);
     return { ...d, status: r.status };
   };
+  // A player's own code, made here so that two saves sent at once share it. Same letters as in api/save.js.
+  const LETTERS = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const newCode = () => { let c = ''; while (c.length < 16) for (const b of crypto.getRandomValues(new Uint8Array(24))) if (c.length < 16 && b < 240) c += LETTERS[b % 30]; return c.match(/.{4}/g).join('-'); };
   const learn = d => { ready = true; if (d.store) store = d.store; if (d.code && d.code !== code) { code = d.code; remember(code); } };
 
   FJ.cloud = {
@@ -24,10 +27,12 @@
     // Never sends before a first pull has worked.
     async push(save, now, leaving) {
       if (!ready || missing || busy && !leaving) return null;
-      const online = now || !code || Date.now() - keptAt > (leaving ? LEAVING : OFTEN);
+      if (store === 'online' && !code) remember(code = newCode());
+      const online = now || Date.now() - keptAt > (leaving ? LEAVING : OFTEN), before = keptAt;
+      if (online) keptAt = Date.now(); // counted when sent: leaving a page can fire twice
       busy = true;
-      try { const d = await call(JSON.stringify(save), online ? { 'x-keep-online': '1' } : {}, leaving); learn(d); if (d.kept) keptAt = Date.now(); return d.status === 409 ? d.save : null; }
-      catch { return null; } finally { busy = false; }
+      try { const d = await call(JSON.stringify(save), online ? { 'x-keep-online': '1' } : {}, leaving); learn(d); if (online && !d.kept) keptAt = before; return d.status === 409 ? d.save : null; }
+      catch { if (online) keptAt = before; return null; } finally { busy = false; }
     },
     // Switches this browser to the progress behind another device's code.
     async open(c) { const d = await call(null, { 'x-open-code': '1' }, false, c); if (!d.save) return null; code = c; remember(c); return d.save; }

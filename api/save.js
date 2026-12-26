@@ -48,6 +48,8 @@ const read = async code => {
 const write = async (code, save) => { spend('writes'); return put(`saves/${code}.json`, JSON.stringify(save), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' }); };
 
 export async function GET(req) {
+  // Opened as a page, by a stray link or from the history: go to the game. The game itself asks with fetch, which does not ask for HTML.
+  if ((req.headers.get('accept') || '').includes('text/html')) return new Response(null, { status: 302, headers: { location: '/', 'cache-control': 'no-store' } });
   const here = unpacked(cookies(req).fff_save), switching = req.headers.get('x-open-code') === '1';
   if (online()) try {
     const code = whose(req), there = await read(code);
