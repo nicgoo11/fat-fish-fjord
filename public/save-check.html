@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Save check</title><pre id="o">running</pre><script type="module">
+const out=[],say=(a,b)=>{out.push(a+' '+JSON.stringify(b));document.getElementById('o').textContent=out.join('\n')};
+const call=async(m,h={},b)=>{const r=await fetch('/api/save',{method:m,headers:h,body:b&&JSON.stringify(b)});return{status:r.status,...await r.json()}};
+const first=await call('GET');say('1 on arrival',first);
+if(!first.save){
+ const p=await call('POST',{'x-keep-online':'1'},{v:1,at:Date.now(),cash:5,earned:123,harbor:0,built:{sled:true}});say('2 saved',p);
+ say('3 read back from online storage by code',await call('GET',{'x-save-code':p.code,'x-open-code':'1'}));
+ say('4 unknown code',await call('GET',{'x-save-code':'ABCD-ABCD-ABCD-ABCD','x-open-code':'1'}));
+ say('5 older progress is refused',await call('POST',{'x-keep-online':'1'},{v:1,at:1,cash:1,earned:7,harbor:0}));
+ say('6 newer progress',await call('POST',{'x-keep-online':'1'},{v:1,at:Date.now(),cash:9,earned:456,harbor:0,built:{sled:true,ice:true}}));
+ say('7 read again',await call('GET',{'x-save-code':p.code,'x-open-code':'1'}));
+}
+say('done',true);
+</script>
