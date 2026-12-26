@@ -1,3 +1,64 @@
+    arm.add(cyl(0.22, 0.22, 0.7, 14), trim, { r: [0, 0, PI / 2], ao: 0 }); for (const x of [-0.26, 0.26]) arm.add(rbox(0.13, 0.24, B.reach + 0.2, 0.05), trim, { p: [x, 0, B.reach / 2], ao: 0 });
+    arm.add(cyl(0.24, 0.24, 0.46, 14), P.navy, { p: [0.5, 0.1, B.reach * 0.45], r: [0, 0, PI / 2], ao: 0 }); for (let i = 0; i < 3; i++) arm.add(ring(0.245, 0.03, 5, 14), P.metal, { p: [0.4 + i * 0.12, 0.1, B.reach * 0.45], r: [0, PI / 2, 0], ao: 0 }); arm.add(cyl(0.1, 0.1, 0.62, 10), P.metal2, { p: [0, 0, B.reach], r: [0, 0, PI / 2], ao: 0 });
+    const seg = 8, a0 = 0.12, a1 = PI + 0.1; for (let i = 0; i < seg; i++) { const s0 = a0 + (a1 - a0) * i / seg, s1 = a0 + (a1 - a0) * (i + 1) / seg; arm.add(plate(s => { s.absarc(0, 0, B.r * 1.1, s0, s1, false); s.absarc(0, 0, B.r * 0.72, s1, s0, true); }, 0.2, 0.025, 4), i % 2 ? P.navy : P.yellow, { p: [0, 0, B.reach], r: [0, -PI / 2, 0], ao: 0 }); }
+    // Blade
+    const T = lv ? 22 : 18; blade.add(plate(s => { for (let i = 0; i <= T; i++) { const a = i / T * TAU; if (i) s.lineTo(cos(a - 0.05) * B.r * 0.86, sin(a - 0.05) * B.r * 0.86); if (i < T) s[i ? 'lineTo' : 'moveTo'](cos(a) * B.r, sin(a) * B.r); } }, 0.035, 0.012, 1), 0xb4c4da, { r: [0, PI / 2, 0], ao: 0 });
+    for (const x of [-0.035, 0.035]) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; blade.add(tube([[x, cos(a) * B.r * 0.3, sin(a) * B.r * 0.3], [x, cos(a + 0.28) * B.r * 0.52, sin(a + 0.28) * B.r * 0.52], [x, cos(a + 0.36) * B.r * 0.74, sin(a + 0.36) * B.r * 0.74]], 0.024, 6, 4), 0x6b7ea3, { ao: 0 }); } }
+    blade.add(cyl(B.hub, B.hub, 0.13, 14), P.main, { r: [0, 0, PI / 2], ao: 0 }); blade.add(cyl(B.hub * 0.5, B.hub * 0.5, 0.18, 6), P.yellow, { r: [0, 0, PI / 2], ao: 0 });
+    return { k, arm, blade, B };
+  };
+
+  const trayKit = P => {
+    const k = new Kit(); k.add(rbox(2.02, 0.12, 1.86, 0.04), P.woodDark, { p: [0, 0.07, 0] });
+    for (let i = 0; i < 5; i++) k.add(rbox(0.38, 0.06, 1.8, 0.02), i % 2 ? P.wood : P.woodPale, { p: [-0.79 + i * 0.395, 0.145, 0], ao: 0 });
+    for (const s of [-1, 1]) { k.add(rbox(2.12, 0.24, 0.1, 0.04), P.woodPale, { p: [0, 0.2, s * 0.94] }); k.add(rbox(0.1, 0.24, 1.94, 0.04), P.woodPale, { p: [s * 1.03, 0.2, 0] }); for (const q of [-1, 1]) k.add(rbox(0.16, 0.32, 0.16, 0.05), P.metal2, { p: [s * 1.03, 0.18, q * 0.94], ao: 0 }); }
+    return k;
+  };
+
+  const smokehouse = (P, lit) => { // 3.4 x 2.8 footprint, door to the south
+    const k = new Kit(); for (let i = 0; i < 7; i++) { const y = 0.24 + i * 0.25; for (const s of [-1, 1]) { k.add(caps(0.135, 2.9, 2, 7), i % 2 ? P.wood : mix(P.wood, P.woodDark, 0.25), { p: [0, y, s * 1.1], r: [0, 0, PI / 2], ao: 0.1 }); k.add(caps(0.135, 2.3, 2, 7), i % 2 ? mix(P.wood, P.woodDark, 0.2) : P.wood, { p: [s * 1.36, y + 0.06, 0], r: [PI / 2, 0, 0], ao: 0.1 }); } }
+    k.add(rbox(3.2, 0.2, 2.7, 0.06), P.rock, { p: [0, 0.08, 0] }); k.add(rbox(2.6, 1.7, 2.1, 0.02), P.woodDark, { p: [0, 0.95, 0], ao: 0 });
+    // Gable ends and roof
+    for (const s of [-1, 1]) { k.add(plate(q => { q.moveTo(-1.25, 0); q.lineTo(1.25, 0); q.lineTo(0, 0.98); }, 0.12, 0.02, 2), P.woodPale, { p: [s * 1.36, 1.86, 0], r: [0, PI / 2, 0], ao: 0 });
+      k.add(rbox(3.5, 0.12, 1.86, 0.05), P.main, { p: [0, 2.36, s * 0.72], r: [s * 0.67, 0, 0], ao: 0.1 }); k.add(rbox(3.3, 0.2, 1.42, 0.1, 2), P.snow, { p: [0, 2.6, s * 0.56], r: [s * 0.67, 0, 0], ao: 0.12 }); }
+    k.add(caps(0.17, 3.1, 3, 9), P.snow, { p: [0, 3.05, 0], r: [0, 0, PI / 2], ao: 0 });
+    k.add(rbox(0.56, 1.5, 0.56, 0.06), P.rock, { p: [0.85, 2.85, -0.45] }); k.add(rbox(0.7, 0.16, 0.7, 0.05), P.metal2, { p: [0.85, 3.6, -0.45], ao: 0 });
+    // Door, window, fish hung to dry
+    k.add(rbox(0.86, 1.36, 0.14, 0.05), P.second, { p: [-0.62, 0.84, 1.22], ao: 0.1 }); k.add(ball(0.055, 7, 5), P.yellow, { p: [-0.34, 0.84, 1.32], ao: 0 }); k.add(rbox(1.02, 0.12, 0.2, 0.04), P.woodPale, { p: [-0.62, 1.58, 1.23], ao: 0 });
+    k.add(rbox(0.86, 0.66, 0.14, 0.04), P.woodPale, { p: [0.66, 1.12, 1.2], ao: 0 }); lit.add(rbox(0.66, 0.46, 0.08, 0.02), P.glow, { p: [0.66, 1.12, 1.26], ao: 0 }); k.add(rbox(0.05, 0.48, 0.1, 0.01), P.woodPale, { p: [0.66, 1.12, 1.28], ao: 0 });
+    k.add(caps(0.04, 1.25, 2, 6), P.woodDark, { p: [-2.05, 1.62, 0.6], r: [PI / 2, 0, 0], ao: 0 }); for (const z of [-0.02, 1.22]) k.add(cyl(0.05, 0.065, 1.7, 7), P.woodDark, { p: [-2.05, 0.85, z] });
+    for (let i = 0; i < 3; i++) k.at([-2.05, 1.2, 0.24 + i * 0.36], [0, 0, 0], 1, () => { k.add(ball(0.15, 9, 7), i === 1 ? 0xffb14a : 0xf0705a, { s: [0.62, 1.75, 1], ao: 0 }); k.add(new THREE.ConeGeometry(0.13, 0.22, 7), i === 1 ? 0xe08a2a : 0xd8523f, { p: [0, -0.31, 0], s: [0.5, 1, 1], ao: 0 }); });
+    return k;
+  };
+
+  const drillKit = (P, lit) => { // derrick on its own ice plate
+    const k = new Kit(), a = new Kit(); k.add(lathe([[0, -0.5], [1.8, -0.5], [1.9, -0.12], [1.75, -0.02], [0, 0]], 11), P.snow, { ao: 0.25 }); k.add(cyl(0.55, 0.55, 0.05, 16), P.deep, { p: [0, 0.01, 0], ao: 0 }); k.add(ring(0.56, 0.09, 5, 16), P.ice, { p: [0, 0.03, 0], r: [PI / 2, 0, 0], ao: 0 });
+    for (let i = 0; i < 4; i++) { const t = i * PI / 2 + PI / 4, x = cos(t), z = sin(t); k.add(tube([[x * 1.25, 0, z * 1.25], [x * 0.75, 1.6, z * 0.75], [x * 0.3, 3.1, z * 0.3]], 0.075, 4, 6), P.main, { ao: 0.1 }); k.add(cyl(0.16, 0.2, 0.12, 8), P.metal2, { p: [x * 1.25, 0.05, z * 1.25], ao: 0 }); }
+    for (const [y, r] of [[0.95, 0.96], [2.0, 0.63]]) k.add(ring(r * 1.0, 0.05, 5, 4), P.yellow, { p: [0, y, 0], r: [PI / 2, 0, 0], ao: 0 });
+    k.add(rbox(0.86, 0.62, 0.86, 0.12, 2), P.machine, { p: [0, 3.25, 0], ao: 0.15 }); k.add(rbox(0.94, 0.14, 0.94, 0.05), P.yellow, { p: [0, 3.0, 0], ao: 0 }); k.add(cyl(0.09, 0.09, 0.5, 8), P.metal2, { p: [0.24, 3.75, -0.2], ao: 0 }); lit.add(ball(0.11, 8, 6), P.glow, { p: [-0.2, 3.66, 0.15], ao: 0 });
+    a.add(cyl(0.09, 0.09, 3, 8), P.metal2, { p: [0, 1.5, 0], ao: 0 }); const h = []; for (let i = 0; i <= 40; i++) h.push([cos(i / 40 * TAU * 4) * 0.25, 0.1 + i / 40 * 2.1, sin(i / 40 * TAU * 4) * 0.25]); a.add(tube(h, 0.09, 64, 5), P.metal, { ao: 0 });
+    return { k, a };
+  };
+
+  const buoys = P => { // net floats out in the bay
+    const k = new Kit(), pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([9.8 + sin(t * PI) * 6.4 + sin(i * 2.1) * 0.2, SEA_Y + 0.02, lerp(-4.4, 7.4, t)]); }
+    k.add(tube(pts, 0.035, 50, 4), P.cream, { ao: 0 }); pts.forEach((p, i) => { if (i % 7 === 0) { k.add(ball(0.42, 12, 9), P.main, { p: [p[0], p[1] + 0.16, p[2]], ao: 0.15 }); k.add(ring(0.42, 0.05, 5, 14), P.cream, { p: [p[0], p[1] + 0.17, p[2]], r: [PI / 2, 0, 0], ao: 0 }); k.add(cyl(0.035, 0.035, 0.8, 6), P.metal2, { p: [p[0], p[1] + 0.8, p[2]], ao: 0 }); k.add(plate(s => { s.moveTo(0, 0); s.lineTo(0.42, 0.14); s.lineTo(0, 0.28); }, 0.02, 0.012, 2), P.yellow, { p: [p[0], p[1] + 0.88, p[2]], r: [0, -0.6, 0], ao: 0 }); } else k.add(ball(0.2, 9, 7), i % 2 ? P.yellow : P.cream, { p: [p[0], p[1] + 0.05, p[2]], ao: 0.1 }); });
+    return k;
+  };
+
+  const shipKit = (P, lit) => { // hull runs along x, bow at -x (the group is turned to face east)
+    const k = new Kit(), hull = hullPlate(8, 2.9, 1.35), a = col(P.wood), b = col(P.woodDark), c2 = col(P.main), cr = col(P.cream);
+    k.add(hull, (c, x, y) => c.copy(y > 1.15 ? cr : y > 0.82 ? c2 : Math.floor(y * 6) & 1 ? a : b), { ao: 0.1 });
+    k.add(lathe([[0, 0], [1, 0], [1, 0.08], [0, 0.08]], 20), P.woodPale, { p: [0, 1.12, 0], s: [2.95, 1, 0.98], ao: 0 });
+    const railPts = s => { const r = []; for (let i = 0; i <= 12; i++) { const u = i / 6 - 1, w = Math.pow(max(0, 1 - Math.pow(abs(u) * 0.985, 2.6)), 0.62); r.push([u * 3.96, 1.4 + 0.3 * u * u, s * 1.45 * w]); } return r; }; for (const s of [-1, 1]) k.add(tube(railPts(s), 0.085, 24, 6), P.cream, { ao: 0 });
+    k.add(cyl(0.1, 0.15, 5.9, 9), P.woodDark, { p: [0.2, 3.9, 0], ao: 0.1 }); k.add(tube([[-3.7, 1.6, 0], [-4.8, 2.05, 0], [-5.3, 2.2, 0]], 0.09, 5, 6), P.woodDark, { ao: 0 }); k.add(rbox(1.7, 0.85, 1.7, 0.12, 2), P.second, { p: [2.35, 1.6, 0] }); k.add(rbox(1.95, 0.16, 1.95, 0.07), P.cream, { p: [2.35, 2.08, 0], ao: 0 }); for (const s of [-1, 1]) lit.add(rbox(0.5, 0.34, 0.06, 0.02), P.glow, { p: [2.35, 1.68, s * 0.86], ao: 0 });
+    // Sails: bowed triangles with wide stripes
+    const sail = (A, B, C, belly, c0, c1) => { const g = new THREE.BufferGeometry(), pos = [], idx = [], n = 10, va = new THREE.Vector3(...A), vb = new THREE.Vector3(...B), vc = new THREE.Vector3(...C), v = new THREE.Vector3(); for (const side of [0.03, -0.03]) for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const t = i / n, u = j / n * (1 - t), w0 = 1 - t - u; v.set(0, 0, 0).addScaledVector(va, w0).addScaledVector(vb, u).addScaledVector(vc, t); v.z += belly * 9 * w0 * (u + 0.12) * (t + 0.1) + side; pos.push(v.x, v.y, v.z); } const m = (n + 1) * (n + 1); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = i * (n + 1) + j; for (const [o, f] of [[0, 1], [m, 0]]) { const T = [q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1].map(e => e + o); f ? idx.push(...T) : idx.push(T[0], T[2], T[1], T[3], T[5], T[4]); } } g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); k.add(g, (c, x, y) => c.copy(Math.round(y * 1.35) & 1 ? c0 : c1), { ao: 0 }); };
+    sail([0.38, 2.5, 0], [3.7, 2.7, 0], [0.32, 6.6, 0], 0.9, c2, cr); sail([-4.9, 2.2, 0], [0.0, 2.4, 0], [0.05, 6.0, 0], 0.8, cr, col(P.yellow));
+    k.add(plate(s => { s.moveTo(0, 0); s.quadraticCurveTo(0.45, 0.22, 0.95, 0.06); s.lineTo(0.95, 0.42); s.quadraticCurveTo(0.45, 0.6, 0, 0.42); }, 0.03, 0.015, 5), P.yellow, { p: [0.2, 6.75, 0], ao: 0 });
+    return k;
+  };
+
   // Where the river comes from: an ice cave whose mouth faces east, at x about -8.
   const glacierMouth = (k, lit, P) => {
     const a = col(P.berg), b = col(P.berg2), w = col(P.snow), dark = col(mix(P.berg, P.deep, 0.55)), ice = (g, seed, amt) => { g = g.index ? g.toNonIndexed() : g; const A = g.attributes.position; for (let i = 0; i < A.count; i++) { const x = A.getX(i), y = A.getY(i), z = A.getZ(i), q = 1 + amt * sin(x * 2.3 + seed) * cos(z * 2.9 + seed * 1.7) + amt * 0.7 * sin(y * 3.7 + seed); A.setXYZ(i, x * q, y * q, z * q); } g.computeVertexNormals(); return g; };
@@ -14,10 +75,10 @@
 
   // Everything that never moves, plus a few groups that do. Returns meshes ready to add.
   const buildPlace = (P, M, rnd) => {
-    const k = new Kit(), lit = new Kit(), wild = new Kit(), bankK = new Kit(), pools = [], out = {}, lamp = (x, z, h, y) => { lantern(k, lit, P, x, z, h, y); pools.push([x + 0.3, z, 2.9]); };
+    const k = new Kit(), lit = new Kit(), wild = new Kit(), bankK = new Kit(), wildW = new Kit(), pools = [], out = {}, lamp = (x, z, h, y) => { lantern(k, lit, P, x, z, h, y); pools.push([x + 0.3, z, 2.9]); };
     // Palisades: south (with a gap for the ship), west, short stubs beside the gate
     const wall = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 0.4); for (let i = 0; i <= n; i++) { const t = i / n; logUp(k, P, lerp(x0, x1, t) + (rnd() - 0.5) * 0.05, lerp(z0, z1, t) + (rnd() - 0.5) * 0.06, 1.0 + rnd() * 0.3, 0.2 + rnd() * 0.025, -0.05, rnd() * 0.5); } };
-    wall(-6.75, 8.72, -11.15, 8.72); wall(-6.62, 9.05, -6.62, 10.7); wall(-13.85, 8.72, -17.4, 8.72); wall(-17.55, 8.4, -17.55, -8.1); wall(-7.05, 8.4, -7.05, 7.85); wall(-7.05, -7.7, -7.05, -8.1);
+    wall(-6.75, 8.72, -11.15, 8.72); wall(-6.62, 9.05, -6.62, 10.7); wall(-13.85, 8.72, -17.4, 8.72); wall(-7.05, 8.4, -7.05, 7.85); wall(-7.05, -7.7, -7.05, -8.1);
     // Fence posts, nets, bulbs
     const F = FJ.CFG.fenceZ, post = (x, h) => { k.add(cyl(0.075, 0.095, h, 8), P.wood, { p: [x, h / 2, F], ao: 0.25 }); k.add(dome(0.11, 8, 4), P.snow, { p: [x, h - 0.02, F], ao: 0 }); };
     const net = new Kit(), net2 = new Kit(), bulbs = [P.main, P.yellow, P.second, P.cream];
@@ -38,10 +99,10 @@
     // Gangway to the ship's berth
     for (let i = 0; i < 10; i++) k.add(rbox(1.9, 0.1, 0.4, 0.035), i & 1 ? P.wood : P.woodPale, { p: [-12.5, 0.02, 8.5 + i * 0.42], r: [0, (rnd() - 0.5) * 0.03, 0], ao: 0 }); for (let i = 0; i < 17; i++) k.add(rbox(0.4, 0.1, 1.05, 0.035), i & 1 ? P.woodPale : P.wood, { p: [-11.75 - i * 0.42, 0.03, 12.75], r: [0, (rnd() - 0.5) * 0.03, 0], ao: 0 }); for (const x of [-11.6, -14.2, -16.4, -18.5]) k.add(cyl(0.11, 0.13, 1.5, 8), P.woodDark, { p: [x, 0.1, 13.3] });
     // Snow banks, rocks, pines
-    for (const [x, z, r, h] of [[-8.4, 9.7, 1.0, 0.5], [-15.9, 10.1, 1.6, 0.8], [-6.2, 18.6, 1.5, 0.6], [0.6, 19.2, 1.7, 0.65], [6.6, 18.7, 1.4, 0.55], [-19.4, 5.5, 1.9, 1.0], [-19.5, 0.5, 2.1, 1.1], [-19.3, -4.6, 1.8, 0.9], [-19.6, 9.4, 1.9, 0.9], [8.1, -10.6, 1.3, 0.55]]) mound(k, P, x, z, r, h, 0, 0.8);
+    for (const [x, z, r, h] of [[-8.4, 9.7, 1.0, 0.5], [-15.9, 10.1, 1.6, 0.8], [-6.2, 18.6, 1.5, 0.6], [0.6, 19.2, 1.7, 0.65], [6.6, 18.7, 1.4, 0.55], [8.1, -10.6, 1.3, 0.55]]) mound(k, P, x, z, r, h, 0, 0.8);
     rock(k, P, 7.9, 9.75, 0.5, 1, -0.25); rock(k, P, 8.5, -8.3, 0.55, 3, -0.2); rock(k, P, -3.6, 16.6, 0.42, 5); rock(k, P, 4.6, 16.4, 0.5, 7); rock(k, P, 8.6, 17.4, 0.62, 9, -0.1); rock(k, P, 9.4, -13.2, 0.8, 8, -0.1); rock(k, P, 1.2, 16.3, 0.3, 4);
-    for (const [x, z, s] of [[-7.7, 18.2, 0.85], [-4.4, 19.5, 0.95], [-1.4, 18.6, 0.72], [2.6, 19.6, 0.95], [4.9, 18.4, 0.7], [7.9, 19.3, 0.9], [-17.2, 10.9, 0.95], [-19.9, 7.6, 1.15], [-20.2, 2.9, 1.25], [-19.8, -2.2, 1.05], [-20.6, -7.4, 1.3]]) pine(k, P, x, z, s, 0, x);
-    const groves = [new Kit(), new Kit(), new Kit()], spots = []; for (let t = 0; t < 900 && spots.length < 52; t++) { const x = lerp(-40, 13, rnd()), z = lerp(-38, 14, rnd()); if (z > -17.6 && x > -20.8 || seaD(x, z) > -1.6 || spots.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.1)) continue; spots.push([x, z]); pine(groves[x < -20 ? 0 : x < -4 ? 1 : 2], P, x, z, 0.95 + rnd() * 0.75, landY(x, z), x * 7); }
+    for (const [x, z, s] of [[-7.7, 18.2, 0.85], [-4.4, 19.5, 0.95], [-1.4, 18.6, 0.72], [2.6, 19.6, 0.95], [4.9, 18.4, 0.7], [7.9, 19.3, 0.9], [-17.2, 10.7, 0.8]]) pine(k, P, x, z, s, 0, x);
+    const groves = [new Kit(), new Kit(), new Kit()], spots = []; for (let t = 0; t < 900 && spots.length < 52; t++) { const x = lerp(-40, 13, rnd()), z = lerp(-38, 14, rnd()); if (z > -17.6 && x > -20.8 || seaD(x, z) - (x < -19 ? 7 * (1 - ss(-30, -19, x)) : 0) > -1.6 || spots.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.1)) continue; spots.push([x, z]); const s = 0.95 + rnd() * 0.75; if (x > -46 && z > -25 && x < -15.5) { if (lagE(x, z) > 1.3 && seaD(x, z) < -1.4) pine(wildW, P, x, z, s, landY(x, z), x * 7); } else if (seaD(x, z) < -1.4) pine(groves[x < -20 ? 0 : x < -4 ? 1 : 2], P, x, z, s, landY(x, z), x * 7); }
     // Driftwood and igloos
     k.add(tube([[5.4, 0.0, 17.2], [6.1, 0.12, 17.5], [6.9, 0.02, 17.3]], 0.13, 8, 7), mix(P.wood, 0xffffff, 0.35), { ao: 0.1 }); k.add(tube([[6.1, 0.12, 17.45], [6.3, 0.42, 17.2]], 0.06, 4, 6), mix(P.wood, 0xffffff, 0.35), { ao: 0 });
     for (const [x, z, s, t] of [[-5.6, -19.2, 1.45, 0.25], [-14.8, -18.6, 1.25, 0.5], [3.6, -19.6, 1.2, -0.3]]) k.at([x, landY(x, z) - 0.05, z], [0, t, 0], s, () => {
@@ -66,9 +127,12 @@
     // The west yard before it is cleared: deep snow
     for (let i = 0; i < 17; i++) mound(wild, P, lerp(-16.4, -8.4, rnd()), lerp(-6.4, 7.2, rnd()), 1.2 + rnd() * 1.1, 0.35 + rnd() * 0.5, 0, 0.8); for (const [x, z, s] of [[-9.3, -4.6, 0.8], [-13.6, -3.0, 1.0], [-10.4, 0.4, 0.95], [-15.2, 2.6, 1.05], [-9.4, 4.6, 0.75], [-13.0, 6.2, 0.9], [-15.6, -6.0, 0.8]]) pine(wild, P, x, z, s, 0, x * 3); rock(wild, P, -11.6, 3.2, 0.7, 3); rock(wild, P, -8.6, 1.9, 0.45, 6);
     out.wild = wild.mesh(M.matte);
+    // What lies west of the wall until the winter market opens: hills of snow and plain trees, and a lid of snow over the lagoon
+    { const r = seeded(77); for (const [x, z, q, h] of [[-19.4, 5.5, 1.9, 1.0], [-19.5, 0.5, 2.1, 1.1], [-19.3, -4.6, 1.8, 0.9], [-19.6, 9.4, 1.9, 0.9]]) mound(wildW, P, x, z, q, h, 0, 0.8); for (const [x, z, s] of [[-19.9, 7.6, 1.15], [-20.2, 2.9, 1.25], [-19.8, -2.2, 1.05], [-20.6, -7.4, 1.3], [-23.4, -4.6, 1.3], [-23.0, 0.6, 1.1], [-24.2, 6.4, 1.35], [-26.6, -1.8, 1.25], [-28.4, 3.6, 1.4], [-30.6, -2.6, 1.3], [-31.6, 6.4, 1.2], [-27.4, 8.4, 1.1]]) pine(wildW, P, x, z, s, 0, x * 3);
+      for (let i = 0; i < 16; i++) mound(wildW, P, lerp(-33, -21.5, r()), lerp(-7, 9, r()), 1.5 + r() * 1.3, 0.5 + r() * 0.7, 0, 0.8); wildW.add(new THREE.CircleGeometry(1, 40).rotateX(-PI / 2), P.snow, { p: [LAG.x, 0.03, LAG.z], s: [LAG.rx * 1.3, 1, LAG.rz * 1.3], ao: 0 }); } out.wildW = wildW.mesh(M.matte);
     // Gate logs, one instance each so they can sink in turn
-    const gl = new Kit(); logUp(gl, P, 0, 0, 1.18, 0.215); const gg = gl.geometry(), row = n => { const g = new THREE.InstancedMesh(gg, M.matte, n); g.castShadow = g.receiveShadow = true; g.frustumCulled = false; return g; }; out.gate = row(39); out.south = row(34);
-    out.stat = k.mesh(M.matte); out.stat.frustumCulled = false; out.lit = lit; out.pools = pools; return out;
+    const gl = new Kit(); logUp(gl, P, 0, 0, 1.18, 0.215); const gg = gl.geometry(), row = n => { const g = new THREE.InstancedMesh(gg, M.matte, n); g.castShadow = g.receiveShadow = true; g.frustumCulled = false; return g; }; out.gate = row(39); out.south = row(34); out.west = row(42);
+    out.stat = k.strips(M.matte, [-9.5, 0]); out.stat.children.concat(out.groves).forEach(m => { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; m.userData.span = [b.min.x, b.max.x]; }); out.lit = lit; out.pools = pools; return out;
   };
 
   /* ---------- The live world ---------- */
@@ -85,7 +149,7 @@
     let P = THEMES[0], time = 0; const shadeC = new THREE.Color();
 
     /* Materials */
-    const U = { time: { value: 0 }, noise: { value: noiseTex() }, rim: { value: new THREE.Color() }, west: { value: 0 }, bank: { value: 0 }, aur: { value: 0 } };
+    const U = { time: { value: 0 }, noise: { value: noiseTex() }, rim: { value: new THREE.Color() }, west: { value: 0 }, bank: { value: 0 }, aur: { value: 0 }, grove: { value: 0 } };
     const cu = () => ({ value: new THREE.Color() }), G = { snow: cu(), snow2: cu(), floor: cu(), floor2: cu(), ice: cu(), shallow: cu(), deep: cu(), foam: cu(), glint: cu(), glintK: { value: 0 }, lane2: { value: 0 } };
     const rimU = { uRim: U.rim }, rimP = 'uniform vec3 uRim;', glossP = 'uniform vec3 uRim; uniform float uGloss;';
     const matte = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'matte', { uni: rimU, fPars: rimP, fOut: RIM });
@@ -98,9 +162,10 @@
     const lines = (a, b, step, lo, hi) => { const r = []; for (let v = a; v < b; v += step) r.push(v); r.push(b); for (let v = a, d = step; v > lo;) { d *= 1.35; v -= d; r.unshift(max(v, lo)); } for (let v = b, d = step; v < hi;) { d *= 1.35; v += d; r.push(min(v, hi)); } return r; };
     const gridGeo = (xs, zs, y) => { const pos = [], idx = [], w = xs.length; for (const z of zs) for (const x of xs) pos.push(x, y(x, z), z); for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i, b = a + w; idx.push(a, b, a + 1, a + 1, b, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
     const wpos = { vPars: 'varying vec3 vW;', vMain: 'vW = (modelMatrix * vec4(transformed, 1.)).xyz;' };
-    const ground = new THREE.Mesh(gridGeo(lines(-20, 13, 0.55, -95, 13.2), lines(-13, 21.5, 0.55, -95, 34), landY), patch(new THREE.MeshLambertMaterial(), 'ground', {
-      ...wpos, uni: { uNoise: U.noise, uT: U.time, uRim: U.rim, uWest: U.west, uBank: U.bank, uAur: U.aur, uLane2: G.lane2, uSnow: G.snow, uSnow2: G.snow2, uFloor: G.floor, uFloor2: G.floor2, uIce: G.ice },
-      fPars: `varying vec3 vW; uniform sampler2D uNoise; uniform float uT, uWest, uBank, uAur, uLane2; uniform vec3 uSnow, uSnow2, uFloor, uFloor2, uIce, uRim; ${SEA_GLSL}
+    const ground = new THREE.Mesh(gridGeo(lines(-34, 13, 0.55, -95, 13.2), lines(-13, 21.5, 0.55, -95, 34), landY), patch(new THREE.MeshLambertMaterial(), 'ground', {
+      ...wpos, uni: { uNoise: U.noise, uT: U.time, uRim: U.rim, uWest: U.west, uBank: U.bank, uAur: U.aur, uGrove: U.grove, uShallow: G.shallow, uDeep: G.deep, uLane2: G.lane2, uSnow: G.snow, uSnow2: G.snow2, uFloor: G.floor, uFloor2: G.floor2, uIce: G.ice },
+      fPars: `varying vec3 vW; uniform sampler2D uNoise; uniform float uT, uWest, uBank, uAur, uLane2, uGrove; uniform vec3 uSnow, uSnow2, uFloor, uFloor2, uIce, uRim, uShallow, uDeep; ${SEA_GLSL} ${LAG_GLSL}
+        float sg(vec2 p, vec2 a, vec2 b){ vec2 d = b-a, q = p-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
         float rbx(vec2 p, vec2 c, vec2 h, float r){ vec2 q = abs(p-c)-h+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; } vec2 gBump;`,
       fColor: `vec2 gp = vW.xz; vec3 na = texture2D(uNoise, gp*.043).rgb, nb = texture2D(uNoise, gp*.19).rgb; vec3 nc = texture2D(uNoise, gp*.19+vec2(.013,.0)).rgb; gBump = vec2(nb.r-nc.r, nb.g-nc.g);
         float gd = seaD(gp), wob = (nb.r-.5)*.8+(na.g-.5)*.7;
@@ -114,13 +179,28 @@
         vec3 fc = mix(uFloor, uFloor2, smoothstep(.42,.72,nb.g)*.42);
         float wear = exp(-dot(gp-vec2(2.2,2.2),gp-vec2(2.2,2.2))*.08)*.5+exp(-dot(gp-vec2(-4.6,-2.2),gp-vec2(-4.6,-2.2))*.07)*.42+exp(-dot(gp-vec2(-1.,-5.2),gp-vec2(-1.,-5.2))*.12)*.4; fc = mix(fc, uFloor2, wear*(.45+.7*smoothstep(.35,.65,na.g)));
         fc *= mix(.80, 1., smoothstep(.02,-.34,fl)); gc = mix(gc, fc, 1.-smoothstep(-.03,.07,fl)); gc = mix(gc, uSnow, (smoothstep(.02,.1,fl)-smoothstep(.1,.5,fl))*.8);
+        if (gp.x < -15.5 && uGrove > .001) { // the winter market: packed snow, a trodden path, the bowl of the lagoon
+          float gr = rbx(gp, vec2(-25.2,.1), vec2(8.2,8.3), 2.4)+wob; gc = mix(gc, mix(uSnow2,uFloor,.42), (1.-smoothstep(-.7,.5,gr))*.8*uGrove); gc = mix(gc, mix(uFloor,uSnow,.25), (1.-smoothstep(-.3,.4,rbx(gp, vec2(-20.6,-11.6), vec2(1.9,3.8), 1.5)+wob*.6))*.85*uGrove);
+          float pa = min(min(sg(gp, vec2(-16.4,-1.2), vec2(-18.1,.2)), sg(gp, vec2(-18.1,.2), vec2(-23.9,1.3))), min(sg(gp, vec2(-17.9,-.4), vec2(-18.3,-4.4)), sg(gp, vec2(-18.3,-4.4), vec2(-20.6,-5.6))));
+          pa = min(pa, min(sg(gp, vec2(-20.6,-5.6), vec2(-24.2,-5.6)), min(sg(gp, vec2(-23.0,-5.4), vec2(-23.0,-1.4)), sg(gp, vec2(-23.0,-1.4), vec2(-24.0,1.3)))));
+          pa += wob*.75-.98-.25*(1.-smoothstep(-19.,-16.,gp.x))*0.; vec3 pc = mix(uFloor, uFloor2, smoothstep(.40,.72,nb.g)*.5+.12*smoothstep(-.3,-.9,pa)); pc *= mix(.80, 1., smoothstep(.02,-.34,pa));
+          float le = lagE(gp); gc = mix(gc, pc, (1.-smoothstep(-.03,.07,pa))*uGrove*smoothstep(1.05,1.2,le+wob*.1)); gc = mix(gc, uSnow, (smoothstep(.02,.1,pa)-smoothstep(.1,.5,pa))*.7*uGrove);
+          if (le < 1.35) { gc = mix(gc, mix(uSnow,uIce,.35), (1.-smoothstep(1.03,1.14,le+wob*.05))*uGrove); vec3 wa = texture2D(uNoise, gp*.15+vec2(uT*.018,uT*.011)).rgb, wb = texture2D(uNoise, gp*.18+vec2(-uT*.016,uT*.020)).rgb, tq = mix(vec3(.030,.50,.56), uDeep*.8, uAur*.45), dp = mix(vec3(.004,.20,.40), uDeep*.55, uAur*.5);
+            vec3 bt = mix(mix(uShallow, vec3(.80,1.,.90), .45), mix(uShallow, vec3(.05,.72,.70), .6), smoothstep(.98,.84,le)); bt = mix(bt, tq, smoothstep(.90,.55,le)); bt = mix(bt, dp, smoothstep(.72,.05,le)*.78);
+            bt += vec3(.30,.85,.80)*((1.-smoothstep(0.,.010,abs(wa.r-wb.r)))*.30+(1.-smoothstep(0.,.012,abs(wa.g-wb.g)))*.13)*smoothstep(1.,.86,le); gc = mix(gc, bt, (1.-smoothstep(.985,1.005,le))*uGrove); }
+        }
         gc = mix(gc, uIce, smoothstep(-.85,-.25,gd)*.85); diffuseColor.rgb = gc;`,
       fNormal: 'normal = normalize(normal + (viewMatrix * vec4(gBump.x, 0., gBump.y, 0.)).xyz * 1.1);',
       fOut: `{ float s = dot(vW.xz, vec2(.17,.11)) + texture2D(uNoise, vW.xz*.02+uT*.004).r*3.2; float a1 = pow(.5+.5*sin(s*1.7+uT*.16), 4.), a2 = pow(.5+.5*sin(s*1.7+2.2+uT*.13), 5.); outgoingLight += uAur*(vec3(.04,.42,.25)*a1 + vec3(.38,.06,.36)*a2)*.62; }`
     }));
     ground.receiveShadow = true; ground.frustumCulled = false; scene.add(ground);
+    const bowl = new THREE.Mesh((() => { // the lagoon's bed, same paint, finer mesh
+      const N = 52, M1 = 18, pos = [], idx = []; for (let i = 0; i <= M1; i++) for (let j = 0; j <= N; j++) { const e = i / M1 * 1.4, t = j / N * TAU, r = e / lagW(t); pos.push(LAG.x + cos(t) * r * LAG.rx, lagY(e), LAG.z + sin(t) * r * LAG.rz); }
+      for (let i = 0; i < M1; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })(), ground.material); bowl.receiveShadow = true; bowl.visible = false; scene.add(bowl);
 
-    const sea = new THREE.Mesh(gridGeo(lines(-30, 30, 6, -120, 130), lines(-30, 24, 6, -120, 60), () => SEA_Y), patch(new THREE.MeshLambertMaterial(), 'sea', {
+    const seaG = gridGeo(lines(-42, 30, 3, -120, 130), lines(-30, 24, 3, -120, 60), () => SEA_Y); { // no sea under dry land: the lagoon's bed lies lower than the sea
+      const I = seaG.index.array, A = seaG.attributes.position, keep = []; for (let i = 0; i < I.length; i += 6) { const x0 = A.getX(I[i]), z0 = A.getZ(I[i]), x1 = A.getX(I[i + 5]), z1 = A.getZ(I[i + 5]); let wet = false; for (let a = 0; a < 5 && !wet; a++) for (let b = 0; b < 5; b++) if (seaD(lerp(x0, x1, a / 4), lerp(z0, z1, b / 4)) > -0.9) { wet = true; break; } if (wet) for (let j = 0; j < 6; j++) keep.push(I[i + j]); } seaG.setIndex(keep); }
+    const sea = new THREE.Mesh(seaG, patch(new THREE.MeshLambertMaterial(), 'sea', {
       ...wpos, uni: { uNoise: U.noise, uT: U.time, uAur: U.aur, uShallow: G.shallow, uDeep: G.deep, uFoam: G.foam, uGlint: G.glint, uGK: G.glintK },
       fPars: `varying vec3 vW; uniform sampler2D uNoise; uniform float uT, uAur, uGK; uniform vec3 uShallow, uDeep, uFoam, uGlint; ${SEA_GLSL}`,
       fColor: `vec2 p = vW.xz; float d = seaD(p)+.12; vec3 a = texture2D(uNoise, p*.052+vec2(uT*.011,uT*.007)).rgb, b = texture2D(uNoise, p*.071+vec2(-uT*.009,uT*.012)).rgb;
@@ -142,11 +222,14 @@
     const inst = (geo, mat, n, cast) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = cast; m.receiveShadow = cast; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
     const iattr = (geo, name, n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(name, a); return a; };
 
-    const SLABS = 260, sGeo = slabGeo(), sKind = iattr(sGeo, 'aKind', SLABS, 1);
+    const SLABS = 260, sGeo = slabGeo(), sKind = iattr(sGeo, 'aKind', SLABS, 2);
     sGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(sGeo.attributes.position.count * 3).fill(1), 3));
-    const slabMat = patch(new THREE.MeshPhongMaterial({ vertexColors: true, map: flesh, specular: 0x4a4a4a, shininess: 60 }), 'slab', { uni: { uRim: U.rim, uGloss: { value: 0.16 } }, vPars: 'attribute float aKind;', vMain: 'vUv.x += aKind * .25;', fPars: glossP, fOut: RIM + GLOSS });
+    const slabMat = patch(new THREE.MeshPhongMaterial({ vertexColors: true, map: flesh, specular: 0x4a4a4a, shininess: 60 }), 'slab', { uni: { uRim: U.rim, uGloss: { value: 0.16 } }, vPars: 'attribute vec2 aKind; varying float vBr; varying vec3 vLp;', vMain: 'vUv.x += aKind.x * .25; vBr = aKind.y; vLp = position;', fPars: glossP + BROWN, fColor: 'if (vBr > .01) { diffuseColor.rgb = mix(diffuseColor.rgb, browned(diffuseColor.rgb, (vLp.x+vLp.z*.45)*24., step(.1,vLp.y)), vBr); }', fOut: RIM + GLOSS });
     const faceMat = glossy({ map: flesh }, 0.12, 'gloss'), slabs = inst(sGeo, slabMat, SLABS, true); let nSlab = 0;
-    const slab = (x, y, z, yaw, tilt, s, kind) => { if (nSlab >= SLABS) return; putM(slabs.instanceMatrix.array, nSlab, x, y, z, yaw, tilt, s, s, s); sKind.array[nSlab++] = max(0, KINDS.indexOf(kind)); };
+    const slabB = (x, y, z, yaw, tilt, s, kind, brown) => { // brown: 0 raw .. 1 grilled. Herring stay whole.
+      const id = KIND_ID[kind] || 0; if (id === 8) { market.little(x, y + 0.11 * s, z, yaw + PI / 2, tilt - PI / 2 + 0.32, s * 1.14, brown, 0, 0); return; }
+      if (nSlab >= SLABS) return; putM(slabs.instanceMatrix.array, nSlab, x, y, z, yaw, tilt, s, s, s); sKind.array[nSlab * 2] = id; sKind.array[nSlab++ * 2 + 1] = brown; };
+    const slab = (x, y, z, yaw, tilt, s, kind) => slabB(x, y, z, yaw, tilt, s, kind, KIND_HOT[kind] || 0);
 
     const NOTES = 170, cash = inst(cashGeo(), patch(new THREE.MeshLambertMaterial({ vertexColors: true, map: cashTex() }), 'matte', { uni: rimU, fPars: rimP, fOut: RIM }), NOTES, true); let nCash = 0;
     const note = (x, y, z, yaw, tilt, s, thick) => { if (nCash < NOTES) putM(cash.instanceMatrix.array, nCash++, x, y, z, yaw, tilt, s, s * thick, s); };
@@ -156,97 +239,15 @@
     const lin = h => colours[h] || (colours[h] = new THREE.Color(h));
     const bit = (x, y, z, vx, vy, vz, life, size, color, g = 9, flat = 0) => { const i = B.n = (B.n + 1) % BITS; B.x[i] = x; B.y[i] = y; B.z[i] = z; B.vx[i] = vx; B.vy[i] = vy; B.vz[i] = vz; B.t[i] = 0; B.life[i] = life; B.size[i] = size; B.g[i] = g; B.flat[i] = flat; const c = lin(color); B.r[i * 3] = c.r; B.r[i * 3 + 1] = c.g; B.r[i * 3 + 2] = c.b; };
 
-    const FX = 420, fxG = new THREE.InstancedBufferGeometry(); fxG.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); fxG.setIndex([0, 1, 2, 0, 2, 3]); fxG.instanceCount = 0;
-    const fxP = iattr(fxG, 'iPos', FX, 4), fxA = iattr(fxG, 'iFx', FX, 4), fxC = iattr(fxG, 'iCol', FX, 4), boardC = canvasOf(512, 512); boardArt(boardC); const boardT = texOf(boardC);
+    const FX = 640, fxG = new THREE.InstancedBufferGeometry(); fxG.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); fxG.setIndex([0, 1, 2, 0, 2, 3]); fxG.instanceCount = 0;
+    const fxP = iattr(fxG, 'iPos', FX, 4), fxA = iattr(fxG, 'iFx', FX, 4), fxC = iattr(fxG, 'iCol', FX, 4), boardC = canvasOf(512, 1024); boardArt(boardC); const boardT = texOf(boardC);
     const fxM = new THREE.Mesh(fxG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: boardT } },
-      vertexShader: `attribute vec4 iPos, iFx, iCol; varying vec2 vU; varying vec4 vC; void main(){ float c = iFx.x; vU = (vec2(mod(c,4.), 3.-floor(c/4.)) + position.xy + .5)*.25; vC = iCol; float s = sin(iFx.y), k = cos(iFx.y); vec2 q = position.xy*vec2(abs(iFx.z),1.); q = vec2(q.x*k-q.y*s, q.x*s+q.y*k)*iPos.w; vec4 mv; if (iFx.z < 0.) mv = viewMatrix*vec4(iPos.x+q.x, iPos.y, iPos.z+q.y, 1.); else { mv = viewMatrix*vec4(iPos.xyz,1.); mv.xy += q; } mv.z += iFx.w; gl_Position = projectionMatrix*mv; }`,
+      vertexShader: `attribute vec4 iPos, iFx, iCol; varying vec2 vU; varying vec4 vC; void main(){ float c = iFx.x; vU = (vec2(mod(c,4.), 7.-floor(c/4.)) + position.xy + .5)*vec2(.25,.125); vC = iCol; float s = sin(iFx.y), k = cos(iFx.y); vec2 q = position.xy*vec2(abs(iFx.z),1.); q = vec2(q.x*k-q.y*s, q.x*s+q.y*k)*iPos.w; vec4 mv; if (iFx.z < 0.) mv = viewMatrix*vec4(iPos.x+q.x, iPos.y, iPos.z+q.y, 1.); else { mv = viewMatrix*vec4(iPos.xyz,1.); mv.xy += q; } mv.z += iFx.w; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: 'uniform sampler2D map; varying vec2 vU; varying vec4 vC; void main(){ gl_FragColor = texture2D(map, vU)*vC; if (gl_FragColor.a < .01) discard;\n#include <encodings_fragment>\n}' }));
     fxM.frustumCulled = false; fxM.renderOrder = 8; scene.add(fxM); let nFx = 0;
     const board = (cell, x, y, z, size, turn, wide, lift, r, g, b, a) => { if (nFx >= FX) return; const i = nFx++ * 4, p = fxP.array, f = fxA.array, c = fxC.array; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = size; f[i] = cell; f[i + 1] = turn; f[i + 2] = wide; f[i + 3] = lift; c[i] = r; c[i + 1] = g; c[i + 2] = b; c[i + 3] = a; };
     // A negative `wide` lays the picture flat on the ground or the water, turned by `turn`.
-    const PUFFS = 90, Q = { cell: new Uint8Array(PUFFS), x: new Float32Array(PUFFS), y: new Float32Array(PUFFS), z: new Float32Array(PUFFS), vx: new Float32Array(PUFFS), vy: new Float32Array(PUFFS), vz: new Float32Array(PUFFS), t: new Float32Array(PUFFS), life: new Float32Array(PUFFS), s0: new Float32Array(PUFFS), s1: new Float32Array(PUFFS), a: new Float32Array(PUFFS), col: new Array(PUFFS).fill(null), n: 0 };
+    const PUFFS = 140, Q = { cell: new Uint8Array(PUFFS), x: new Float32Array(PUFFS), y: new Float32Array(PUFFS), z: new Float32Array(PUFFS), vx: new Float32Array(PUFFS), vy: new Float32Array(PUFFS), vz: new Float32Array(PUFFS), t: new Float32Array(PUFFS), life: new Float32Array(PUFFS), s0: new Float32Array(PUFFS), s1: new Float32Array(PUFFS), a: new Float32Array(PUFFS), col: new Array(PUFFS).fill(null), n: 0 };
     const puff = (cell, x, y, z, vx, vy, vz, life, s0, s1, color = 0xffffff, a = 1) => { const i = Q.n = (Q.n + 1) % PUFFS; Q.cell[i] = cell; Q.x[i] = x; Q.y[i] = y; Q.z[i] = z; Q.vx[i] = vx; Q.vy[i] = vy; Q.vz[i] = vz; Q.t[i] = 0; Q.life[i] = life; Q.s0[i] = s0; Q.s1[i] = s1; Q.a[i] = a; Q.col[i] = lin(color); };
     const rr1 = () => Math.random() * 2 - 1;
     const snowBurst = (x, z, n, power, y = 0.1) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = power * (0.4 + Math.random() * 0.8); bit(x + cos(a) * 0.4, y, z + sin(a) * 0.4, cos(a) * v, 1.5 + Math.random() * power, sin(a) * v, 0.5 + Math.random() * 0.4, 0.05 + Math.random() * 0.07, P.snow, 10); } for (let i = 0; i < n / 3; i++) { const a = Math.random() * TAU, v = power * 0.5; puff(8, x + cos(a) * 0.5, y + 0.2, z + sin(a) * 0.5, cos(a) * v, 0.5, sin(a) * v, 0.55, 0.5, 1.5, P.snow, 0.75); } };
-    const confetti = (x, y, z, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 3; bit(x, y, z, cos(a) * v, 4 + Math.random() * 4.5, sin(a) * v, 1.2 + Math.random() * 0.7, 0.085, P.scarves[i % 5], 8, 1); } };
-
-    /* Things flying from one place to another. to: 0 tray, 1 / 2 counters, 3 player, 4 a fixed point, 5 cash pad */
-    const flyers = Array.from({ length: 70 }, () => ({ on: false, slab: true, t: 0, dur: 1, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, to: 4, arc: 1, kind: 'salmon', spin: 0, yaw: 0, s: 1 })), inAir = [0, 0, 0, 0, 0, 0];
-    const fly = (slabby, kind, x, y, z, to, tx, ty, tz, dur, arc, s = 1) => { for (let i = 0; i < flyers.length; i++) { const f = flyers[i]; if (f.on) continue; f.on = true; f.slab = slabby; f.kind = kind; f.x = x; f.y = y; f.z = z; f.to = to; f.tx = tx; f.ty = ty; f.tz = tz; f.t = 0; f.dur = dur; f.arc = arc; f.s = s; f.spin = rr1() * 5; f.yaw = Math.random() * TAU; if (slabby) inAir[to]++; return; } };
-
-    /* Where the nth slab rests */
-    const spot = { x: 0, y: 0, z: 0, yaw: 0 };
-    const traySlot = i => { const c = i % 6, l = Math.floor(i / 6); spot.x = C.tray.x - 0.42 + (c % 2) * 0.84 + ((l * 7 + c) % 3 - 1) * 0.015; spot.z = C.tray.z - 0.57 + Math.floor(c / 2) * 0.57 + ((l * 5 + c) % 3 - 1) * 0.012; spot.y = 0.18 + l * SLAB.h * 0.97; spot.yaw = ((l * 3 + c * 5) % 5 - 2) * 0.025; };
-    const shelfSlot = (n, i) => { const c = i % 6, l = Math.floor(i / 6), q = C.counters[n]; spot.x = q.x - 1.3 + c * 0.52; spot.z = q.z; spot.y = 0.98 + l * SLAB.h * 0.97; spot.yaw = PI / 2 + ((l * 3 + c * 5) % 5 - 2) * 0.03; };
-    const PILE = 48, pileSlot = (n, i) => { const c = i % 12, l = Math.floor(i / 12), q = C.cash[n]; spot.x = q.x - 0.62 + (c % 3) * 0.62 + ((l + c) % 3 - 1) * 0.012; spot.z = q.z - 0.52 + Math.floor(c / 3) * 0.345; spot.y = 0.03 + l * NOTE.h * 1.02; spot.yaw = ((l * 5 + c * 3) % 5 - 2) * 0.03; };
-    const pileCount = v => v < 0.5 ? 0 : min(PILE, Math.ceil(1.15 * Math.pow(v / Math.pow(FJ.PRICE_PER_HARBOR, min(S.harbor, 12)), 0.45)));
-
-    /* Fish: a small stock of meshes per kind, each with its own bend and cut */
-    const fishG = {}, fishT = {}, faceG = {}; KINDS.forEach((k, i) => { fishG[k] = fishGeo(k); fishT[k] = skinTex(k); faceG[k] = faceGeo(i); });
-    const fishV = 'uniform float uBend, uLift, uLen; varying float vZ;', fishM = 'vZ = transformed.z; { float q = transformed.z/uLen; transformed.x += uBend*uLen*q*q*(q < 0. ? 1. : .55); transformed.y += uLift*uLen*q*q; }', cutF = 'uniform float uCut; varying float vZ;', cutM = 'if (vZ > uCut) discard;';
-    const uTrue = { value: 0.8 }, views = [], makeView = kind => {
-      const u = { uBend: { value: 0 }, uLift: { value: 0 }, uLen: { value: FJ.FISH[kind].len }, uCut: { value: 99 }, uRim: U.rim, uGloss: { value: 0.3 }, uT: U.time, uTrue, uShine: { value: kind === 'gold' ? 1 : kind === 'glacier' ? 0.45 : 0 } };
-      const mat = patch(new THREE.MeshPhongMaterial({ vertexColors: true, map: fishT[kind], specular: 0x555555, shininess: 55 }), 'fish', { uni: u, vPars: fishV, vMain: fishM, fPars: glossP + cutF + 'uniform float uT, uShine, uTrue;', fCut: cutM, fOut: 'vec3 lm = vec3(.3,.59,.11); float lu = dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse, lm)/max(dot(diffuseColor.rgb, lm), .03); outgoingLight += (diffuseColor.rgb*lu*1.12 - reflectedLight.directDiffuse - reflectedLight.indirectDiffuse)*uTrue;' + RIM + GLOSS + 'outgoingLight += uShine*diffuseColor.rgb*smoothstep(.86,1.,sin(vZ*2.1-uT*2.4))*.5;' });
-      const dep = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'fishd', { uni: u, vPars: fishV, vMain: fishM, fPars: cutF, fCut: cutM });
-      const mesh = new THREE.Mesh(fishG[kind], mat); mesh.customDepthMaterial = dep; mesh.castShadow = mesh.receiveShadow = true; mesh.rotation.order = 'YXZ'; mesh.frustumCulled = false; scene.add(mesh);
-      const v = { id: 0, kind, mesh, u, state: '', seen: false, sq: 0, sqv: 0, flop: 0, px: 0, py: 0, pz: 0, pitch: 0, roll: 0, move: 0, y: 0, turn: 0, seed: Math.random() * 10 }; views.push(v); return v;
-    };
-    const face = new THREE.Mesh(faceG.salmon, faceMat); face.receiveShadow = true; face.visible = false; scene.add(face);
-    const viewOf = f => { let free = null; for (let i = 0; i < views.length; i++) { const v = views[i]; if (v.id === f.id) return v; if (!v.id && v.kind === f.kind) free = v; } const v = free || makeView(f.kind); v.id = f.id; v.state = ''; v.sq = v.sqv = v.flop = v.pitch = v.roll = v.move = 0; v.y = f.y; v.px = f.x; v.py = f.y; v.pz = f.z; v.u.uCut.value = 99; v.u.uBend.value = v.u.uLift.value = 0; v.mesh.visible = true; return v; };
-    const sec = { w: 0, h: 0, y: 0 };
-
-    /* Ropes and sleds for the two haulers */
-    const ropeM = matte, makeRope = () => { const n = 11, m = 6, g = new THREE.BufferGeometry(), idx = []; for (let i = 0; i < n - 1; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; idx.push(a, a + m, b, b, a + m, b + m); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * m * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * m * 3), 3)); const c = new Float32Array(n * m * 3); tc.set(0xf3d9a8); for (let i = 0; i < n * m; i++) { const k = i % 2 ? 1 : 0.8; c[i * 3] = tc.r * k; c[i * 3 + 1] = tc.g * k; c[i * 3 + 2] = tc.b * k; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(idx); const r = new THREE.Mesh(g, ropeM); r.castShadow = true; r.frustumCulled = false; r.visible = false; scene.add(r); return r; };
-    const setRope = (r, ax, ay, az, bx, by, bz, sag) => { // tube with a level cross-section; good enough for a rope that never hangs straight down
-      const A = r.geometry.attributes.position.array, N = r.geometry.attributes.normal.array, dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
-      for (let i = 0; i < 11; i++) { const t = i / 10, x = ax + dx * t, y = max(0.07, ay + (by - ay) * t - sag * 4 * t * (1 - t)), z = az + dz * t; for (let j = 0; j < 6; j++) { const a = j / 6 * TAU, c = cos(a), s = sin(a), o = (i * 6 + j) * 3; N[o] = nx * c; N[o + 1] = s; N[o + 2] = nz * c; A[o] = x + nx * c * 0.042; A[o + 1] = y + s * 0.042; A[o + 2] = z + nz * c * 0.042; } }
-      r.geometry.attributes.position.needsUpdate = r.geometry.attributes.normal.needsUpdate = true; r.visible = true;
-    };
-    const ropes = [makeRope(), makeRope()];
-    const sledK = new Kit(); for (const s of [-1, 1]) { sledK.add(tube([[s * 0.52, 0.06, -1.35], [s * 0.52, 0.06, 0.9], [s * 0.52, 0.12, 1.3], [s * 0.52, 0.42, 1.58]], 0.065, 14, 7), 0xe2453f, { ao: 0 }); for (const z of [-0.95, 0, 0.9]) sledK.add(rbox(0.09, 0.18, 0.12, 0.03), 0x93583d, { p: [s * 0.52, 0.15, z], ao: 0 }); } for (let i = 0; i < 7; i++) sledK.add(rbox(1.3, 0.07, 0.28, 0.03), i % 2 ? 0xd99a60 : 0xeabd86, { p: [0, 0.25, -1.1 + i * 0.36], ao: 0 }); sledK.add(caps(0.055, 1.0, 2, 6), 0xe2453f, { p: [0, 0.43, 1.56], r: [0, 0, PI / 2], ao: 0 });
-    const sledG = sledK.geometry(), sleds = [0, 1].map(() => { const m = new THREE.Mesh(sledG, matte); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; });
-
-    /* Penguins: crowd first, then the customers, all in one draw call */
-    const CROWD = 232, GUESTS = 34, pGeo = penguinGeo(), look = (g, n) => [iattr(g, 'iA', n, 4), iattr(g, 'iB', n, 4)], gGeo = pGeo.clone(), [pA, pB] = look(pGeo, CROWD), [gA, gB] = look(gGeo, GUESTS);
-    const pengV = 'attribute float aPart; attribute vec4 iA, iB; varying vec3 vO; varying float vP;', pengM = `vO = position; vP = aPart;
-      if (aPart > 9.5 && aPart < 19.) { if (abs(aPart - 10. - iA.w) > .5) transformed = vec3(0., .8, 0.); } if (aPart > 19. && iA.w > .5) transformed = vec3(0., .8, 0.);
-      if (aPart > 3.5 && aPart < 5.5) { float s = aPart < 4.5 ? -1. : 1., c = cos(iB.w), q = sin(iB.w)*s; vec2 o = vec2(s*.29, .66), d = transformed.xy-o; transformed.xy = o+vec2(d.x*c-d.y*q, d.x*q+d.y*c); }`;
-    const pengMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'peng', { uni: rimU, vPars: pengV, vMain: pengM + ' if (aPart > .5 && aPart < 1.5) vColor *= iA.rgb; if (aPart > 9.5 && aPart < 19.) vColor *= iB.rgb;', fPars: rimP + 'varying vec3 vO; varying float vP;', fOut: RIM,
-      fColor: `if (vP < .5 && vO.z > 0.) { float e = fwidth(vO.y)*.8+.004; vec2 q = vec2(abs(vO.x), vO.y);
-        float w = 1.-smoothstep(1.-e*3., 1.+e*3., length((q-vec2(0.,.37))/vec2(.265,.335))); w = max(w, 1.-smoothstep(.135-e,.135+e, length((q-vec2(.105,.93))*vec2(1.,.92)))); w = max(w, 1.-smoothstep(.1-e,.1+e, length(q-vec2(.05,.86))));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.,.975,.94), w); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.,.55,.45), (1.-smoothstep(.02,.055,length((q-vec2(.18,.87))*vec2(1.,1.3))))*.6);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012,.012,.03), 1.-smoothstep(.041-e,.041+e, length((q-vec2(.112,.955))*vec2(1.1,.85)))); }` });
-    const folk = inst(pGeo, pengMat, CROWD, false), guests = inst(gGeo, pengMat, GUESTS, true); folk.receiveShadow = true; guests.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'pengd', { vPars: pengV, vMain: pengM });
-    const W = { n: 0, sp: 0, a: new Float32Array(CROWD * 4), b: new Float32Array(CROWD * 4), x: new Float32Array(CROWD), z: new Float32Array(CROWD), h: new Float32Array(CROWD), s: new Float32Array(CROWD), ph: new Float32Array(CROWD), hop: new Float32Array(CROWD), y: new Float32Array(CROWD) };
-    const dress = (A, D, i, a, b, hat) => { const o = i * 4, c = lin(P.scarves[a % 6]), d = lin(P.scarves[b % 6]); A[o] = c.r; A[o + 1] = c.g; A[o + 2] = c.b; A[o + 3] = hat; D[o] = d.r; D[o + 1] = d.g; D[o + 2] = d.b; D[o + 3] = 0; };
-    const gather = () => { // place the crowd: dense rows at the net, thinning toward the back and the ends, lanes kept clear
-      const r = seeded(99 + S.harbor), want = 142 + min(S.harbor, 2) * 20; let n = 0;
-      for (let row = 0; row < 15 && n < want; row++) for (let i = 0; i < 31 && n < want; i++) {
-        const x = C.crowd.x0 + 0.7 + (i + (row & 1) * 0.5) * 0.88 + (r() - 0.5) * 0.26, z = C.crowd.z1 + 0.15 - row * 0.84 + (r() - 0.5) * 0.24; let ok = x < min(C.crowd.x1 - 0.2, coast(z) - 1.3) && x > C.crowd.x0;
-        for (let c = 0; c < (S.built.counter2 ? 2 : 1); c++) if (abs(x - C.counters[c].x) < lerp(1.95, 2.95, clamp((-9.4 - z) / 4.4, 0, 1)) && z > -15.5) ok = false;
-        if (!ok || row > 4 && r() < 0.16 * (row - 4) || r() < 0.04) continue;
-        const cx = S.built.counter2 && x < -7.2 ? C.counters[1].x : C.counters[0].x;
-        W.x[n] = x; W.z[n] = z; W.h[n] = clamp(Math.atan2(cx - x, C.counters[0].z - z) * 0.6, -0.9, 0.9) + (r() - 0.5) * 0.5; W.s[n] = 0.86 + r() * 0.3; W.ph[n] = r() * TAU; W.hop[n] = W.y[n] = 0; dress(W.a, W.b, n, Math.floor(r() * 6), Math.floor(r() * 5), r() < 0.36 ? 0 : r() < 0.42 ? 1 : 5); n++;
-      }
-      W.sp = n; // from here on: the ones who watch the ice from the far bank
-      for (let row = 0; row < 3; row++) for (let i = 0; i < 13; i++) { if (r() < 0.12) continue; const x = -6.4 + i * 1.04 + (row & 1) * 0.5 + (r() - 0.5) * 0.35, z = 16.75 + row * 0.8 + (r() - 0.5) * 0.25; if (Math.hypot(x + 3.6, z - 16.6) < 0.6 || Math.hypot(x - 4.6, z - 16.4) < 0.7 || abs(x - 6.1) < 0.9 && row < 2 || Math.hypot(x + 1.4, z - 18.6) < 0.8 || Math.hypot(x - 4.9, z - 18.4) < 0.8) continue; W.x[n] = x; W.z[n] = z; W.h[n] = PI + (r() - 0.5) * (r() < 0.42 ? 4.6 : 1.3); W.s[n] = 0.84 + r() * 0.28; W.ph[n] = r() * TAU; W.hop[n] = W.y[n] = 0; dress(W.a, W.b, n, Math.floor(r() * 6), Math.floor(r() * 5), r() < 0.4 ? 0 : r() < 0.45 ? 1 : 5); n++; }
-      W.n = n;
-    };
-
-    /* Characters */
-    const me = otter(matte); me.root.scale.setScalar(1.08); scene.add(me.root);
-    const packK = new Kit(); packK.add(rbox(0.52, 0.62, 0.07, 0.03), 0xc9875a, { p: [0, 0.28, 0.24], ao: 0 }); packK.add(rbox(0.9, 0.07, 0.56, 0.03), 0xeabd86, { p: [0, 0, 0], ao: 0 }); for (const s of [-1, 1]) packK.add(rbox(0.07, 0.12, 0.56, 0.03), 0x93583d, { p: [s * 0.44, 0.04, 0], ao: 0 });
-    const pack = packK.mesh(matte); pack.position.set(0, 0.68, -0.62); me.spine.add(pack);
-    const crew = {}, figOf = role => { if (!crew[role]) { crew[role] = role === 'porter' ? puffin(matte) : role === 'breaker' ? armed(bear(matte)) : walrus(matte); crew[role].root.scale.setScalar(role === 'porter' ? 1.14 : role === 'breaker' ? 1.2 : 1.12); if (role === 'breaker') crew[role].hand.position.set(0, 0.98, 0.06); scene.add(crew[role].root); crew[role].walk = crew[role].amp = 0; } return crew[role]; }; me.walk = me.amp = 0;
-    const pickG = pickGeo(), armed = f => { // one pick in the hands, one slung on the back
-      f.hand = new THREE.Mesh(pickG, matte); f.slung = new THREE.Mesh(pickG, matte); f.hand.castShadow = f.slung.castShadow = true; f.hand.visible = f.slung.visible = false; f.spine.add(f.hand, f.slung); f.sw = 0; return f; };
-    armed(me); me.hand.position.set(0, 0.98, 0.04); let clerk = null;
-
-    /* Ice blocks: back walls, then the frozen fish, then the clear front walls with frost, snow and cracks */
-    const BLOCKS = 10, iceE = { value: 0 }, iceU = { uNoise: U.noise, uCrack: { value: crackTex() }, uRim: U.rim, uGloss: { value: 0.55 }, uIceA: cu(), uIceB: cu(), uSnowC: G.snow, uGlow: iceE };
-    const shellG = rbox(2, 2, 2, 0.3, 2); { const A = shellG.attributes.position; for (let i = 0; i < A.count; i++) { const x = A.getX(i), y = A.getY(i), z = A.getZ(i); A.setXYZ(i, x * (1 - 0.05 * y) + 0.06 * sin(z * 1.9 + 1), y + 0.05 * sin(x * 1.7 + z), z * (1 - 0.04 * y) + 0.06 * sin(x * 2.1)); } }
-    const iIce = iattr(shellG, 'iIce', BLOCKS, 4), iceV = 'attribute vec4 iIce; varying vec3 vO, vN; varying vec4 vI;', iceVM = 'vO = position; vN = normal; vI = iIce;', iceP = 'varying vec3 vO, vN; varying vec4 vI; uniform vec3 uIceA, uIceB, uSnowC; uniform float uGlow;';
-    const iceBack = inst(shellG, patch(new THREE.MeshLambertMaterial({ side: THREE.BackSide }), 'iceb', { uni: iceU, vPars: iceV, vMain: iceVM, fPars: iceP, fColor: 'diffuseColor.rgb = mix(uIceA*.62, uIceA, smoothstep(-.6,1.,vO.y));', fOut: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb, .55 + uGlow*.3);' }), BLOCKS, true);
-    const iceFront = inst(shellG, patch(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false }), 'icef', { uni: iceU, vPars: iceV, vMain: iceVM, fPars: iceP + glossP + 'uniform sampler2D uNoise, uCrack;',
-      fColor: `vec3 q3 = abs(vO); float mx = max(q3.x,max(q3.y,q3.z)), mn = min(q3.x,min(q3.y,q3.z)), md = q3.x+q3.y+q3.z-mx-mn; vec3 an = abs(vN);
-        vec2 fu = an.y > max(an.x,an.z) ? vO.xz : an.x > an.z ? vO.zy : vO.xy; float ns = texture2D(uNoise, fu*.21+vI.z).r, nf = texture2D(uNoise, fu*.55+vI.z*1.7).g;

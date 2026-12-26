@@ -2,8 +2,10 @@
    FJ.audio = { unlock(), play(name, opts), set({sound, music}), get() }
    One-shots:  step tow strain leap land queued slab saw-done pickup drop full collect sale pay build skill
                rush-start rush-end gold happy harbor ui open close nope chip shatter wade treasure
+   Market:     dip scoop {n} grill-in grilled gift {big} bear bear-eat bear-happy sneak bear-raid lights
    Held state: play('saw', {vol: 0..1})             the blade, 0 = quiet
-               play('mood', {harbor, rush: bool})   what the music plays
+               play('sizzle', {vol: 0..1})          the grill, 0 = quiet
+               play('mood', {harbor, rush: bool, grove: bool})   what the music plays; grove = the winter market tune
    Common options: vol 0..1 (how near the sound is), far: true (a helper's; never crowds out the player's own). */
 {
   const FJ = window.FJ = window.FJ || {}, KEY = 'fat-fish-fjord-audio';
@@ -17,9 +19,10 @@
     step: .13, strain: .34, tow: .25, leap: .18, land: .18, queued: .2, slab: .065, 'saw-done': .3, pickup: .045, drop: .05, full: .8,
     collect: .055, sale: .11, pay: .06, build: .4, skill: .12, 'rush-start': 2, 'rush-end': 2, gold: .6, happy: .7, harbor: 2,
     chip: .1, shatter: .12, wade: .16, treasure: .4,
+    dip: .3, scoop: .12, 'grill-in': .1, grilled: .3, gift: .15, bear: 1, 'bear-eat': .13, 'bear-happy': 1, sneak: 1, 'bear-raid': .6, lights: 2,
     ui: .04, open: .08, close: .08, nope: .15
   };
-  const BIG = { build: 1, skill: 1, 'rush-start': 1, gold: 1, harbor: 1, shatter: 1, treasure: 1, ui: 1, open: 1, close: 1, nope: 1 }; // never dropped for being one too many
+  const BIG = { build: 1, skill: 1, 'rush-start': 1, gold: 1, harbor: 1, shatter: 1, treasure: 1, gift: 1, bear: 1, 'bear-happy': 1, 'bear-raid': 1, lights: 1, ui: 1, open: 1, close: 1, nope: 1 }; // never dropped for being one too many
 
   // Music: roots, chords and scale for the three harbor themes. Numbers are semitones above the root.
   const MAJOR = { scale: [0, 2, 4, 7, 9], I: [0, 4, 7], ii: [2, 5, 9], IV: [5, 9, 12], V: [7, 11, 14], vi: [9, 12, 16] };
@@ -31,6 +34,11 @@
     ['IV', 'I', 'V', 'vi', 'IV', 'I', 'ii', 'V'],
     ['I', 'IV', 'I', 'V', 'I', 'IV', 'V', 'I']
   ];
+  // The winter market's own tune, sixteen bars of 6/8 on bells. Figures are steps of the harbor's five-note scale, dots are rests.
+  const MARKET = {
+    road: ['I', 'vi', 'IV', 'V', 'I', 'IV', 'V', 'I', 'IV', 'I', 'ii', 'V', 'IV', 'vi', 'V', 'I'],
+    tune: ['5.35.7', '6.4...', '4.54.6', '3..1..', '5.35.7', '8.76.4', '6..343', '5.....', '.45.64', '7..53.', '.46.76', '8..6..', '.45.64', '7.54.2', '1.3.46', '5.....']
+  };
   const LILTS = ['x.xx.x', 'x.xx..', 'xxxx..', 'x..x.x', 'x.xxxx', 'x..xx.'];  // six eighths to the bar
   const ACCENT = [1, .5, .68, .9, .5, .74];
 
@@ -69,7 +77,15 @@
     };
     const wood = (t, f, v, to = sfx) => { tone(t, f, { v, d: .3, to }); tone(t, f * 3.93, { v: v * .28, d: .07, to }); hiss(t, 2600, { v: v * .16, d: .015, to }); }; // marimba bar
     const tine = (t, f, v, to = sfx) => { tone(t, f, { v, d: .55, to }); tone(t, f * 2.01, { v: v * .16, d: .28, to }); tone(t, f * 5.4, { v: v * .1, d: .05, to }); }; // kalimba
-    const bell = (t, f, v, d = .5) => { tone(t, f, { v, d }); tone(t, f * 2.76, { v: v * .4, d: d * .5 }); tone(t, f * 5.4, { v: v * .18, d: d * .25 }); };
+    const bell = (t, f, v, d = .5, to = sfx) => { tone(t, f, { v, d, to }); tone(t, f * 2.76, { v: v * .4, d: d * .5, to }); tone(t, f * 5.4, { v: v * .18, d: d * .25, to }); };
+    const jing = (t, v, to = sfx) => { for (const d of [0, .034]) { hiss(t + d, 7600, { q: 2.6, v: v * (d ? .6 : 1), a: .004, d: .07, to }); tone(t + d, 5150 + rnd() * 500, { v: v * .13, d: .09, to }); } tone(t, 6700 + rnd() * 500, { v: v * .1, d: .11, to }); }; // one shake of a strap of sleigh bells
+    const pizz = (t, f, v) => { tone(t, f, { type: 'triangle', v, d: .13, cut: 1700 }); tone(t, f * 2.01, { v: v * .3, d: .06 }); hiss(t, 1900, { v: v * .22, d: .012 }); };
+    // A big soft throat: a buzz behind two moving mouth filters. f to f2 is the pitch, m to m2 how far the mouth is open.
+    const throat = (t, f, f2, len, v, m, m2) => {
+      const o = ctx.createOscillator(), g = gain(0, sfx); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f2, t + len);
+      for (const [k, q, part] of [[1, 3.5, 1], [2.4, 6, .5]]) { const l = ctx.createBiquadFilter(), p = gain(part, g); l.type = 'bandpass'; l.Q.value = q; l.frequency.setValueAtTime(m * k, t); l.frequency.linearRampToValueAtTime(m2 * k, t + len); o.connect(l); l.connect(p); }
+      shape(g, t, .05, v, len); tone(t, f, { f2, v: v * .22, a: .04, d: len }); run(o, g, t, len + .09);
+    };
     const horn = (t, f, len, v, to = sfx) => {   // ship's horn: two slightly sour saws behind a soft filter
       const l = ctx.createBiquadFilter(), g = gain(0, to); l.type = 'lowpass'; l.Q.value = 1.2; l.connect(g);
       l.frequency.setValueAtTime(f * 1.5, t); l.frequency.linearRampToValueAtTime(f * 5.5, t + .08); l.frequency.linearRampToValueAtTime(f * 3, t + len);
@@ -85,6 +101,15 @@
       const air = ctx.createBufferSource(), band = ctx.createBiquadFilter(), ag = gain(.17, blade); air.buffer = noise; air.loop = true; band.type = 'bandpass'; band.frequency.value = 2900; band.Q.value = 2.2; air.connect(band); band.connect(ag); air.start();
       const lfo = ctx.createOscillator(), dep = gain(.07, ag.gain); lfo.type = 'triangle'; lfo.frequency.value = 17; lfo.connect(dep); lfo.start();
     }
+
+    // The grill: a soft bed of fat hissing with crackles strewn over it. Made when a grill is first heard.
+    let fire = null;
+    const fry = () => {
+      const n = Math.floor(ctx.sampleRate * 2.7), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), s = ctx.createBufferSource(), h = ctx.createBiquadFilter(), l = ctx.createBiquadFilter();
+      let pop = 0, fall = 0;
+      for (let i = 0; i < n; i++) { if (rnd() < 34 / ctx.sampleRate) { pop = .2 + rnd() * rnd() * .6; fall = Math.exp(-1 / (ctx.sampleRate * (.0008 + rnd() * .003))); } pop *= fall; const w = rnd() * 2 - 1; d[i] = w * (.13 + .035 * Math.sin(i / n * 6.2832 * 5) + pop); }
+      s.buffer = b; s.loop = true; h.type = 'highpass'; h.frequency.value = 2300; l.type = 'lowpass'; l.frequency.value = 8200; fire = gain(0, sfx); s.connect(h); h.connect(l); l.connect(fire); s.start();
+    };
 
     // Rising runs: each quick repeat climbs a step, a pause starts again from the bottom.
     const runs = {};
@@ -151,6 +176,31 @@
         hush(t, 1, .45); [77, 81, 84, 89, 93].forEach((n, i) => { bell(t + i * .07, hz(n), (.075 + i * .006) * v, i === 4 ? .8 : .3); tine(t + i * .07, hz(n - 12), .09 * v); });
         for (let i = 0; i < 7; i++) { const f = 2600 + rnd() * 1700; tone(t + .3 + i * .05 + rnd() * .02, f, { type: 'triangle', v: .035 * v, d: .05 }); }
       },
+      // Winter market
+      dip: (t, v) => { hiss(t, 1700, { f2: 520, v: .11 * v, a: .02, d: .1 }); tone(t + .05, 430, { f2: 170, v: .13 * v, d: .08 }); },
+      scoop: (t, v, o) => { // water runs off the net, then each fish plops on the pile, a step higher than the one before
+        hiss(t, 620, { f2: 2300, v: .15 * v, a: .02, d: .14, q: 1 }); hiss(t + .05, 4300, { type: 'highpass', v: .035 * v, a: .02, d: .13 }); tone(t + .16, 780 + rnd() * 200, { f2: 1500, v: .03 * v, d: .05 });
+        for (let i = 0; i < Math.min(5, o.n || 1); i++) { const f = hz(65 + penta(climb(o.far ? 'plop~' : 'plop', t, 14, 1.1))), at = t + .09 + i * .068; tone(at, f * .55, { f2: f, bend: .055, v: .25 * v, a: .004, d: .1 }); tone(at + .012, f * 2, { v: .04 * v, d: .045 }); hiss(at, 950, { v: .09 * v, d: .03 }); }
+      },
+      'grill-in': (t, v) => { const w = .9 + rnd() * .2; hiss(t, 7400 * w, { f2: 3900 * w, v: .2 * v, a: .004, d: .24, q: .6 }); tone(t, 165 * w, { f2: 92, v: .15 * v, d: .05 }); },
+      grilled: (t, v) => { const f = hz(88 + pick([0, 3, 5])); tone(t, f, { v: .06 * v, d: .42 }); tone(t, f * 2.76, { v: .018 * v, d: .16 }); tone(t, f * 5.4, { v: .008 * v, d: .05 }); },
+      gift: (t, v, o) => {
+        const big = !!o.big, tears = big ? 11 : 6, len = big ? .24 : .13;
+        for (let i = 0; i < tears; i++) { const w = i / tears; hiss(t + w * len + rnd() * .008, 1900 + w * 3400, { v: (.17 + .09 * w) * v, a: .002, d: .02, q: .8 }); } hiss(t, 2600, { f2: 5200, v: .08 * v, a: len * .6, d: .06 }); tone(t + len, 210, { f2: 110, v: .2 * v, d: .07 });
+        const up = big ? [72, 77, 81, 84, 89, 93, 96] : [84, 89, 93]; if (big) { hush(t, 1.2, .4); tone(t + len, 98, { f2: 49, v: .34 * v, d: .3 }); }
+        up.forEach((n, i) => { const at = t + len + .02 + i * .06; tine(at, hz(n), (big ? .1 : .085) * v); if (big && i > 2) bell(at, hz(n), .04 * v, .7); });
+        for (let i = 0; i < (big ? 12 : 5); i++) tone(t + len + .16 + i * .045 + rnd() * .03, hz(96 + pick(PENTA)), { v: (big ? .028 : .024) * v, d: .16 });
+      },
+      bear: (t, v) => { throat(t, 112, 92, .24, .8 * v, 400, 300); throat(t + .36, 98, 158, .34, .9 * v, 330, 640); },          // "mrm, mrrh?"
+      'bear-eat': (t, v) => { const w = .85 + rnd() * .3; for (const d of [0, .055]) { hiss(t + d, (d ? 1300 : 1900) * w, { v: .62 * v, d: .035, q: 1.3 }); hiss(t + d + .012, 3600 * w, { v: .2 * v, d: .022 }); } tone(t, 330 * w, { f2: 130, v: .24 * v, d: .06 }); },
+      'bear-happy': (t, v) => { [[0, 53, .2], [.27, 57, .2], [.54, 60, .24], [.86, 58, .16], [1.08, 60, .5]].forEach(([d, n, l]) => { const f = hz(n); throat(t + d, f * .97, f, l, .3 * v, 330, 390); tone(t + d, f * .97, { f2: f, type: 'triangle', cut: 900, v: .13 * v, a: .05, d: l }); }); },
+      sneak: (t, v) => { [[0, 57], [.21, 60], [.42, 58], [.63, 63], [1.05, 62], [1.26, 66]].forEach(([d, n], i) => pizz(t + d, hz(n), (.2 + i * .012) * v)); },   // on tiptoe
+      'bear-raid': (t, v) => { pizz(t, hz(69), .24 * v); pizz(t + .1, hz(72), .24 * v); for (const d of [.24, .42, .6]) FX['bear-eat'](t + d, .85 * v); throat(t + .8, 150, 105, .2, .8 * v, 480, 340); },
+      lights: (t, v) => { // waits for the hammer blows and the fanfare of 'build', then the whole tree rings
+        const at = t + 1.15; hush(at, 1.5, .3);
+        [[0, 72], [.1, 79], [.2, 77], [.3, 84], [.4, 81], [.5, 89], [.62, 86], [.74, 93]].forEach(([d, n], i) => { bell(at + d, hz(n), (.055 + i * .004) * v, .7); tine(at + d, hz(n - 12), .05 * v); });
+        [77, 84, 89, 93, 96].forEach((n, i) => bell(at + .98 + i * .022, hz(n), .045 * v, 1.5)); for (const d of [0, .3, .62, .98, 1.13, 1.28]) jing(at + d, .1 * v);
+      },
       ui: (t, v) => { tone(t, 700, { f2: 520, v: .16 * v, d: .05 }); hiss(t, 2400, { v: .06 * v, d: .015 }); },
       open: (t, v) => { tone(t, 430, { f2: 560, v: .15 * v, d: .06 }); tone(t + .06, 640, { f2: 760, v: .13 * v, d: .07 }); },
       close: (t, v) => { tone(t, 640, { f2: 560, v: .13 * v, d: .06 }); tone(t + .06, 430, { f2: 370, v: .14 * v, d: .07 }); },
@@ -158,42 +208,48 @@
     };
 
     // ---- music -------------------------------------------------------------------------------------------
-    const mood = { harbor: 0, rush: false };
-    let playing = false, nextBar = 0, bar = 0, road = ROADS[0], lilt = [], turn = [], at = 5, restful = false;
+    const mood = { harbor: 0, rush: false, grove: false };
+    let playing = false, nextBar = 0, bar = 0, gbar = 0, road = ROADS[0], lilt = [], turn = [], at = 5, restful = false;
     const pick = a => a[Math.floor(rnd() * a.length)];
     const newTune = () => { road = pick(ROADS); const a = pick(LILTS), b = pick(LILTS); lilt = [a, b, a, 'x..x..', a, b, pick(LILTS), 'x.....']; turn = Array.from({ length: 6 }, () => pick([-2, -1, -1, 1, 1, 2, 0])); };
     const playBar = t => {
-      const n = bar % 8, key = KEYS[mood.harbor % 3], set = key.set, eighth = 60 / (mood.rush ? 112 : 92) / 3;
-      if (n === 0) { if (bar % 16 === 0) newTune(); restful = !mood.rush && bar % 32 === 24; at = 3 + Math.floor(rnd() * 3); }
-      const chord = set[road[n]], beat = i => t + i * eighth + (rnd() - .5) * .007;
+      const grove = mood.grove, g = gbar % 24, sung = grove && g < 16;      // at the market: its tune twice through, then eight free bars on the bells
+      const n = (grove ? g : bar) % 8, key = KEYS[mood.harbor % 3], set = key.set, eighth = 60 / (mood.rush ? 112 : 92) / 3;
+      if (grove) { if (!lilt.length) newTune(); if (g === 0) at = 5; } else if (n === 0 || !lilt.length) { if (bar % 16 === 0 || !lilt.length) newTune(); restful = !mood.rush && bar % 32 === 24; at = 3 + Math.floor(rnd() * 3); }
+      const chord = set[grove ? MARKET.road[g % 16] : road[n]], beat = i => t + i * eighth + (rnd() - .5) * .007;
       const root = key.root + chord[0] - (chord[0] > 5 ? 24 : 12);
       // bass on the two strong beats, soft plucks between them
       const bass = (i, m, v) => { tone(beat(i), hz(m), { to: music, type: 'triangle', cut: 500, v, a: .008, d: eighth * 2.4 }); tone(beat(i), hz(m), { to: music, v: v * .6, a: .005, d: eighth * 2 }); };
       bass(0, root, .3); bass(3, root + (n % 2 ? 7 : 0), .2); if (mood.rush) bass(5, root + 7, .16);
       for (const i of mood.rush ? [1, 2, 4, 5] : [2, 5]) chord.forEach((c, j) => { if (j || i % 3 === 2) tine(beat(i) + j * .008, hz(key.root + (c > 11 ? c - 12 : c)), .042 * (i % 3 === 2 ? 1 : .6), music); });
       // melody: walks a five-note scale and lands on a chord note on strong beats
-      if (!restful) {
-        const line = lilt[n]; let k = 0;
-        for (let i = 0; i < 6; i++) if (line[i] === 'x') {
-          at = clamp(at + turn[(k++ + (bar % 16 > 7 ? n : 0)) % 6], 1, 9);
+      if (grove || !restful) {
+        const line = sung ? MARKET.tune[g] : lilt[n]; let k = 0;
+        for (let i = 0; i < 6; i++) if (line[i] !== '.') {
+          at = sung ? +line[i] : clamp(at + turn[(k++ + (bar % 16 > 7 ? n : 0)) % 6], 1, 9);
           let m = set.scale[at % 5] + 12 * Math.floor(at / 5);
           if (i % 3 === 0) { let best = 99, goal = m; for (const c of chord) for (const o of [-12, 0, 12, 24]) { const d = Math.abs(c + o - m); if (d < best) { best = d; goal = c + o; } } m = goal; }
-          if (n === 7 && i === 0) m = 12;
+          if (n === 7 && i === 0 && !grove) m = 12;
+          if (grove) { chime(beat(i), hz(key.root + 24 + m), .1 * ACCENT[i]); if (i === 0) wood(beat(i), hz(key.root + 12 + m), .05, music); continue; }
           wood(beat(i), hz(key.root + 12 + m), .15 * ACCENT[i], music);
           if (mood.rush && i % 3 === 0) wood(beat(i), hz(key.root + 24 + m), .05, music);
         }
       }
+      if (grove) { jing(beat(0), .13, music); jing(beat(3), .1, music); for (const i of mood.rush ? [1, 2, 4, 5] : [2, 5]) jing(beat(i), .055, music); gbar++; nextBar = t + eighth * 6; return; }
       // a brushed shaker; busier in a rush
       for (let i = 0; i < 6; i++) if (mood.rush || i % 3 === 2) hiss(beat(i), 6400, { to: music, type: 'highpass', v: (mood.rush ? .06 : .022) * ACCENT[i], a: .012, d: .035 });
       bar++; nextBar = t + eighth * 6;
     };
+    const chime = (t, f, v) => { tone(t, f, { v, d: 1.1, to: music }); tone(t, f * 2.76, { v: v * .22, d: .4, to: music }); tone(t, f * 5.4, { v: v * .08, d: .09, to: music }); }; // little brass bell
     const tick = (now, ahead = .35) => { if (!playing) return; if (nextBar < now) nextBar = now + .05; while (nextBar < now + ahead) playBar(nextBar); };
 
     // ---- the door ------------------------------------------------------------------------------------------
     const last = {}; let recent = [];
     const play = (name, o = {}, t = ctx.currentTime) => {
       if (name === 'saw') { blade.gain.setTargetAtTime(clamp(o.vol || 0, 0, 1) * .27, t, o.vol ? .06 : .12); return; }
-      if (name === 'mood') { mood.harbor = o.harbor || 0; mood.rush = !!o.rush; return; }
+      if (name === 'sizzle') { if (!fire) { if (!o.vol) return; fry(); } fire.gain.setTargetAtTime(clamp(o.vol || 0, 0, 1) * .21, t, o.vol ? .15 : .25); return; }
+      if (name === 'mood') { mood.harbor = o.harbor || 0; mood.rush = !!o.rush; if (o.grove && !mood.grove) gbar = 0; mood.grove = !!o.grove; return; }
+      if (o.vol === 0) return;                                         // too far off to hear
       const fx = FX[name], lane = o.far ? name + '~' : name; if (!fx || t - (last[lane] ?? -99) < GAP[name]) return;
       recent = recent.filter(r => t - r < .09);
       if (recent.length >= 6 && !BIG[name]) return;                    // at most six small sounds start together
@@ -210,7 +266,7 @@
   const prefs = { sound: true, music: true };
   try { const p = JSON.parse(localStorage.getItem(KEY)); if (p) { prefs.sound = p.sound !== false; prefs.music = p.music !== false; } } catch { /* no storage: defaults */ }
   let ctx = null, eng = null, timer = 0, dead = false;
-  const held = { saw: null, mood: null };                              // remembered until the first tap
+  const held = { saw: null, mood: null, sizzle: null };                              // remembered until the first tap
 
   const wake = () => { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); };
   const unlock = () => {
@@ -219,7 +275,7 @@
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { dead = true; return; }
       try { ctx = new AC({ latencyHint: 'interactive' }); eng = makeEngine(ctx); } catch (e) { dead = true; ctx = eng = null; return; }
       eng.sound(prefs.sound); eng.music(prefs.music);
-      if (held.mood) eng.play('mood', held.mood); if (held.saw) eng.play('saw', held.saw);
+      if (held.mood) eng.play('mood', held.mood); if (held.saw) eng.play('saw', held.saw); if (held.sizzle) eng.play('sizzle', held.sizzle);
       timer = setInterval(() => { if (ctx.state === 'running') eng.tick(ctx.currentTime); }, 80);
       document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend().catch(() => {}); else wake(); });
       addEventListener('pagehide', () => { ctx.suspend().catch(() => {}); });
