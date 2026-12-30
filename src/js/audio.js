@@ -5,10 +5,13 @@
    Market:     dip scoop {n} grill-in grilled gift {big} bear bear-eat bear-happy sneak bear-raid lights
    River:      chip and shatter {giant: true} giant (one sets out) ice-fall {giant} creak {k: load 0..1} trawl-in {n}
    Hollow:     shroom moose-huh moose-chase moose-butt tossed smug moose-lost
+   Peak:       station {arrive} clack (wheels over a mast) hose-take hose-drop hose-plug {k: pressure 0..1} jug leak
+               rock-hit {k: hp share left} rock-break rock-back gem
    Held state: play('saw', {vol: 0..1})             the blade, 0 = quiet
                play('sizzle', {vol: 0..1})          the grill, 0 = quiet
-               play('mood', {harbor, rush: bool, grove: bool, hollow: bool})   what the music plays; grove = the winter market tune, hollow = tiptoe
+               play('mood', {harbor, rush: bool, grove: bool, hollow: bool, peak: bool})   what the music plays; grove = the winter market tune, hollow = tiptoe, peak = a slow waltz
                play('falls' | 'churn' | 'gallop', {vol: 0..1})   the waterfall, the drag net in the water, the moose at full tilt
+               play('cable' | 'gurgle', {vol: 0..1})   the gondola's cable, cocoa running through the hose
    Common options: vol 0..1 (how near the sound is), far: true (a helper's; never crowds out the player's own). */
 {
   const FJ = window.FJ = window.FJ || {}, KEY = 'fat-fish-fjord-audio';
@@ -24,9 +27,10 @@
     chip: .1, shatter: .12, wade: .16, treasure: .4,
     dip: .3, scoop: .12, 'grill-in': .1, grilled: .3, gift: .15, bear: 1, 'bear-eat': .13, 'bear-happy': 1, sneak: 1, 'bear-raid': .6, lights: 2,
     giant: 3, 'ice-fall': .5, creak: .4, 'trawl-in': 1, shroom: .07, 'moose-huh': 1.2, 'moose-chase': 2, 'moose-butt': 1, tossed: .6, smug: 2, 'moose-lost': 1,
+    station: .5, clack: .12, 'hose-take': .3, 'hose-drop': .3, 'hose-plug': .3, jug: .12, leak: 3, 'rock-hit': .1, 'rock-break': .12, 'rock-back': .4, gem: .045,
     ui: .04, open: .08, close: .08, nope: .15
   };
-  const BIG = { build: 1, skill: 1, 'rush-start': 1, gold: 1, harbor: 1, shatter: 1, treasure: 1, gift: 1, bear: 1, 'bear-happy': 1, 'bear-raid': 1, lights: 1, giant: 1, 'ice-fall': 1, 'trawl-in': 1, 'moose-huh': 1, 'moose-chase': 1, 'moose-butt': 1, tossed: 1, smug: 1, 'moose-lost': 1, ui: 1, open: 1, close: 1, nope: 1 }; // never dropped for being one too many
+  const BIG = { build: 1, skill: 1, 'rush-start': 1, gold: 1, harbor: 1, shatter: 1, treasure: 1, gift: 1, bear: 1, 'bear-happy': 1, 'bear-raid': 1, lights: 1, giant: 1, 'ice-fall': 1, 'trawl-in': 1, 'moose-huh': 1, 'moose-chase': 1, 'moose-butt': 1, tossed: 1, smug: 1, 'moose-lost': 1, station: 1, 'hose-plug': 1, leak: 1, 'rock-break': 1, ui: 1, open: 1, close: 1, nope: 1 }; // never dropped for being one too many
 
   // Music: roots, chords and scale for the three harbor themes. Numbers are semitones above the root.
   const MAJOR = { scale: [0, 2, 4, 7, 9], I: [0, 4, 7], ii: [2, 5, 9], IV: [5, 9, 12], V: [7, 11, 14], vi: [9, 12, 16] };
@@ -47,6 +51,13 @@
   const HOLLOW = {
     bass: ['0 7', '0 6', '0 7', '5 0', '0 7', '7 2', '5 8', '7 -1', '0 3', '8 3', '5 0', '7 2', '0 7', '5 6', '7 -1', '0 0'].map(b => b.split(' ').map(Number)),
     tune: ['0 . . 3 . .', '2 . 3 . . .', '7 . . 6 . .', '5 6 5 3 . .', '0 . . 3 . .', '2 . 3 5 . .', '8 . 7 . 3 .', '2 . . -1 . .', '0 3 7 . . .', '8 . 7 . . 3', '5 8 12 . . .', '11 . 8 . 7 .', '12 . . 7 . .', '6 . 5 . . .', '3 . 2 . -1 .', '0 . . . . 12'].map(b => b.split(' ').map(n => n === '.' ? null : +n))
+  };
+  // Cocoa Peak: a slow waltz to warm one's paws by, sixteen bars. Chords are a bass note, then three soft ones over it; tune on the six eighths of
+  // a 3/4 bar. All in semitones above the peak's root, which is a step round the circle of fifths from the harbor's.
+  const COCOA = {
+    chord: { I: [0, 4, 7, 11], vi: [-3, 0, 4, 7], ii: [2, 5, 9, 12], V: [-5, 2, 5, 11], iii: [4, 7, 11, 14], IV: [-7, 4, 9, 12], iv: [-7, 5, 8, 12] },
+    road: ['I', 'vi', 'ii', 'V', 'I', 'iii', 'IV', 'V', 'IV', 'iv', 'I', 'vi', 'ii', 'V', 'I', 'I'],
+    tune: ['4 . . 2 4 .', '7 . . . 0 .', '5 . . 4 2 .', '-1 . 2 . . .', '4 . . 2 4 .', '11 . . . 7 .', '9 . 7 . 5 .', '7 . . . . .', '. . 9 . 12 .', '12 . . 10 8 .', '7 . . . 4 .', '. . 4 7 9 .', '5 . 4 . 5 .', '7 . . 5 2 .', '0 . . . 7 .', '0 . . . . .'].map(b => b.split(' ').map(n => n === '.' ? null : +n))
   };
   const STAMPEDE = [0, null, 3, null, 6, 5, 3, null, 0, null, 3, null, 7, 6, 3, -1];   // what the moose hums while it runs: low, quick and silly
   const LILTS = ['x.xx.x', 'x.xx..', 'xxxx..', 'x..x.x', 'x.xxxx', 'x..xx.'];  // six eighths to the bar
@@ -139,6 +150,16 @@
       return [low.n, mid.n, top.n, sway(.31, .22, low.g.gain), sway(.47, .05, top.g.gain), sway(.19, 130, mid.l.frequency)];
     });
     const churn = bed(.42, g => { const a = flow(g, .9, 'bandpass', 430, 1.4, .7), b = flow(g, 1, 'bandpass', 1900, .8, .16); return [a.n, b.n, sway(2.3, .34, a.g.gain), sway(1.7, 170, a.l.frequency), sway(3.7, .09, b.g.gain)]; });
+
+    const drone = (to, type, f, cut, v) => { const o = ctx.createOscillator(), l = ctx.createBiquadFilter(), g = gain(v, to); o.type = type; o.frequency.value = f; l.type = 'lowpass'; l.frequency.value = cut; o.connect(l); l.connect(g); return { o, l, g }; };
+    const cable = bed(.15, g => { // the big wheel in the station turning, felt more than heard, the rope singing over it and wind round the cabin
+      const low = drone(g, 'sawtooth', 73, 330, .5), rope = drone(g, 'triangle', 220, 700, .13), air = flow(g, .8, 'bandpass', 640, .7, .42);
+      return [low.o, rope.o, air.n, sway(5.2, .11, low.g.gain), sway(.9, 4, rope.o.frequency), sway(.6, .16, air.g.gain), sway(.43, 190, air.l.frequency)];
+    });
+    const gurgle = bed(.15, g => { // thick and warm: a throaty rush, and two bubbles that wander up and down out of step
+      const rush = flow(g, .42, 'bandpass', 330, 1.6, .55), a = drone(g, 'sine', 205, 900, .1), b = drone(g, 'sine', 318, 900, .05);
+      return [rush.n, a.o, b.o, sway(3.3, .24, rush.g.gain), sway(2.1, 90, rush.l.frequency), sway(5.7, .1, a.g.gain), sway(3.9, 62, a.o.frequency), sway(7.3, .05, b.g.gain), sway(4.9, 96, b.o.frequency)];
+    });
 
     // The moose at full tilt: ba-da-DUM, ba-da-DUM, its lantern jingling, and the tune it hums. Laid out ahead in tick() while it lasts.
     const hoof = gain(0, sfx), herd = { on: false, next: 0, n: 0 };
@@ -260,6 +281,33 @@
       tossed: (t, v) => { tone(t, 120, { f2: 42, v: .6 * v, d: .26 }); hiss(t, 900, { type: 'lowpass', f2: 170, v: .32 * v, d: .16 }); hiss(t + .03, 2100, { v: .1 * v, a: .02, d: .24, q: .5 }); tone(t + .19, 106, { f2: 55, v: .2 * v, d: .1 }); [[.3, 88], [.42, 84], [.54, 89]].forEach(([d, n]) => tone(t + d, hz(n), { f2: hz(n) * 1.03, v: .035 * v, d: .16 })); },
       smug: (t, v) => { throat(t + .3, 104, 98, .2, .75 * v, 290, 250); throat(t + .62, 98, 131, .5, .85 * v, 260, 340); tone(t + .62, 98, { f2: 131, type: 'triangle', cut: 700, v: .12 * v, a: .06, d: .5 }); },     // "mm-hmmm"
       'moose-lost': (t, v) => { hiss(t, 2300, { f2: 640, v: .25 * v, a: .07, d: .5, q: .9 }); tone(t + .02, 560, { f2: 250, v: .1 * v, a: .06, d: .42 }); tine(t + .5, hz(72), .06 * v); tine(t + .6, hz(77), .06 * v); },                  // "phew"
+      // Cocoa Peak
+      station: (t, v, o) => { // a brass bell on a bracket: twice to leave, once and a deeper one to arrive
+        if (!o.arrive) hush(t, 2.3, .3); for (const [d, n, g, l] of o.arrive ? [[0, 86, .1, .7], [.2, 81, .08, .9]] : [[0, 86, .09, .5], [.23, 86, .1, 1]]) { bell(t + d, hz(n), g * v, l); tone(t + d, hz(n) * 1.006, { v: g * .3 * v, d: l * .8 }); hiss(t + d, 5200, { v: .05 * v, d: .012 }); }
+      },
+      clack: (t, v) => { for (const [d, w] of [[0, 1], [.085, .82]]) { tone(t + d, 205 * w, { f2: 92 * w, v: .3 * v, d: .06 }); tone(t + d, 910 * w, { v: .05 * v, d: .05 }); hiss(t + d, 1500, { v: .15 * v, d: .02, q: 1.2 }); } },
+      'hose-take': (t, v) => { tone(t, 290, { f2: 520, type: 'triangle', cut: 1500, v: .15 * v, a: .02, d: .08 }); hiss(t, 820, { f2: 1500, v: .15 * v, a: .015, d: .07, q: 1.3 }); tone(t + .1, 168, { f2: 88, v: .28 * v, d: .09 }); hiss(t + .1, 1900, { v: .06 * v, d: .02 }); },
+      'hose-drop': (t, v) => { tone(t, 150, { f2: 66, v: .34 * v, d: .1 }); hiss(t, 620, { type: 'lowpass', v: .2 * v, d: .05 }); tone(t + .13, 134, { f2: 72, v: .15 * v, d: .07 }); hiss(t + .13, 560, { type: 'lowpass', v: .09 * v, d: .04 }); },
+      'hose-plug': (t, v, o) => { // the collar goes home, half a turn, and whatever was pushing behind the wall comes through
+        const k = clamp(o.k ?? .5, 0, 1); tone(t, 236, { f2: 104, v: .42 * v, d: .1 }); tone(t, 1240, { v: .06 * v, d: .09 }); hiss(t, 2400, { v: .16 * v, d: .025 }); tone(t + .085, 1560, { v: .045 * v, d: .05 }); tone(t + .085, 300, { f2: 210, v: .16 * v, d: .04 });
+        hiss(t + .13, 6200, { type: 'highpass', f2: 3000, v: (.08 + .1 * k) * v, a: .015, d: .22 + .4 * k }); hiss(t + .15, 1100, { f2: 360, v: (.12 + .2 * k) * v, a: .05, d: .3 + .35 * k, q: .7 }); tone(t + .2, 130, { f2: 210, v: (.08 + .12 * k) * v, a: .06, d: .3 });
+      },
+      jug: (t, v) => { const w = .94 + rnd() * .12; tone(t, 230 * w, { f2: 560 * w, bend: .1, v: .16 * v, a: .015, d: .09 }); tone(t + .12, 470 * w, { f2: 1040 * w, bend: .03, v: .22 * v, d: .045 }); hiss(t + .12, 1500, { v: .1 * v, d: .015, q: 1.4 }); },   // glug, and the cork
+      leak: (t, v) => {
+        hush(t, 1.5, .45); hiss(t, 2600, { f2: 800, v: .26 * v, d: .08 }); tone(t, 226, { f2: 64, v: .5 * v, d: .2 }); hiss(t + .06, 2400, { type: 'lowpass', f2: 300, v: .4 * v, a: .06, d: 1.5 }); hiss(t + .1, 760, { f2: 420, v: .2 * v, a: .12, d: 1.1, q: 1.4 });
+        for (let i = 0; i < 9; i++) { const f = 170 + rnd() * 190; tone(t + .24 + i * .13 + rnd() * .06, f, { f2: f * 1.75, bend: .06, v: (.15 - .009 * i) * v, a: .01, d: .07 }); }
+      },
+      // Rock: heavy and dry where ice is glassy. It rings higher the more cracked it is.
+      'rock-hit': (t, v, o) => {
+        v *= .72; const f = 272 * (1 + (1 - clamp(o.k ?? 1, 0, 1)) * .75) * (.96 + rnd() * .08);
+        tone(t, f, { f2: f * .8, v: .4 * v, d: .055 }); tone(t, f * 2.37, { f2: f * 2.1, v: .17 * v, d: .035 }); tone(t, f * 4.6, { v: .05 * v, d: .018 }); tone(t, 112, { f2: 54, v: .34 * v, d: .1 }); hiss(t, 1700, { v: .3 * v, d: .02, q: 1.1 }); hiss(t + .045, 3000, { v: .035 * v, a: .01, d: .05 });
+      },
+      'rock-break': (t, v) => { // splits, then the pieces roll off one after the other
+        hiss(t, 2200, { f2: 900, v: .34 * v, d: .07 }); tone(t, 168, { f2: 42, v: .58 * v, d: .26 }); tone(t + .012, 420, { f2: 240, v: .24 * v, d: .06 }); hiss(t + .03, 1600, { type: 'lowpass', f2: 220, v: .34 * v, a: .01, d: .38 });
+        for (let i = 0; i < 8; i++) { const w = i / 8, f = 250 + rnd() * 260, at = t + .09 + Math.pow(w, 1.3) * .5 + rnd() * .02; tone(at, f, { f2: f * .74, v: (.2 - .14 * w) * v, d: .035 }); hiss(at, 1500 + rnd() * 800, { v: (.1 - .06 * w) * v, d: .014 }); }
+      },
+      'rock-back': (t, v) => { v *= .5; hiss(t, 170, { type: 'lowpass', f2: 420, v: .3 * v, a: .16, d: .16 }); tone(t, 74, { f2: 128, v: .2 * v, a: .08, d: .16 }); tone(t + .26, 140, { f2: 74, v: .22 * v, d: .07 }); },
+      gem: (t, v, o) => { const f = hz(72 + penta(climb(o.far ? 'gem~' : 'gem', t, 12, .9))); tone(t, f, { v: .11 * v, d: .4 }); tone(t, f * 2, { v: .042 * v, d: .24 }); tone(t, f * 3.02, { v: .024 * v, d: .12 }); tone(t + .07, f * 1.5, { v: .034 * v, d: .26 }); hiss(t, 4300, { v: .04 * v, d: .012 }); },
       wade: (t, v) => { foot ^= 1; const w = foot ? 1 : 1.18; hiss(t, 420 * w, { f2: 1500 * w, v: .15 * v, a: .035, d: .12, q: 1.1 }); hiss(t + .07, 3200, { v: .035 * v, a: .02, d: .09 }); const f = (300 + rnd() * 130) * w; tone(t + .06, f, { f2: f * 1.9, v: .05 * v, d: .055 }); },
       treasure: (t, v) => {
         hush(t, 1, .45); [77, 81, 84, 89, 93].forEach((n, i) => { bell(t + i * .07, hz(n), (.075 + i * .006) * v, i === 4 ? .8 : .3); tine(t + i * .07, hz(n - 12), .09 * v); });
@@ -297,8 +345,8 @@
     };
 
     // ---- music -------------------------------------------------------------------------------------------
-    const mood = { harbor: 0, rush: false, grove: false, hollow: false };
-    let playing = false, nextBar = 0, bar = 0, gbar = 0, hbar = 0, road = ROADS[0], lilt = [], turn = [], at = 5, restful = false;
+    const mood = { harbor: 0, rush: false, grove: false, hollow: false, peak: false };
+    let playing = false, nextBar = 0, bar = 0, gbar = 0, hbar = 0, pbar = 0, road = ROADS[0], lilt = [], turn = [], at = 5, restful = false;
     const pick = a => a[Math.floor(rnd() * a.length)];
     const newTune = () => { road = pick(ROADS); const a = pick(LILTS), b = pick(LILTS); lilt = [a, b, a, 'x..x..', a, b, pick(LILTS), 'x.....']; turn = Array.from({ length: 6 }, () => pick([-2, -1, -1, 1, 1, 2, 0])); };
     const low = () => { const key = KEYS[mood.harbor % 3]; return key.root - (key.set === MAJOR ? 3 : 0); };   // root of the minor key that shares the harbor's notes
@@ -311,7 +359,20 @@
       if (g % 2) tone(beat(5), 1180, { v: .06, d: .03, to: music }); if (g % 4 === 3) tone(beat(4), 940, { v: .05, d: .03, to: music }); if (mood.rush) for (const i of [1, 2, 4, 5]) hiss(beat(i), 6400, { to: music, type: 'highpass', v: .03, a: .01, d: .03 });
       nextBar = t + eighth * 6;
     };
+    // On the peak: a warm bass that breathes in, soft chords that hang in the steam, and one small bell for the tune. Then eight bars of just sitting there.
+    const waltz = t => {
+      const g = pbar++ % 24, sung = g < 16, key = KEYS[mood.harbor % 3], root = key.root + (key.set === MAJOR ? 5 : 3), eighth = 60 / (mood.rush ? 104 : 80) / 2, beat = i => t + i * eighth + (rnd() - .5) * .012, [b, ...chord] = COCOA.chord[COCOA.road[g % 16]];
+      const bass = (i, m, v, len) => { tone(beat(i), hz(m), { to: music, type: 'triangle', cut: 420, v, a: .035, d: eighth * len }); tone(beat(i), hz(m), { to: music, v: v * .55, a: .03, d: eighth * len }); tone(beat(i), hz(m + 12), { to: music, v: v * .2, a: .04, d: eighth * len * .7 }); };
+      bass(0, root - 12 + b, .2, 5); if (g % 2) bass(4, root - 12 + b + (b < 0 ? 7 : -5), .11, 2.4);
+      chord.forEach((c, j) => { tone(beat(0) + .02 + j * .03, hz(root + c), { to: music, type: 'triangle', cut: 1100, v: .036, a: .28, d: eighth * 6.5, detune: j * 4 - 4 }); for (const i of [2, 4]) tine(beat(i) + j * .014, hz(root + c), i === 2 ? .024 : .018, music); });
+      const ring = (i, m, v) => { const f = hz(root + 12 + m); tone(beat(i), f, { to: music, v, a: .004, d: 1.5 }); tone(beat(i), f * 2, { to: music, v: v * .24, d: .7 }); tone(beat(i), f * 4.02, { to: music, v: v * .1, d: .16 }); };
+      if (sung) COCOA.tune[g].forEach((m, i) => { if (m === null) return; const v = .125 * [1, .7, .82, .7, .86, .7][i]; ring(i, m, v); if (g > 7) chime(beat(i) + .012, hz(root + 24 + m), v * .2); });
+      else if (g % 2 === 0) { const a = pick(chord); ring(2, a, .065); if (rnd() < .6) ring(5, pick(chord), .05); }
+      if (mood.rush) for (let i = 0; i < 6; i++) hiss(beat(i), 6400, { to: music, type: 'highpass', v: i % 2 ? .02 : .04, a: .012, d: .035 });
+      nextBar = t + eighth * 6;
+    };
     const playBar = t => {
+      if (mood.peak) return waltz(t);
       if (mood.hollow) return tiptoe(t);
       const grove = mood.grove, g = gbar % 24, sung = grove && g < 16;      // at the market: its tune twice through, then eight free bars on the bells
       const n = (grove ? g : bar) % 8, key = KEYS[mood.harbor % 3], set = key.set, eighth = 60 / (mood.rush ? 112 : 92) / 3;
@@ -351,10 +412,12 @@
     const play = (name, o = {}, t = ctx.currentTime) => {
       if (name === 'saw') { blade.gain.setTargetAtTime(clamp(o.vol || 0, 0, 1) * .27, t, o.vol ? .06 : .12); return; }
       if (name === 'sizzle') { if (!fire) { if (!o.vol) return; fry(); } fire.gain.setTargetAtTime(clamp(o.vol || 0, 0, 1) * .21, t, o.vol ? .15 : .25); return; }
-      if (name === 'mood') { mood.harbor = o.harbor || 0; mood.rush = !!o.rush; if (o.grove && !mood.grove) gbar = 0; mood.grove = !!o.grove; if (o.hollow && !mood.hollow) hbar = 0; mood.hollow = !!o.hollow; return; }
+      if (name === 'mood') { mood.harbor = o.harbor || 0; mood.rush = !!o.rush; if (o.grove && !mood.grove) gbar = 0; mood.grove = !!o.grove; if (o.hollow && !mood.hollow) hbar = 0; mood.hollow = !!o.hollow; if (o.peak && !mood.peak) pbar = 0; mood.peak = !!o.peak; return; }
       if (name === 'falls') return falls(t, o.vol);
       if (name === 'churn') return churn(t, o.vol);
       if (name === 'gallop') return gallop(t, o.vol);
+      if (name === 'cable') return cable(t, o.vol);
+      if (name === 'gurgle') return gurgle(t, o.vol);
       if (o.vol === 0) return;                                         // too far off to hear
       const fx = FX[name], lane = o.far ? name + '~' : name; if (!fx || t - (last[lane] ?? -99) < GAP[name]) return;
       recent = recent.filter(r => t - r < .09);
@@ -372,7 +435,7 @@
   const prefs = { sound: true, music: true };
   try { const p = JSON.parse(localStorage.getItem(KEY)); if (p) { prefs.sound = p.sound !== false; prefs.music = p.music !== false; } } catch { /* no storage: defaults */ }
   let ctx = null, eng = null, timer = 0, dead = false;
-  const held = { mood: null, saw: null, sizzle: null, falls: null, churn: null, gallop: null };                             // remembered until the first tap
+  const held = { mood: null, saw: null, sizzle: null, falls: null, churn: null, gallop: null, cable: null, gurgle: null };   // remembered until the first tap
 
   const wake = () => { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); };
   const unlock = () => {

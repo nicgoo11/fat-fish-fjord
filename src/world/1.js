@@ -7,7 +7,7 @@
   const wrap = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a; };
   const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const SEA_Y = -0.3, KINDS = ['salmon', 'tuna', 'glacier', 'gold'], KIND_ID = {}, KIND_HOT = {};
-  KINDS.concat('herring', 'shroom', 'bale').forEach((k, i) => { KIND_ID[k] = KIND_ID['g-' + k] = i >= 4 ? i + 4 : i; KIND_HOT['g-' + k] = 1; }); // 0-3 slabs, 8 herring, 9 mushroom, 10 fish bale
+  KINDS.concat('herring', 'shroom', 'bale', 'cocoa', 'amber').forEach((k, i) => { KIND_ID[k] = KIND_ID['g-' + k] = i >= 4 ? i + 4 : i; KIND_HOT['g-' + k] = 1; }); // 0-3 slabs, 8 herring, 9 mushroom, 10 fish bale, 11 cocoa jug, 12 amber
 
   /* ---------- Palettes: harbor % 3 ---------- */
   // `lit` and `shade` are the colours white snow should have in the sun and in shadow; the lights are worked out from them.
@@ -286,8 +286,15 @@
     if (hot) { g.strokeStyle = '#4a2210'; g.lineWidth = s * 0.13; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-s * 0.3 + i * s * 0.3, -s * 0.6); g.lineTo(-s * 0.5 + i * s * 0.3, s * 0.6); g.stroke(); } }
     g.fillStyle = '#fff'; disc(g, -s * 0.62, -s * 0.08, s * 0.16); g.fillStyle = '#14213f'; disc(g, -s * 0.64, -s * 0.08, s * 0.085); g.restore();
   };
+  // A cocoa jug: teal enamel, cream lip, cocoa and a marshmallow on top.
+  const drawJug = (g, x, y, s) => {
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#1d6f70'; g.lineWidth = 0.24; g.beginPath(); g.moveTo(0.62, -0.42); g.bezierCurveTo(1.3, -0.5, 1.25, 0.62, 0.6, 0.55); g.stroke();
+    g.beginPath(); g.moveTo(-0.66, -0.62); g.bezierCurveTo(-0.6, -0.1, -1.0, 0.2, -0.78, 0.95); g.lineTo(0.78, 0.95); g.bezierCurveTo(1.0, 0.2, 0.6, -0.1, 0.66, -0.62); g.closePath(); g.fillStyle = '#2fb3a6'; g.fill(); g.fillStyle = '#fff0d6'; g.beginPath(); g.moveTo(-0.84, 0.3); g.quadraticCurveTo(0, 0.5, 0.84, 0.3); g.lineTo(0.87, 0.56); g.quadraticCurveTo(0, 0.78, -0.87, 0.56); g.closePath(); g.fill();
+    g.fillStyle = '#fff0d6'; g.beginPath(); g.moveTo(-0.7, -0.66); g.lineTo(-1.04, -0.84); g.lineTo(-0.5, -0.86); g.fill(); disc(g, 0, -0.68, 0.72, 0.3); g.fillStyle = '#6b3419'; disc(g, 0, -0.68, 0.55, 0.19); g.fillStyle = '#ffffff'; rr(g, -0.32, -0.96, 0.36, 0.32, 0.1); g.fill(); g.fillStyle = '#ffd3cf'; rr(g, 0.02, -0.86, 0.32, 0.26, 0.09); g.fill(); g.restore();
+  };
   // Billboard sheet, 4 x 8 cells of 128: 0-5 order bubbles, 6 heart, 7 sparkle, 8 puff, 9 ring, 10 star, 11-13 worried bubbles 1-3+, 14 foam ring,
-  // 15 / 16 calm and worried bubble with a fish, 17 / 18 the same with a hot fish, 19-27 the digits 1-9 that go on them, 28 flame, 29 snowflake.
+  // 15 / 16 calm and worried bubble with a fish, 17 / 18 the same with a hot fish, 19-27 the digits 1-9 that go on them, 28 flame, 29 snowflake,
+  // 30 / 31 calm and worried bubble with a cocoa jug.
   const boardArt = c => {
     const g = c.getContext('2d'); g.clearRect(0, 0, 512, 1024); const cell = (i, fn) => { g.save(); g.translate(i % 4 * 128, Math.floor(i / 4) * 128); fn(); g.restore(); };
     const bubble = (n, bg, line) => () => {
@@ -308,6 +315,9 @@
       g.lineJoin = 'round'; g.strokeStyle = line; g.lineWidth = 9; body(); g.stroke(); tail(); g.stroke(); g.fillStyle = bg; body(); g.fill(); tail(); g.fill(); drawHerring(g, 41, hot ? 65 : 56, 25, hot);
       if (hot) { g.lineCap = 'round'; g.strokeStyle = '#ff8a3c'; g.lineWidth = 5; for (const x of [28, 41, 54]) { g.beginPath(); g.moveTo(x, 45); g.bezierCurveTo(x - 9, 38, x + 9, 33, x, 25); g.stroke(); } }
     };
+    for (const [i, bg, line] of [[30, '#ffffff', '#6b3f2a'], [31, '#ffe08a', '#b04a36']]) cell(i, () => {
+      const body = () => rr(g, 6, 16, 116, 78, 30), tail = () => poly(g, 48, 86, 80, 86, 64, 118);
+      g.lineJoin = 'round'; g.strokeStyle = line; g.lineWidth = 9; body(); g.stroke(); tail(); g.stroke(); g.fillStyle = bg; body(); g.fill(); tail(); g.fill(); drawJug(g, 41, 61, 25); });
     cell(15, blank('#ffffff', '#1e6b52', false)); cell(16, blank('#ffe08a', '#b04a36', false)); cell(17, blank('#ffffff', '#1e6b52', true)); cell(18, blank('#ffe08a', '#b04a36', true));
     for (let i = 1; i < 10; i++) cell(18 + i, () => { g.fillStyle = '#22375c'; g.font = '900 62px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(i, 93, 77); });
     cell(28, () => { for (const [k, c] of [[1, 'rgba(255,92,24,.92)'], [0.72, '#ff9a1f'], [0.46, '#ffd84a'], [0.24, '#fffbe0']]) { g.fillStyle = c; g.beginPath(); g.moveTo(64 + 6 * k, 122 - 112 * k); g.bezierCurveTo(64 + 30 * k, 122 - 70 * k, 64 + 46 * k, 122 - 52 * k, 64 + 38 * k, 122 - 24 * k); g.bezierCurveTo(64 + 30 * k, 122, 64 - 30 * k, 122, 64 - 38 * k, 122 - 24 * k); g.bezierCurveTo(64 - 46 * k, 122 - 56 * k, 64 - 14 * k, 122 - 66 * k, 64 + 6 * k, 122 - 112 * k); g.fill(); } });
@@ -356,8 +366,3 @@
     grill(g) { fishIcon(g, 42, 24, 25); g.strokeStyle = INK; g.lineWidth = 4; for (const x of [40, 50, 60]) { g.beginPath(); g.moveTo(x, 13); g.lineTo(x - 7, 35); g.stroke(); } g.fillStyle = '#fff'; for (const [x, s] of [[26, 0.8], [50, 1], [74, 0.8]]) { g.beginPath(); g.moveTo(x + 3, 80 - 36 * s); g.bezierCurveTo(x + 15 * s, 80 - 18 * s, x + 17 * s, 70, x + 11, 80); g.lineTo(x - 11, 80); g.bezierCurveTo(x - 17 * s, 70, x - 7, 80 - 20 * s, x + 3, 80 - 36 * s); g.fill(); } rr(g, 6, 82, 88, 14, 6); g.fill(); },
     cook(g) { disc(g, 30, 32, 20); disc(g, 70, 32, 20); disc(g, 50, 24, 22); g.beginPath(); g.moveTo(22, 40); g.lineTo(78, 40); g.lineTo(74, 74); g.lineTo(26, 74); g.closePath(); g.fill(); rr(g, 22, 78, 56, 16, 6); g.fill(); g.strokeStyle = INK; g.lineWidth = 4; for (const x of [38, 50, 62]) { g.beginPath(); g.moveTo(x, 50); g.lineTo(x, 68); g.stroke(); } },
     store(g) { // slabs under a snowflake
-      g.lineWidth = 6; for (let i = 0; i < 3; i++) { const a = i / 3 * PI + PI / 6, c = cos(a), s = sin(a); g.beginPath(); g.moveTo(50 - c * 25, 26 - s * 25); g.lineTo(50 + c * 25, 26 + s * 25); for (const q of [-1, 1]) for (const e of [-0.55, 0.55]) { g.moveTo(50 + q * c * 14, 26 + q * s * 14); g.lineTo(50 + q * (c * 14 + cos(a + e) * 9), 26 + q * (s * 14 + sin(a + e) * 9)); } g.stroke(); }
-      for (const [x, y] of [[30, 56], [10, 70], [51, 70], [0, 84], [35, 84], [70, 84]]) { rr(g, x + 1, y, 33, 12, 5); g.fill(); } g.strokeStyle = INK; g.lineWidth = 3; for (const [x, y] of [[30, 56], [10, 70], [51, 70], [0, 84], [35, 84], [70, 84]]) for (const q of [11, 21]) { g.beginPath(); g.moveTo(x + q, y + 1); g.lineTo(x + q + 4, y + 11); g.stroke(); } },
-    lights(g) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - PI / 2, q = i % 2 ? 14 : 32; g.lineTo(50 + cos(a) * q, 35 + sin(a) * q); } g.closePath(); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(2, 66); g.quadraticCurveTo(50, 92, 98, 66); g.stroke(); for (const [x, y, t] of [[14, 73, 0.3], [38, 81, 0.1], [62, 81, -0.1], [86, 73, -0.3]]) { g.save(); g.translate(x, y); g.rotate(t); g.beginPath(); g.ellipse(0, 9, 7.5, 11, 0, 0, TAU); g.fill(); g.restore(); } },
-    boom(g) { // a chain of logs on the water, ice held back behind it
-      g.save(); g.globalAlpha = 0.75; poly(g, 33, 36, 40, 10, 66, 6, 74, 34); g.fill(); g.globalAlpha = 1; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(52, 9); g.lineTo(47, 21); g.lineTo(56, 32); g.stroke(); g.restore();

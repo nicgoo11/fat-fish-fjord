@@ -136,7 +136,30 @@
 #ui .hot svg{animation:stare .09s infinite alternate linear}
 @keyframes stare{from{transform:translateX(-1.500px)}to{transform:translateX(1.500px)}}
 
-/* ---- health of an ice block ---- */
+/* ---- the dam's three spots, stepped like the wall is on screen ---- */
+#ui .wall{align-items:center;gap:8px;height:43px;padding:0 13px}
+#ui .port{position:relative;width:19px;height:19px;border-radius:50%;background:#4d7382;box-shadow:0 0 0 2px var(--snow);overflow:hidden;transform:translateY(-3px)}
+#ui .port:nth-child(2){transform:none}
+#ui .port:nth-child(3){transform:translateY(3px)}
+#ui .port i{position:absolute;inset:0;background:#9adcec;transform-origin:50% 100%;transform:scaleY(0)}
+#ui .port.warm i{background:var(--must)}
+#ui .port.hot i{background:#ff4a35}
+#ui .port.most{width:26px;height:26px;box-shadow:0 0 0 2.500px var(--must)}
+#ui .port.most:nth-child(1){transform:translateY(-1px)}
+#ui .port.most:nth-child(3){transform:translateY(1px)}
+#ui .port.most.hot{animation:glow .6s infinite alternate ease-in-out}
+@keyframes glow{to{box-shadow:0 0 0 4.500px var(--must)}}
+
+/* ---- the gondola ride: cloud, snow, and nothing to be seen behind them for a moment ---- */
+#ui .sky{position:absolute;inset:0;z-index:2;display:none;overflow:hidden}
+#ui .sky.on{display:block}
+#ui .bank{position:absolute;left:0;top:0;width:100%;height:224%;will-change:transform}
+#ui .puff{position:absolute;left:0;top:0;width:360px;height:190px;transform-origin:0 0;will-change:transform}
+#ui .puff svg{display:block;width:100%;overflow:visible}
+#ui .snowfall{position:absolute;left:0;top:0;width:100%;height:125%;opacity:0;will-change:transform}
+#ui .sky.still .puff,#ui .sky.still .snowfall{display:none}
+
+/* ---- health of an ice block or a rock ---- */
 #ui .frosts{position:absolute;inset:0;z-index:1}
 #ui .frost{will-change:transform}
 #ui .frost>div{position:relative;flex:none;width:62px;height:17px;border-radius:9px;background:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 2.500px var(--snow),0 5px 0 rgba(6,36,48,.35);overflow:hidden}
@@ -145,6 +168,8 @@
 #ui .frost.giant>div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - 1px),var(--ink) 0 calc(25% + 1px),transparent 0 calc(50% - 1px),var(--ink) 0 calc(50% + 1px),transparent 0 calc(75% - 1px),var(--ink) 0 calc(75% + 1px),transparent 0)}
 #ui .frost i{position:absolute;inset:0;border-radius:5px;transform-origin:0 50%;background:var(--snow)}
 #ui .frost i+i{background:linear-gradient(#c4f3fd 0 36%,#58c8e8 36%)}
+#ui .frost.stone>div{width:72px;height:18px}
+#ui .frost.stone i+i{background:linear-gradient(#ffe39a 0 36%,#ffb429 36%)}
 
 /* ---- floating words ---- */
 #ui .floats{position:absolute;inset:0;z-index:1}
@@ -178,6 +203,9 @@
 #ui .float>.bales{color:var(--must)}
 #ui .float>.bales i{width:34px;height:34px}
 #ui .float>.shroom{color:#ffd9c7;font-size:24px}
+#ui .float>.amber{color:var(--must);font-size:24px}
+#ui .float>.leak{gap:8px;padding:6px 14px 7px 9px;border-radius:10px;background:#7a4326;color:var(--snow);text-shadow:none;letter-spacing:.02em;font-size:22px;box-shadow:0 0 0 2.500px var(--snow),0 5px 0 2px var(--ink);rotate:-3deg}
+#ui .float>.leak i{width:34px;height:34px}
 #ui .float>.butt{font-size:30px;flex-direction:row-reverse}
 #ui .float>.butt i{width:33px;height:33px}
 #ui .float>.phew{padding:4px 13px 6px;border-radius:16px 16px 16px 4px;background:var(--snow);color:var(--ink);box-shadow:0 0 0 3px var(--ink);text-shadow:none;letter-spacing:.02em;font-size:22px}

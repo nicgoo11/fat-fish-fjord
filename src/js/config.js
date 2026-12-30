@@ -24,12 +24,16 @@ window.FJ = window.FJ || {};
     counters: [
       { x: -2.5, z: -7.2, w: 3.2, r: 1.7, cap: 30 },
       { x: -12, z: -7.2, w: 3.2, r: 1.7, cap: 30 },
-      { x: -20.6, z: -7.2, w: 3.2, r: 1.7, cap: 40 }      // the winter market stall: takes any fish and pays CFG.grove.price times as much
+      { x: -20.6, z: -7.2, w: 3.2, r: 1.7, cap: 40 },     // the winter market stall: takes any fish and pays CFG.grove.price times as much
+      { x: 66.2, z: -7.2, w: 3.2, r: 1.7, cap: 40 },     // Cocoa Peak, see peak below
+      { x: 72.4, z: -7.2, w: 3.2, r: 1.7, cap: 40 }      // its second till, the "till2" build
     ],
     cash: [
       { x: 2.4, z: -6.0, r: 1.35 },
       { x: -8.9, z: -6.0, r: 1.35 },
-      { x: -24.2, z: -5.9, r: 1.35 }
+      { x: -24.2, z: -5.9, r: 1.35 },
+      { x: 69.3, z: -5.9, r: 1.35 },
+      { x: 74.9, z: -5.8, r: 1.2 }
     ],
 
     landings: [{ x: 4.9, z: -1.6 }, { x: 4.9, z: 1.9 }, { x: 4.9, z: 5.4 }],
@@ -67,6 +71,21 @@ window.FJ = window.FJ || {};
       moose: { round: [{ x: -38.0, z: 0.2 }, { x: -41.2, z: -1.6 }, { x: -42.2, z: 2.0 }, { x: -38.6, z: 2.9 }], speed: 1.6, rest: 1.5, sight: 4.9, half: 0.5, notice: 0.55, chase: 5 } // half: half the angle of its light, radians
     },
 
+    // Cocoa Peak: a place of its own, far off at x > 50, reached by gondola. A lake of hot cocoa west of a dam (x = x0), a pump that
+    // fills jugs, two tills, and east of x1 a quarry full of rocks with amber in them.
+    peak: {
+      x0: 60, x1: 76, z0: -7.4, z1: 8,
+      gondola: { home: { x: 5.3, z: -4.2 }, top: { x: 73.5, z: 5.9 }, r: 0.95, wait: 0.55, ride: 2.6 }, // seconds to stand on the platform, seconds of the ride
+      ports: [{ x: 60.2, z: -4.2 }, { x: 60.2, z: 0.4 }, { x: 60.2, z: 5.0 }],  // where the hose can be plugged into the dam
+      rise: [0.034, 0.026, 0.030], drain: 0.16,        // pressure behind each port, 0..1, per second
+      flow: 1.2, gush: 5.2,                            // cocoa per second: flow + gush * pressure
+      burst: 14,                                       // seconds a port holds at full pressure before the wall leaks
+      pump: { x: 67.0, z: 2.6, w: 2.0, d: 1.9, cap: 60, perJug: 3, brew: 0.5 },
+      hose: { x: 64.4, z: 3.6, length: 11 },           // where the loose end lies at first; how far it reaches from the pump
+      jugs: { x: 70.0, z: 2.5, r: 1.3, cap: 40 },
+      quarry: { x1: 93.4, cols: 6, rows: 6, x: 79.2, z: -5.9, gap: 2.35, r: 0.95, hp: 5, more: 2.2, regrow: 55, gems: 40 } // hp + more * column
+    },
+
     player: { speed: 4.6, r: 0.45, cap: 6, tow: 0.42 },  // tow = share of speed kept while hauling a weight-1 fish
     porter: { speed: 3.6, cap: 6 },
     hauler: { speed: 3.4 },
@@ -86,7 +105,9 @@ window.FJ = window.FJ || {};
     gold:    { name: 'Golden koi',  price: 25, slabs: 6,  weight: 1.0, len: 3.0, girth: 0.78 },
     herring: { name: 'Herring',     price: 5,  slabs: 1,  weight: 0.2, len: 0.8, girth: 0.16, small: true }, // scooped whole from the lagoon, never hauled or cut
     shroom:  { name: 'Mushroom',    price: 8,  slabs: 1,  weight: 0.2, len: 0.6, girth: 0.25, small: true }, // picked in the hollow
-    bale:    { name: 'Fish bale',   price: 24, slabs: 1,  weight: 0.5, len: 0.8, girth: 0.3, small: true, noGrill: true } // eight or so river fish, pressed and tied
+    bale:    { name: 'Fish bale',   price: 24, slabs: 1,  weight: 0.5, len: 0.8, girth: 0.3, small: true, noGrill: true }, // eight or so river fish, pressed and tied
+    cocoa:   { name: 'Cocoa jug',   price: 20, slabs: 1,  weight: 0.5, len: 0.6, girth: 0.3, small: true, noGrill: true }, // hot, from the peak
+    amber:   { name: 'Amber',       price: 34, slabs: 1,  weight: 0.4, len: 0.5, girth: 0.3, small: true, noGrill: true }  // out of the quarry's rocks
   };
   // Off the grill: 'g-salmon' and so on. Same fish, browned, worth 2.5 times as much.
   FJ.GRILL_PRICE = 2.5;
@@ -115,6 +136,13 @@ window.FJ = window.FJ || {};
     { id: 'forager',  name: 'Hire a forager',  blurb: 'Picks mushrooms, friend of the moose', cost: 4200, x: -34.6, z: -4.9, after: ['hollow', 'netter'], icon: 'forager' },
     { id: 'store',    name: 'Cold store',      blurb: 'Holds 400 slabs, the saw never stops', cost: 1900, x: -6.6, z: -5.2, after: ['yard', 'hauler'], icon: 'store' },
     { id: 'lights',   name: 'Light the big tree', blurb: 'Market pays half as much again', cost: 2200, x: -20.2, z: 5.8, after: ['grove', 'smoke'], icon: 'lights' },
+    { id: 'gondola',  name: 'Gondola',         blurb: 'Ride up to Cocoa Peak',        cost: 3400, x: 5.3, z: -4.2, after: ['grove', 'cashier', 'smoke'], icon: 'gondola' },
+    { id: 'hose2',    name: 'Wide hose',       blurb: 'Pumps twice as much cocoa',    cost: 2600, x: 63.4, z: -1.6, after: ['gondola'],         icon: 'hose' },
+    { id: 'barista',  name: 'Hire a barista',  blurb: 'Carries cocoa to the tills',   cost: 3000, x: 71.6, z: -1.3, after: ['gondola'],         icon: 'barista' },
+    { id: 'till2',    name: 'Second till',     blurb: 'Two lines for hot cocoa',      cost: 3600, x: 72.4, z: -4.3, after: ['barista'],         icon: 'counter' },
+    { id: 'quarry',   name: 'Amber quarry',    blurb: 'Smash rocks, find amber',      cost: 4200, x: 74.5, z: 1.6, after: ['gondola'],          icon: 'quarry' },
+    { id: 'plumber',  name: 'Hire a plumber',  blurb: 'Moves the hose for you',       cost: 5200, x: 63.8, z: 6.6, after: ['hose2', 'barista'], icon: 'plumber' },
+    { id: 'miner',    name: 'Hire a miner',    blurb: 'Digs amber all day',           cost: 6800, x: 76.9, z: 6.4, after: ['quarry', 'barista'], icon: 'miner' },
     { id: 'counter2', name: 'Second counter',  blurb: 'Serve two lines at once',      cost: 1700, x: -12,   z: -4.2, after: ['smoke'],            icon: 'counter' },
     { id: 'glacier',  name: 'Ice drill',       blurb: 'Huge glacier cod arrive',      cost: 2800, x: 5.2,   z: 7.0,  after: ['ice', 'hauler', 'smoke'], icon: 'drill' },
     { id: 'ship',     name: 'Sail onward',     blurb: 'Open a new, richer harbor',    cost: 7500, x: -12.5, z: 6.4,  after: ['glacier', 'counter2', 'cashier'], icon: 'ship' }

@@ -1,3 +1,50 @@
+    const S = 0xa8705c, S2 = 0xc99480, D = 0x3467a8, D2 = 0x274f86, IV = 0xfff6df, body = new Kit(), arm = new Kit(), leg = new Kit(), head = new Kit();
+    body.add(lathe([[0, 0], [0.42, 0.02], [0.58, 0.26], [0.6, 0.55], [0.5, 0.86], [0.36, 1.06], [0, 1.12]], 18), S, { ao: 0.15 });
+    body.add(lathe([[0, -0.02], [0.44, 0], [0.605, 0.25], [0.622, 0.5], [0.6, 0.62], [0.55, 0.64]], 18), D, { ao: 0.2 }); body.add(ring(0.61, 0.035, 5, 20), D2, { p: [0, 0.61, 0], r: [PI / 2, 0, 0], ao: 0 });
+    body.add(rbox(0.56, 0.34, 0.09, 0.05), D, { p: [0, 0.73, 0.49], r: [-0.28, 0, 0], ao: 0 }); body.add(rbox(0.3, 0.16, 0.05, 0.03), D2, { p: [0, 0.72, 0.545], r: [-0.28, 0, 0], ao: 0 });
+    for (const s of [-1, 1]) { body.add(tube([[s * 0.22, 0.86, 0.47], [s * 0.27, 1.05, 0.26], [s * 0.27, 1.09, 0], [s * 0.24, 0.9, -0.38], [s * 0.2, 0.62, -0.58]], 0.055, 12, 6), D2, { ao: 0, s: [1.1, 1, 1.02] }); body.add(ball(0.05, 7, 5), 0xffc233, { p: [s * 0.22, 0.86, 0.505], ao: 0 }); }
+    head.add(ball(0.37, 16, 12), S, { p: [0, 0.2, 0], s: [1.05, 0.95, 0.98], ao: 0.08 });
+    for (const s of [-1, 1]) { head.add(ball(0.185, 12, 9), S2, { p: [s * 0.13, 0.1, 0.3], s: [1.02, 0.86, 0.85], ao: 0 }); head.add(new THREE.ConeGeometry(0.062, 0.4, 8), IV, { p: [s * 0.14, -0.13, 0.38], r: [PI + 0.18, 0, s * 0.1], ao: 0 }); for (let i = 0; i < 3; i++) head.add(ball(0.018, 4, 3), 0x5d3a36, { p: [s * (0.1 + i * 0.065), 0.1 + (i & 1) * 0.05, 0.455 - i * 0.02], ao: 0 }); }
+    head.add(ball(0.075, 9, 6), 0x4a2b30, { p: [0, 0.21, 0.42], s: [1.3, 0.8, 0.8], ao: 0 }); eyes(head, 0.17, 0.32, 0.315, 0.05);
+    head.at([0, 0.4, -0.12], [-0.35, 0, 0], 1, () => { head.add(dome(0.31, 16, 5, 0.46), 0xf2674e, { s: [1.05, 0.78, 1], ao: 0.1 }); head.add(rbox(0.46, 0.055, 0.2, 0.025), 0xd34e3a, { p: [0, 0.045, 0.33], r: [0.1, 0, 0], ao: 0 }); });
+    arm.add(caps(0.13, 0.36, 3, 9), S, { p: [0, -0.22, 0], ao: 0.1 }); arm.add(ball(0.15, 9, 7), S, { p: [0, -0.46, 0.02], s: [0.9, 0.8, 1.1], ao: 0 });
+    leg.add(cyl(0.18, 0.19, 0.3, 10), D, { p: [0, -0.1, 0] }); leg.add(rbox(0.34, 0.2, 0.46, 0.08, 2), 0x5a3a35, { p: [0, -0.24, 0.07] });
+    return rig(mat, { body: [body, 0, 0.26, 0], head: [head, 0, 1.3, 0.1], armL: [arm, -0.54, 1.12, 0.02], armR: [arm, 0.54, 1.12, 0.02], legL: [leg, -0.24, 0.35, 0, true], legR: [leg, 0.24, 0.35, 0, true] });
+  };
+  // Young polar bear, the hired ice breaker.
+  const bear = (mat, two) => { // two: the second one, in a teal vest and a red hard hat with goggles
+    const F = 0xf6f7ff, F2 = 0xe3e6f7, V = two ? 0x17a99b : 0xff7f27, V2 = two ? 0xfff1c9 : 0xffe14d, body = new Kit(), head = new Kit(), arm = new Kit(), leg = new Kit();
+    body.add(lathe([[0, 0], [0.36, 0.02], [0.47, 0.22], [0.46, 0.46], [0.36, 0.76], [0, 0.86]], 18), F, { ao: 0.15 });
+    body.add(lathe([[0.475, 0.2], [0.492, 0.24], [0.485, 0.46], [0.395, 0.74], [0.3, 0.8]], 18), V, { ao: 0.12 }); body.add(ring(0.492, 0.035, 5, 20), V2, { p: [0, 0.36, 0], r: [PI / 2, 0, 0], ao: 0 });
+    for (const s of [-1, 1]) body.add(tube([[s * 0.2, 0.36, 0.45], [s * 0.2, 0.6, 0.41], [s * 0.2, 0.8, 0.2], [s * 0.2, 0.74, -0.3], [s * 0.2, 0.36, -0.46]], 0.04, 10, 5), V2, { ao: 0 }); body.add(ball(0.09, 8, 6), F, { p: [0, 0.2, -0.46], ao: 0 });
+    head.add(ball(0.35, 16, 12), F, { p: [0, 0.24, 0], s: [1.08, 0.95, 0.98], ao: 0.06 }); head.add(ball(0.18, 12, 9), F2, { p: [0, 0.15, 0.3], s: [1.15, 0.85, 0.95], ao: 0 }); head.add(ball(0.075, 9, 7), 0x2b2438, { p: [0, 0.225, 0.46], s: [1.3, 0.85, 0.8], ao: 0 }); eyes(head, 0.175, 0.32, 0.29, 0.062);
+    for (const s of [-1, 1]) { head.add(ball(0.105, 9, 7), F, { p: [s * 0.36, 0.42, -0.06], s: [1, 1, 0.6], ao: 0 }); head.add(ball(0.05, 6, 5), 0xf5b0b0, { p: [s * 0.24, 0.17, 0.27], s: [1, 0.7, 0.5], ao: 0 }); }
+    if (two) head.at([0, 0.42, -0.07], [-0.34, 0, 0], 1, () => { head.add(dome(0.32, 18, 6), 0xe8413c, { s: [1.02, 0.98, 1.02], ao: 0.08 }); head.add(cyl(0.44, 0.45, 0.045, 20), 0xe8413c, { p: [0, 0.01, 0.03], ao: 0 }); for (const s of [-1, 0, 1]) head.add(rbox(0.055, 0.045, 0.56, 0.018), 0xfff3e2, { p: [s * 0.12, 0.31 - abs(s) * 0.03, 0], r: [0, 0, -s * 0.35], ao: 0 });
+      head.add(ring(0.325, 0.034, 5, 20), 0x2b3b60, { p: [0, 0.1, 0], r: [PI / 2, 0, 0], ao: 0 }); for (const s of [-1, 1]) { head.add(cyl(0.1, 0.11, 0.09, 12), 0x2b3b60, { p: [s * 0.115, 0.14, 0.29], r: [PI / 2 - 0.2, 0, 0], ao: 0 }); head.add(ball(0.078, 9, 6), 0x9ff0ff, { p: [s * 0.115, 0.155, 0.335], s: [1, 1, 0.4], ao: 0 }); } });
+    else head.at([0, 0.42, -0.07], [-0.34, 0, 0], 1, () => { head.add(dome(0.325, 18, 6), 0xffc42e, { s: [1.02, 0.9, 1.02], ao: 0.08 }); head.add(ring(0.325, 0.04, 5, 20), 0xe39a12, { p: [0, 0.01, 0], r: [PI / 2, 0, 0], ao: 0 }); head.add(rbox(0.09, 0.05, 0.6, 0.02), 0xe39a12, { p: [0, 0.285, 0], ao: 0 }); head.add(cyl(0.1, 0.12, 0.12, 12), 0x44506e, { p: [0, 0.13, 0.33], r: [PI / 2 - 0.1, 0, 0], ao: 0 }); head.add(ball(0.085, 9, 6), 0xfffbd8, { p: [0, 0.14, 0.38], s: [1, 1, 0.5], ao: 0 }); });
+    arm.add(caps(0.115, 0.26, 3, 9), F, { p: [0, -0.17, 0], ao: 0.08 }); arm.add(ball(0.13, 9, 7), F2, { p: [0, -0.37, 0.01], ao: 0 });
+    leg.add(cyl(0.15, 0.16, 0.24, 10), F, { p: [0, -0.1, 0] }); leg.add(rbox(0.3, 0.18, 0.42, 0.08, 2), F2, { p: [0, -0.24, 0.06] });
+    return rig(mat, { body: [body, 0, 0.26, 0], head: [head, 0, 1.06, 0.06], armL: [arm, -0.43, 0.94, 0.02], armR: [arm, 0.43, 0.94, 0.02], legL: [leg, -0.2, 0.34, 0, true], legR: [leg, 0.2, 0.34, 0, true] });
+  };
+  // Pickaxe: the handle runs down from the origin, the long tooth points to -z.
+  const pickGeo = () => {
+    const k = new Kit(), tooth = (s, l) => plate(q => { q.moveTo(0, -0.12); q.quadraticCurveTo(l * 0.55, -0.12, l, 0.16); q.quadraticCurveTo(l * 0.5, 0.1, 0, 0.13); }, 0.13, 0.03, 6);
+    k.add(caps(0.055, 0.95, 3, 8), 0xb9743f, { p: [0, -0.55, 0], ao: 0 }); for (const y of [-0.16, -0.28]) k.add(ring(0.06, 0.022, 5, 10), 0xe2453f, { p: [0, y, 0], r: [PI / 2, 0, 0], ao: 0 });
+    k.add(rbox(0.19, 0.24, 0.24, 0.045), 0x4b5a7a, { p: [0, -1.06, 0], ao: 0 }); k.add(tooth(1, 0.68), 0xb7c6dc, { p: [0, -1.06, -0.06], r: [0, PI / 2, 0], ao: 0 }); k.add(tooth(1, 0.44), 0xb7c6dc, { p: [0, -1.06, 0.06], r: [0, -PI / 2, 0], ao: 0 });
+    return k.geometry();
+  };
+  const chestGeo = () => { // a little chest that is too full of notes to close
+    const k = new Kit(); k.add(rbox(0.9, 0.42, 0.6, 0.05), 0xa9643a, { p: [0, 0.21, 0] }); for (const s of [-1, 1]) k.add(rbox(0.11, 0.46, 0.65, 0.03), 0xffc233, { p: [s * 0.3, 0.22, 0], ao: 0 });
+    for (let i = 0; i < 4; i++) k.add(rbox(0.36, 0.09, 0.22, 0.02), i & 1 ? 0x58d3a5 : 0x2fb88c, { p: [-0.18 + (i % 2) * 0.36, 0.46 + (i > 1) * 0.07, -0.05 + (i > 1) * 0.1], r: [0.1, i * 0.4, 0.06], ao: 0 });
+    k.at([0, 0.42, -0.28], [-0.95, 0, 0], 1, () => { k.add(rbox(0.9, 0.18, 0.6, 0.07), 0xbf7646, { p: [0, 0.06, 0.28], ao: 0 }); for (const s of [-1, 1]) k.add(rbox(0.11, 0.21, 0.64, 0.03), 0xffc233, { p: [s * 0.3, 0.065, 0.28], ao: 0 }); });
+    k.add(rbox(0.16, 0.18, 0.06, 0.025), 0xffe07a, { p: [0, 0.32, 0.32], ao: 0 }); return k.geometry();
+  };
+  const seal = (mat, P) => {
+    const G = 0xaebbd2, G2 = 0xe9eef8, body = new Kit(), head = new Kit(), desk = new Kit(), arm = new Kit();
+    body.add(lathe([[0, 0], [0.32, 0.02], [0.4, 0.2], [0.35, 0.5], [0.25, 0.74], [0, 0.8]], 16), G, { ao: 0.2 }); body.add(ball(0.33, 12, 9), G2, { p: [0, 0.35, 0.1], s: [0.86, 1.05, 0.92], ao: 0 });
+    for (const s of [-1, 1]) body.add(ball(0.2, 9, 6), G, { p: [s * 0.13, 0.06, -0.42], s: [0.55, 0.35, 1.1], r: [0, -s * 0.5, 0], ao: 0 });
+    for (const s of [-1, 1]) body.add(new THREE.ConeGeometry(0.075, 0.15, 7), 0xf2674e, { p: [s * 0.08, 0.68, 0.27], r: [0, 0, s * PI / 2], ao: 0 }); body.add(ball(0.045, 7, 5), 0xf2674e, { p: [0, 0.68, 0.28], ao: 0 });
+    head.add(ball(0.28, 15, 11), G, { p: [0, 0.16, 0], s: [1.06, 0.95, 1], ao: 0 }); for (const s of [-1, 1]) head.add(ball(0.12, 9, 7), G2, { p: [s * 0.075, 0.09, 0.23], s: [1, 0.8, 0.75], ao: 0 }); head.add(ball(0.05, 8, 6), 0x2b2438, { p: [0, 0.155, 0.31], s: [1.2, 0.8, 0.8], ao: 0 }); eyes(head, 0.13, 0.215, 0.225, 0.058);
     head.add(ring(0.275, 0.035, 5, 18), 0x1b8f6a, { p: [0, 0.27, 0], r: [PI / 2 - 0.08, 0, 0], ao: 0 }); head.add(new THREE.CylinderGeometry(0.4, 0.42, 0.035, 16, 1, false, -1.15, 2.3), 0x35c98f, { p: [0, 0.28, 0.02], r: [0.2, 0, 0], ao: 0 });
     arm.add(ball(0.16, 8, 6), G, { p: [0, -0.15, 0.03], s: [0.45, 1.15, 0.75], ao: 0 });
     desk.add(rbox(1.15, 0.5, 0.5, 0.06), P.wood, { p: [0, 0.25, 0] }); desk.add(rbox(1.3, 0.1, 0.64, 0.045), P.woodPale, { p: [0, 0.54, 0], ao: 0 }); for (let i = 0; i < 4; i++) desk.add(rbox(0.05, 0.44, 0.03, 0.01), P.woodDark, { p: [-0.42 + i * 0.28, 0.25, 0.25], ao: 0 });
@@ -222,50 +269,3 @@
         float gd = seaD(gp), wob = (nb.r-.5)*.8+(na.g-.5)*.7;
         vec3 gc = mix(uSnow2, uSnow, smoothstep(.34,.62,na.r));
         // Where the penguins stand and queue the snow is packed.
-        float pk = rbx(gp, vec2(-5.8,-12.4), vec2(13.,3.4), 2.4)+wob*1.4; gc = mix(gc, mix(uSnow2,uFloor,.3), (1.-smoothstep(-.7,.7,pk))*.7);
-        float ln = rbx(gp, vec2(-2.5,-11.6), vec2(1.9,3.6), 1.5); ln = min(ln, rbx(gp, vec2(-12.,-11.6), vec2(1.9,3.6), 1.5)+(1.-uLane2)*9.); gc = mix(gc, mix(uFloor,uSnow,.25), (1.-smoothstep(-.25,.35,ln+wob*.6))*.9);
-        // Yard floor: warm, pressed a little into the snow.
-        float wx = mix(-6., -17.05, uWest), fl = rbx(gp, vec2(.1,.35), vec2(7.15,7.95), 1.3); fl = min(fl, rbx(gp, vec2((wx-5.)*.5,.35), vec2((-5.-wx)*.5,7.95), 1.3)); fl = min(fl, rbx(gp, vec2(.2,7.5+1.05*uBank), vec2(6.4,.2+1.05*uBank), .1+uBank)); fl += wob*.45;
-        gc = mix(gc, mix(uSnow2,uFloor,.4), (1.-smoothstep(-.5,.5,rbx(gp, vec2(.2,9.2), vec2(6.7,1.5), .8)+wob))*.8*uBank);
-        vec3 fc = mix(uFloor, uFloor2, smoothstep(.42,.72,nb.g)*.42);
-        float wear = exp(-dot(gp-vec2(2.2,2.2),gp-vec2(2.2,2.2))*.08)*.5+exp(-dot(gp-vec2(-4.6,-2.2),gp-vec2(-4.6,-2.2))*.07)*.42+exp(-dot(gp-vec2(-1.,-5.2),gp-vec2(-1.,-5.2))*.12)*.4; fc = mix(fc, uFloor2, wear*(.45+.7*smoothstep(.35,.65,na.g)));
-        fc *= mix(.80, 1., smoothstep(.02,-.34,fl)); gc = mix(gc, fc, 1.-smoothstep(-.03,.07,fl)); gc = mix(gc, uSnow, (smoothstep(.02,.1,fl)-smoothstep(.1,.5,fl))*.8);
-        if (gp.x < -15.5 && uGrove > .001) { // the winter market: packed snow, a trodden path, the bowl of the lagoon
-          float gr = rbx(gp, vec2(-25.2,.1), vec2(8.2,8.3), 2.4)+wob; gc = mix(gc, mix(uSnow2,uFloor,.42), (1.-smoothstep(-.7,.5,gr))*.8*uGrove); gc = mix(gc, mix(uFloor,uSnow,.25), (1.-smoothstep(-.3,.4,rbx(gp, vec2(-20.6,-11.6), vec2(1.9,3.8), 1.5)+wob*.6))*.85*uGrove);
-          float pa = min(min(sg(gp, vec2(-16.4,-1.2), vec2(-18.1,.2)), sg(gp, vec2(-18.1,.2), vec2(-23.9,1.3))), min(sg(gp, vec2(-17.9,-.4), vec2(-18.3,-4.4)), sg(gp, vec2(-18.3,-4.4), vec2(-20.6,-5.6))));
-          pa = min(pa, min(sg(gp, vec2(-20.6,-5.6), vec2(-24.2,-5.6)), min(sg(gp, vec2(-23.0,-5.4), vec2(-23.0,-1.4)), sg(gp, vec2(-23.0,-1.4), vec2(-24.0,1.3)))));
-          pa += wob*.75-.98-.25*(1.-smoothstep(-19.,-16.,gp.x))*0.; vec3 pc = mix(uFloor, uFloor2, smoothstep(.40,.72,nb.g)*.5+.12*smoothstep(-.3,-.9,pa)); pc *= mix(.80, 1., smoothstep(.02,-.34,pa));
-          float le = lagE(gp); gc = mix(gc, pc, (1.-smoothstep(-.03,.07,pa))*uGrove*smoothstep(1.05,1.2,le+wob*.1)); gc = mix(gc, uSnow, (smoothstep(.02,.1,pa)-smoothstep(.1,.5,pa))*.7*uGrove);
-          if (le < 1.35) { gc = mix(gc, mix(uSnow,uIce,.35), (1.-smoothstep(1.03,1.14,le+wob*.05))*uGrove); vec3 wa = texture2D(uNoise, gp*.15+vec2(uT*.018,uT*.011)).rgb, wb = texture2D(uNoise, gp*.18+vec2(-uT*.016,uT*.020)).rgb, tq = mix(vec3(.030,.50,.56), uDeep*.8, uAur*.45), dp = mix(vec3(.004,.20,.40), uDeep*.55, uAur*.5);
-            vec3 bt = mix(mix(uShallow, vec3(.80,1.,.90), .45), mix(uShallow, vec3(.05,.72,.70), .6), smoothstep(.98,.84,le)); bt = mix(bt, tq, smoothstep(.90,.55,le)); bt = mix(bt, dp, smoothstep(.72,.05,le)*.78);
-            bt += vec3(.30,.85,.80)*((1.-smoothstep(0.,.010,abs(wa.r-wb.r)))*.30+(1.-smoothstep(0.,.012,abs(wa.g-wb.g)))*.13)*smoothstep(1.,.86,le); gc = mix(gc, bt, (1.-smoothstep(.985,1.005,le))*uGrove); }
-        }
-        gc = mix(gc, uIce, smoothstep(-.85,-.25,gd)*.85); diffuseColor.rgb = gc;`,
-      fNormal: 'normal = normalize(normal + (viewMatrix * vec4(gBump.x, 0., gBump.y, 0.)).xyz * 1.1);',
-      fOut: `{ float s = dot(vW.xz, vec2(.17,.11)) + texture2D(uNoise, vW.xz*.02+uT*.004).r*3.2; float a1 = pow(.5+.5*sin(s*1.7+uT*.16), 4.), a2 = pow(.5+.5*sin(s*1.7+2.2+uT*.13), 5.); outgoingLight += uAur*(vec3(.04,.42,.25)*a1 + vec3(.38,.06,.36)*a2)*.62; }`
-    }));
-    ground.receiveShadow = true; ground.frustumCulled = false; scene.add(ground);
-    const bowl = new THREE.Mesh((() => { // the lagoon's bed, same paint, finer mesh
-      const N = 52, M1 = 18, pos = [], idx = []; for (let i = 0; i <= M1; i++) for (let j = 0; j <= N; j++) { const e = i / M1 * 1.4, t = j / N * TAU, r = e / lagW(t); pos.push(LAG.x + cos(t) * r * LAG.rx, lagY(e), LAG.z + sin(t) * r * LAG.rz); }
-      for (let i = 0; i < M1; i++) for (let j = 0; j < N; j++) { const a = i * (N + 1) + j, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })(), ground.material); bowl.receiveShadow = true; bowl.visible = false; scene.add(bowl);
-
-    const seaG = gridGeo(lines(-42, 30, 3, -120, 130), lines(-30, 24, 3, -120, 60), () => SEA_Y); { // no sea under dry land: the lagoon's bed lies lower than the sea
-      const I = seaG.index.array, A = seaG.attributes.position, keep = []; for (let i = 0; i < I.length; i += 6) { const x0 = A.getX(I[i]), z0 = A.getZ(I[i]), x1 = A.getX(I[i + 5]), z1 = A.getZ(I[i + 5]); let wet = false; for (let a = 0; a < 5 && !wet; a++) for (let b = 0; b < 5; b++) if (seaD(lerp(x0, x1, a / 4), lerp(z0, z1, b / 4)) > -0.9) { wet = true; break; } if (x0 > 5.9 && x1 < 18.1 && z0 > 8.9 && z1 < 21.1) wet = false; if (wet) for (let j = 0; j < 6; j++) keep.push(I[i + j]); }
-      // The square round the waterfall: a ring from its sides to the edge of the basin.
-      const pos = Array.from(A.array), nor = Array.from(seaG.attributes.normal.array), as = [], X0 = 5.97, X1 = 18.03, Z0 = 8.97, Z1 = 21.03; for (let i = 0; i < 96; i++) as.push(i / 96 * TAU); for (const x of [X0, X1]) for (const z of [Z0, Z1]) as.push((Math.atan2(z - POOL.z, x - POOL.x) + TAU) % TAU); as.sort((a, b) => a - b);
-      const b0 = pos.length / 3; for (const a of as) { const c = cos(a), s = sin(a), q = min(c > 0 ? (X1 - POOL.x) / c : c < 0 ? (X0 - POOL.x) / c : 1e9, s > 0 ? (Z1 - POOL.z) / s : s < 0 ? (Z0 - POOL.z) / s : 1e9), h = 1.012 / Math.hypot(c / POOL.rx, s / POOL.rz); pos.push(POOL.x + c * q, SEA_Y, POOL.z + s * q, POOL.x + c * h, SEA_Y, POOL.z + s * h); nor.push(0, 1, 0, 0, 1, 0); }
-      for (let i = 0; i < as.length; i++) { const a = b0 + i * 2, b = b0 + (i + 1) % as.length * 2; keep.push(a, a + 1, b, a + 1, b + 1, b); }
-      seaG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); seaG.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); seaG.setIndex(keep); }
-    const sea = new THREE.Mesh(seaG, patch(new THREE.MeshLambertMaterial(), 'sea', {
-      ...wpos, uni: { uNoise: U.noise, uT: U.time, uAur: U.aur, uShallow: G.shallow, uDeep: G.deep, uFoam: G.foam, uGlint: G.glint, uGK: G.glintK },
-      fPars: `varying vec3 vW; uniform sampler2D uNoise; uniform float uT, uAur, uGK; uniform vec3 uShallow, uDeep, uFoam, uGlint; ${SEA_GLSL}`,
-      fColor: `vec2 p = vW.xz; float d = seaD(p)+.12; vec3 a = texture2D(uNoise, p*.052+vec2(uT*.011,uT*.007)).rgb, b = texture2D(uNoise, p*.071+vec2(-uT*.009,uT*.012)).rgb;
-        vec3 c = mix(uShallow, uDeep, smoothstep(.2, 8.5, d+(a.r-.5)*3.4));
-        float web = 1.-smoothstep(.0,.05,abs(a.r-b.r)); float web2 = 1.-smoothstep(.0,.035,abs(a.g-b.g)); c = mix(c, uGlint, (web*.55+web2*.3)*uGK*smoothstep(.36,.62,b.g)); c = mix(c, uDeep*.86, smoothstep(.56,.72,a.g)*.35);
-        // The river: paler, with streaks that run east and open out into the bay.
-        float rv = (1.-smoothstep(1.9,3.1,abs(p.y-13.05+sin(p.x*.4)*.15)))*smoothstep(-10.5,-8.,p.x)*(1.-smoothstep(8.,14.,p.x));
-        vec2 rp = vec2(p.x*.055-uT*.05, p.y*.42+sin(p.x*.5)*.05); float s1 = texture2D(uNoise, rp).g, s2 = texture2D(uNoise, rp*vec2(1.7,1.9)+vec2(-uT*.035,.4)).g;
-        c = mix(c, mix(uShallow, uDeep, .22+.45*smoothstep(.4,2.4,d)), rv*.8); c = mix(c, uDeep, rv*smoothstep(.55,.68,s2)*.35); c = mix(c, uFoam, rv*(smoothstep(.60,.645,s1)*.55 + smoothstep(.625,.655,s2)*.3));
-        float w = d+(b.g-.5)*.55+sin(uT*.8+p.y*.35-p.x*.3)*.09, edge = 1.-smoothstep(.30,.36,w);
-        float t = fract(uT*.085+(a.g)*.5), wv = 1.7-t*1.35, line = (1.-smoothstep(.05,.10,abs(w-wv)))*smoothstep(.0,.25,t)*smoothstep(.40,.52,a.g+b.r*.12);
-        c = mix(c, uFoam, max(edge, line*.75)); c = mix(c, mix(uShallow,uFoam,.45), (smoothstep(1.15,.36,w))*(1.-edge)*.55); diffuseColor.rgb = c;`,
