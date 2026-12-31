@@ -150,6 +150,60 @@
 #ui .port.most.hot{animation:glow .6s infinite alternate ease-in-out}
 @keyframes glow{to{box-shadow:0 0 0 4.500px var(--must)}}
 
+/* ---- hauling a giant: how tight the rope is, and the red paw that says let go ---- */
+#ui .hold{z-index:2}
+#ui .hold>div{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+#ui .paw{width:98px;height:98px;display:none}
+#ui .paw.on{display:block}
+#ui .paw svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 55%;animation:letgo .5s infinite alternate ease-in-out}
+@keyframes letgo{from{transform:scale(.96)}to{transform:scale(1.04)}}
+#ui .pulls .paw svg{animation:tremble .11s infinite alternate linear}
+@keyframes tremble{from{transform:rotate(-7deg) scale(1.13)}to{transform:rotate(7deg) scale(1.13)}}
+#ui .taut{position:relative;width:84px;height:16px;border-radius:9px;background:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 2.500px var(--snow),0 5px 0 rgba(6,36,48,.35);overflow:hidden}
+#ui .taut i{position:absolute;inset:0;border-radius:5px;background:#4fc06a;transform-origin:0 50%;transform:scaleX(0)}
+#ui .taut::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 8px,rgba(13,62,80,.34) 8px 10.500px)}
+#ui .amber .taut i{background:var(--must)}
+#ui .red .taut i{background:#ff4a35}
+#ui .red .taut{animation:strained .08s infinite alternate linear}
+@keyframes strained{from{transform:translate(-2.500px,1px)}to{transform:translate(2.500px,-1px)}}
+#ui .fray{position:absolute;inset:0;z-index:1;display:none;box-shadow:inset 0 0 0 7px #ec3b2a,inset 0 0 34px 8px rgba(236,59,42,.55);opacity:.55}
+#ui .fray.on{display:block}
+#ui .fray.pulls{animation:alarm .28s infinite alternate ease-in-out}
+@keyframes alarm{from{opacity:.45}to{opacity:1}}
+
+/* ---- pushing: the heat of the ring, and what is left of the giant ---- */
+#ui .heat{--h:0;z-index:1;justify-content:flex-start}
+#ui .heat>div{position:relative;flex:none;display:flex;align-items:center;gap:2px;transform-origin:0 60%;transform:scale(calc(.82 + .5*var(--h)));font:400 32px/1 var(--title);letter-spacing:.02em;color:var(--snow);text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),1.500px 1.500px 0 var(--ink),-1.500px 1.500px 0 var(--ink),1.500px -1.500px 0 var(--ink),-1.500px -1.500px 0 var(--ink),0 3px 0 var(--ink)}
+#ui .heat>div::before{content:"";position:absolute;left:-22px;right:-22px;top:-20px;bottom:-20px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,61,.95),rgba(255,140,60,.55) 55%,rgba(255,107,87,0));opacity:calc(var(--h)*.9);z-index:-1}
+#ui .heat b{font-weight:400}
+#ui .heat i{width:30px;height:32px;transform-origin:50% 100%;transform:scale(calc(.5 + .5*var(--h)))}
+#ui .heat.warm{color:var(--must)}
+#ui .heat.warm>div{color:var(--must)}
+#ui .heat.hot>div{color:#ff9a4a}
+#ui .heat.hot svg{transform-origin:50% 100%;animation:flicker .16s infinite alternate ease-in-out}
+#ui .heat.most>div{color:#fff3c4}
+@keyframes flicker{from{transform:scale(1,.94) skewX(-3deg)}to{transform:scale(.97,1.08) skewX(3deg)}}
+#ui .strip{align-items:center;gap:12px;height:40px;padding:0 13px 0 12px;order:-1}
+#ui .long{position:relative;width:138px;height:29px;flex:none}
+#ui .long svg{display:block;width:138px;height:29px;overflow:visible}
+#ui .long .gone,#ui .long .rest{position:absolute;inset:0}
+#ui .long .gone{filter:brightness(0) invert(1);opacity:.2}
+#ui .long .edge{position:absolute;left:-4px;top:1px;width:8px;height:27px;border-radius:50%;background:#ff9a83;box-shadow:inset 0 0 0 2px var(--snow);display:none}
+#ui .long .edge.on{display:block}
+#ui .strip b{min-width:62px;font:400 18px/1 var(--title);text-align:right;white-space:nowrap}
+#ui .reckon .sign{display:flex;align-items:center;gap:13px;padding:9px 22px 11px 15px}
+#ui .reckon .pic{width:60px;height:60px;flex:none}
+#ui .reckon .words .blurb{font-size:16px;font-weight:900;line-height:1.1}
+#ui .reckon .words b{font-size:43px;line-height:1;color:var(--must);text-shadow:0 3px 0 var(--ink);white-space:nowrap}
+#ui .bow .sign{background:linear-gradient(100deg,#ff6b57 0 16.500%,#ff9a3d 0 33%,#ffc43d 0 50%,#3fb68b 0 66.500%,#3c93cf 0 83%,#8f7ae0 0);animation:party .5s infinite alternate ease-in-out}
+#ui .bow .pic{padding:7px;border-radius:50%;background:var(--snow);box-shadow:0 0 0 3px var(--ink)}
+#ui .bow .words .blurb{font-size:19px;color:var(--snow);text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+#ui .bow .words b{color:var(--snow);text-shadow:2.500px 0 0 var(--ink),-2.500px 0 0 var(--ink),0 2.500px 0 var(--ink),0 -2.500px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 5px 0 var(--ink)}
+@keyframes party{from{transform:rotate(-1.200deg)}to{transform:rotate(1.200deg) scale(1.03)}}
+#ui .party{position:absolute;inset:0;z-index:4}
+#ui .party i{position:absolute;left:-6px;top:0;width:11px;height:16px;border-radius:2px;background:var(--must);opacity:0}
+#ui .party i:nth-child(3n){background:var(--coral)}#ui .party i:nth-child(4n){background:#3fb68b}#ui .party i:nth-child(5n){background:var(--snow);width:13px;height:9px}#ui .party i:nth-child(7n){background:#8f7ae0}
+
 /* ---- the gondola ride: cloud, snow, and nothing to be seen behind them for a moment ---- */
 #ui .sky{position:absolute;inset:0;z-index:2;display:none;overflow:hidden}
 #ui .sky.on{display:block}
@@ -157,7 +211,12 @@
 #ui .puff{position:absolute;left:0;top:0;width:360px;height:190px;transform-origin:0 0;will-change:transform}
 #ui .puff svg{display:block;width:100%;overflow:visible}
 #ui .snowfall{position:absolute;left:0;top:0;width:100%;height:125%;opacity:0;will-change:transform}
-#ui .sky.still .puff,#ui .sky.still .snowfall{display:none}
+#ui .gull,#ui .prick{position:absolute;left:0;top:0;display:none;will-change:transform}
+#ui .gull svg{display:block;width:110px;margin:-30px 0 0 -55px;overflow:visible}
+#ui .wing{transform-origin:55px 33px}
+#ui .prick svg{display:block;width:24px;margin:-20px 0 0 -12px}
+#ui .sea .gull,#ui .sea .prick.on{display:block}
+#ui .sky.still .puff,#ui .sky.still .snowfall,#ui .sky.still .gull,#ui .sky.still .prick{display:none}
 
 /* ---- health of an ice block or a rock ---- */
 #ui .frosts{position:absolute;inset:0;z-index:1}
@@ -206,6 +265,8 @@
 #ui .float>.amber{color:var(--must);font-size:24px}
 #ui .float>.leak{gap:8px;padding:6px 14px 7px 9px;border-radius:10px;background:#7a4326;color:var(--snow);text-shadow:none;letter-spacing:.02em;font-size:22px;box-shadow:0 0 0 2.500px var(--snow),0 5px 0 2px var(--ink);rotate:-3deg}
 #ui .float>.leak i{width:34px;height:34px}
+#ui .float>.snap{gap:8px;padding:6px 15px 7px 9px;border-radius:10px;background:var(--ink);color:var(--snow);text-shadow:none;letter-spacing:.02em;font-size:23px;box-shadow:0 0 0 2.500px var(--snow),0 5px 0 2px var(--ink-low);rotate:-3deg}
+#ui .float>.snap i{width:38px;height:38px}
 #ui .float>.butt{font-size:30px;flex-direction:row-reverse}
 #ui .float>.butt i{width:33px;height:33px}
 #ui .float>.phew{padding:4px 13px 6px;border-radius:16px 16px 16px 4px;background:var(--snow);color:var(--ink);box-shadow:0 0 0 3px var(--ink);text-shadow:none;letter-spacing:.02em;font-size:22px}
@@ -322,12 +383,14 @@
   #ui *,#ui *::before{animation:none!important;transition:none!important}
 }
 @media (max-width:379px){
+  #ui .banner .words b{font-size:24px}
   #ui .buy{width:86px}
   #ui .row{gap:9px}
   #ui .row .fx{column-gap:5px;letter-spacing:-.01em}
   #ui .row>.pic{width:50px;height:50px}
 }
 @media (max-height:700px){
+  #ui .paw{width:82px;height:82px}
   #ui .row{padding:5px 8px 6px}
   #ui .row .words{line-height:1.2}
   #ui .row .blurb{line-height:1.15}

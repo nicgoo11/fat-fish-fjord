@@ -331,7 +331,7 @@ FJ.makeQuarry = K => {
   /* ---------- What the simulation tells ---------- */
   const digger = e => { if (!e.helper) return S.player; for (const h of S.helpers) if (h.role === 'miner') return h; return S.player; };
   const event = e => {
-    const P = K.P; if (S.player.x < 50 && e.type !== 'gem') return; switch (e.type) {
+    const P = K.P; if (K.zone !== 1 && e.type !== 'gem') return; switch (e.type) {
       case 'rock-hit': { const v = view[idxOf(e.id)], k = S.rocks[idxOf(e.id)], w = digger(e), dx = e.x - w.x, dz = e.z - w.z, d = hypot(dx, dz) || 1, hx = e.x - dx / d * 0.86, hz = e.z - dz / d * 0.86, first = e.k > 0.99 - 1 / 3 && v.snow > 0.9; v.dx = dx / d; v.dz = dz / d; v.jv = e.helper ? 3.6 : 5.2; v.qv = e.helper ? 4.6 : 6.6; v.flash = e.helper ? 0.7 : 1; if (!onScreen(e.x, e.z, 2)) break;
         const far = 1 - e.k; for (let i = 0; i < 3 + (far > 0.5); i++) { const a = atan2(-dx, -dz) + rr1() * 1.2, q = 1.4 + random() * 1.9; chunk(hx, 0.75 + random() * 0.35, hz, sin(a) * q, 2.2 + random() * 2.4, cos(a) * q, 0.07 + random() * 0.075, random() < amberIn(k.col, k.rich) * 0.45 ? 1 : 0); }
         for (let i = 0; i < 9; i++) bit(hx + rr1() * 0.2, 0.85 + rr1() * 0.25, hz + rr1() * 0.2, -dx / d * (0.8 + random() * 2.2) + rr1() * 1.9, 2 + random() * 3, -dz / d * (0.8 + random() * 2.2) + rr1() * 1.9, 0.6, 0.035 + random() * 0.045, i % 3 === 0 ? HONEY : i % 3 === 1 ? T.r2 : T.r1, 11);
@@ -350,7 +350,7 @@ FJ.makeQuarry = K => {
   const reset = () => { for (const f of F) f.t = 9; for (const v of view) { v.back = 9; v.dmg = v.flash = v.j = v.jv = v.q = v.qv = 0; v.snow = 1; } mole = null; };
   const begin = () => { nGem = 0; };
   const frame = dt => {
-    if (S.player.x < 50) return; if (stale) build(); if (openT >= 0 && openT < 9) openT = min(9, openT + dt);
+    if (K.zone !== 1) return; if (stale) build(); if (openT >= 0 && openT < 9) openT = min(9, openT + dt);
     for (const p of rockP) p.n = 0; const seen = S.player.x > 66; if (seen) { rocks(dt); barrier(dt); lying(); } else beamI.visible = plankI.visible = sign.visible = rubble.visible = false; flying(dt);
     for (const p of rockP) { p.m.count = p.n; p.m.visible = p.n > 0; if (p.n) p.m.instanceMatrix.needsUpdate = p.a.needsUpdate = p.b.needsUpdate = true; }
     if (seen) for (let i = 0; i < shine.length; i++) { const q = shine[i], w = 1 + 0.05 * sin(K.time * 1.7 + i * 2); if (!onScreen(q[0], q[2], 4)) continue; board(8, q[0], q[1], q[2], q[3] * w, 0, 1, q[4] ? -1.6 : 0.4, 1, q[4] ? 0.62 : 0.8, q[4] ? 0.18 : 0.42, q[4] ? night ? 0.42 : 0.15 : night ? 0.55 : 0.3); }

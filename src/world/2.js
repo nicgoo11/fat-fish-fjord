@@ -38,6 +38,26 @@
     miner(g) { // a cart full of crystals and a pick
       for (const [x, y, t, q] of [[32, 34, -0.35, 1], [52, 27, 0.05, 1.25], [71, 36, 0.4, 0.95]]) { g.save(); g.translate(x, y); g.rotate(t); g.scale(q, q); poly(g, 0, -19, 10, -8, 8, 20, -8, 20, -10, -8); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(-10, -8); g.lineTo(0, -3); g.lineTo(10, -8); g.moveTo(0, -3); g.lineTo(0, 20); g.stroke(); g.restore(); }
       g.fillStyle = INK; g.fillRect(8, 46, 86, 5); g.fillStyle = '#fff'; rr(g, 8, 50, 84, 9, 4); g.fill(); poly(g, 13, 61, 87, 61, 76, 84, 24, 84); g.fill(); for (const x of [32, 68]) { g.fillStyle = INK; disc(g, x, 87, 13); g.fillStyle = '#fff'; disc(g, x, 87, 9); g.fillStyle = INK; disc(g, x, 87, 3.4); } g.fillStyle = INK; for (const x of [34, 50, 66]) g.fillRect(x - 1.7, 64, 3.4, 9); },
+    balloon(g) { // a swollen puffer over its basket
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + 0.1, c = cos(a), n = sin(a); poly(g, 48 + c * 30 - n * 5, 34 + n * 30 + c * 5, 48 + c * 41, 34 + n * 41 * 0.94, 48 + c * 30 + n * 5, 34 + n * 30 - c * 5); g.fill(); } disc(g, 48, 34, 32, 30); poly(g, 74, 34, 97, 20, 92, 35, 97, 50); g.fill();
+      g.fillStyle = INK; disc(g, 34, 27, 7.5); disc(g, 60, 27, 7.5); g.fillStyle = '#fff'; disc(g, 36, 24.5, 2.6); disc(g, 62, 24.5, 2.6); g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.ellipse(47, 43, 6, 5, 0, 0, TAU); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(26, 60); g.lineTo(32, 76); g.moveTo(48, 66); g.lineTo(48, 76); g.moveTo(70, 60); g.lineTo(64, 76); g.stroke(); rr(g, 24, 74, 48, 8, 4); g.fill(); g.beginPath(); g.moveTo(28, 84); g.lineTo(68, 84); g.lineTo(63, 99); g.lineTo(33, 99); g.closePath(); g.fill(); },
+    rollers(g) { // logs in a row, a big fish sliding over them
+      fishIcon(g, 44, 27, 33); g.lineWidth = 7; g.beginPath(); g.moveTo(4, 57); g.lineTo(82, 57); g.stroke(); g.fillStyle = '#fff'; poly(g, 78, 45, 98, 57, 78, 69); g.fill();
+      for (let i = 0; i < 4; i++) { const x = 14 + i * 24; g.fillStyle = '#fff'; disc(g, x, 84, 11.5); g.strokeStyle = INK; g.lineWidth = 3.4; g.beginPath(); g.arc(x, 84, 6.2, -2.4, 1.6); g.stroke(); g.fillStyle = INK; disc(g, x, 84, 2); } },
+    blades(g) { // a ring with thin blades that point inward, slices beside it
+      g.lineWidth = 9; g.beginPath(); g.arc(42, 50, 36, 0, TAU); g.stroke(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2; g.save(); g.translate(42, 50); g.rotate(a); g.beginPath(); g.moveTo(33, -7); g.quadraticCurveTo(20, -7, 8, 1); g.quadraticCurveTo(22, 4, 33, 6); g.closePath(); g.fill(); g.restore(); }
+      for (const [x, y] of [[88, 20], [91, 50], [88, 80]]) { g.fillStyle = INK; disc(g, x, y, 12.5, 15.5); g.fillStyle = '#fff'; disc(g, x, y, 8.5, 12.5); g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.ellipse(x, y, 4, 7, 0, 0, TAU); g.stroke(); } },
+    stands(g) { // rows of heads under bunting
+      g.lineWidth = 4; g.beginPath(); g.moveTo(4, 8); g.quadraticCurveTo(50, 26, 96, 8); g.stroke(); for (const [x, y] of [[16, 13], [33, 17], [50, 18], [67, 17], [84, 13]]) { poly(g, x - 7, y, x + 7, y, x, y + 14); g.fill(); }
+      const row = (y, w, n) => { rr(g, 50 - w / 2, y, w, 9, 3); g.fill(); for (let i = 0; i < n; i++) { const x = 50 + (i - (n - 1) / 2) * 17; disc(g, x, y - 9, 6.5); } }; row(55, 58, 3); row(75, 76, 4); row(91, 96, 0); for (let i = 0; i < 5; i++) { g.fillStyle = INK; disc(g, 16 + i * 17, 85, 8.3); g.fillStyle = '#fff'; disc(g, 16 + i * 17, 84, 6.3); } g.fillStyle = '#fff'; rr(g, 2, 90, 96, 9, 3); g.fill(); },
+    winch(g) { // a capstan with a rope that runs off to a hook
+      rr(g, 14, 86, 56, 12, 5); g.fill(); g.beginPath(); g.moveTo(24, 30); g.lineTo(60, 30); g.quadraticCurveTo(50, 56, 62, 84); g.lineTo(22, 84); g.quadraticCurveTo(34, 56, 24, 30); g.fill(); g.lineWidth = 8; g.beginPath(); g.moveTo(4, 20); g.lineTo(80, 20); g.stroke(); rr(g, 30, 8, 24, 22, 5); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 4; for (const y of [50, 58, 66]) { g.beginPath(); g.moveTo(27, y + 2); g.quadraticCurveTo(42, y + 7, 57, y); g.stroke(); } g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(54, 58); g.lineTo(86, 46); g.stroke(); g.lineWidth = 6.5; g.beginPath(); g.moveTo(86, 44); g.lineTo(86, 64); g.arc(77.5, 66, 8.5, 0, PI * 0.95); g.stroke(); },
+    ox(g) { // a musk ox: a curtain of hair, horns that swing down and out
+      g.beginPath(); g.moveTo(12, 42); g.quadraticCurveTo(14, 6, 50, 6); g.quadraticCurveTo(86, 6, 88, 42); g.lineTo(90, 78); g.lineTo(81, 70); g.lineTo(76, 88); g.lineTo(67, 78); g.lineTo(60, 96); g.lineTo(50, 86); g.lineTo(40, 96); g.lineTo(33, 78); g.lineTo(24, 88); g.lineTo(19, 70); g.lineTo(10, 78); g.closePath(); g.fill();
+      const horn = s => { g.beginPath(); g.moveTo(50, 17); g.bezierCurveTo(50 + s * 22, 12, 50 + s * 34, 24, 50 + s * 34, 44); g.bezierCurveTo(50 + s * 35, 56, 50 + s * 44, 55, 50 + s * 47, 44); }; g.strokeStyle = INK; g.lineWidth = 19; for (const s of [-1, 1]) { horn(s); g.stroke(); } g.strokeStyle = '#fff'; g.lineWidth = 10; for (const s of [-1, 1]) { horn(s); g.stroke(); }
+      g.fillStyle = INK; disc(g, 37, 48, 4.4); disc(g, 63, 48, 4.4); g.beginPath(); g.ellipse(50, 68, 15, 11, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; disc(g, 44, 67, 2.8); disc(g, 56, 67, 2.8); },
     ship(g) { poly(g, 47, 6, 47, 64, 10, 64); g.fill(); poly(g, 55, 16, 88, 64, 55, 64); g.fill(); g.beginPath(); g.moveTo(4, 70); g.lineTo(96, 70); g.quadraticCurveTo(88, 95, 72, 95); g.lineTo(26, 95); g.quadraticCurveTo(10, 95, 4, 70); g.fill(); }
   };
   const PAD_W = 256, PAD_H = 272;
@@ -234,27 +254,32 @@
 
   /* ---------- Penguin for the crowd: one cheap mesh, the pattern is painted by the shader ----------
      parts: 0 body, 1 scarf (tint A), 4 / 5 flippers, 10 bobble hat, 11 ear muffs (tint B), 12 the pointed hat of the market's customers, 20 hat bits that stay white;
-     for the peak ('cold'): 13 a striped blanket and a cap with ear flaps (tint B), 23 the wool on it that stays white */
+     for the peak ('cold'): 13 a striped blanket and a cap with ear flaps (tint B), 23 the wool on it that stays white;
+     for the cove ('fan'): 14 a knitted hat that is a fish (tint B), 24 its eyes and belly */
   const penguinGeo = pointed => {
-    const k = new Kit(true), O = 0xff9a2e;
-    k.add(lathe([[0, 0.03], [0.25, 0.05], [0.35, 0.2], [0.365, 0.4], [0.32, 0.62], [0.285, 0.78], [0.3, 0.92], [0.24, 1.07], [0.13, 1.15], [0, 1.17]], 11), 0x2e3c66, { ao: 0.2, r: [0, PI / 11, 0] });
+    const k = new Kit(true), O = 0xff9a2e, few = pointed === 'fan' ? 1 : 0, N = few ? 9 : 11; // the fans stand so close that they make do with fewer triangles
+    k.add(lathe([[0, 0.03], [0.25, 0.05], [0.35, 0.2], [0.365, 0.4], [0.32, 0.62], [0.285, 0.78], [0.3, 0.92], [0.24, 1.07], [0.13, 1.15], [0, 1.17]], N), 0x2e3c66, { ao: 0.2, r: [0, PI / N, 0] });
     k.add(new THREE.ConeGeometry(0.075, 0.19, 5), O, { p: [0, 0.86, 0.35], r: [PI / 2, 0, 0], s: [1.15, 1, 0.8], ao: 0 });
     for (const s of [-1, 1]) {
-      k.add(ball(0.13, 6, 3), O, { p: [s * 0.15, 0.05, 0.13], s: [0.85, 0.45, 1.3], ao: 0 });
-      k.add(ball(0.2, 6, 4), 0x263257, { p: [s * 0.35, 0.47, 0.02], s: [0.34, 1.12, 0.72], r: [0, 0, s * 0.3], part: s < 0 ? 4 : 5, ao: 0 });
-      k.add(ball(0.105, 6, 4), 0xffffff, { p: [s * 0.3, 0.95, 0], s: [0.7, 1, 1], part: 11, ao: 0.1 });
+      k.add(ball(0.13, 6 - few, 3), O, { p: [s * 0.15, 0.05, 0.13], s: [0.85, 0.45, 1.3], ao: 0 });
+      k.add(ball(0.2, 6, 4 - few), 0x263257, { p: [s * 0.35, 0.47, 0.02], s: [0.34, 1.12, 0.72], r: [0, 0, s * 0.3], part: s < 0 ? 4 : 5, ao: 0 });
+      k.add(ball(0.105, 6, 4 - few), 0xffffff, { p: [s * 0.3, 0.95, 0], s: [0.7, 1, 1], part: 11, ao: 0.1 });
     }
-    k.add(ring(0.285, 0.075, 4, 11), 0xffffff, { p: [0, 0.725, 0], r: [PI / 2, 0, 0], s: [1.06, 1.06, 1], part: 1, ao: 0.15 });
+    k.add(ring(0.285, 0.075, 4 - few, N), 0xffffff, { p: [0, 0.725, 0], r: [PI / 2, 0, 0], s: [1.06, 1.06, 1], part: 1, ao: 0.15 });
     k.add(new THREE.BoxGeometry(0.13, 0.27, 0.06), 0xeeeeee, { p: [0.14, 0.58, 0.345], r: [-0.12, 0, 0.12], part: 1, ao: 0.1 });
     if (pointed !== 'cold') k.at([0, 1.07, -0.075], [-0.38, 0, 0], 1, () => { // hat sits back so the eyes stay clear
-      k.add(dome(0.262, 9, 3), 0xffffff, { s: [1, 1.05, 1], part: 10, ao: 0.1 }); k.add(ring(0.25, 0.05, 3, 10), 0xffffff, { p: [0, 0.01, 0], r: [PI / 2, 0, 0], part: 20, ao: 0.1 }); k.add(ball(0.095, 6, 4), 0xffffff, { p: [0, 0.32, 0], part: 20, ao: 0.1 });
+      k.add(dome(0.262, 9, 3 - few), 0xffffff, { s: [1, 1.05, 1], part: 10, ao: 0.1 }); k.add(ring(0.25, 0.05, 3, 10 - few), 0xffffff, { p: [0, 0.01, 0], r: [PI / 2, 0, 0], part: 20, ao: 0.1 }); k.add(ball(0.095, 6, 4 - few), 0xffffff, { p: [0, 0.32, 0], part: 20, ao: 0.1 });
     });
-    k.add(ring(0.31, 0.03, 3, 8, PI), 0xffffff, { p: [0, 0.93, 0], part: 11, ao: 0 });
+    k.add(ring(0.31, 0.03, 3, 8 - few * 2, PI), 0xffffff, { p: [0, 0.93, 0], part: 11, ao: 0 });
     if (pointed === 'cold') { // wrapped up to the beak
       const a = col(0xffffff), b = col(0xb8b0c4), wrapG = new THREE.LatheGeometry([[0.47, 0.13], [0.455, 0.3], [0.43, 0.48], [0.375, 0.66], [0.31, 0.8]].map(p => new THREE.Vector2(p[0], p[1])), 11, 0.5, TAU - 1.0);
       k.add(wrapG, (c, x, y) => c.copy(y > 0.2 && y < 0.4 || y > 0.6 ? b : a), { part: 13, ao: 0.1 }); k.add(ring(0.31, 0.085, 3, 9), 0xffffff, { p: [0, 0.76, 0], r: [PI / 2, 0, 0], part: 13, ao: 0.1 }); k.add(ring(0.465, 0.03, 2, 9, TAU - 1.0), 0xffffff, { p: [0, 0.14, 0], r: [PI / 2, 0, PI / 2 + 0.5], part: 23, ao: 0 });
       k.at([0, 1.06, -0.05], [-0.26, 0, 0], 1, () => { k.add(dome(0.275, 10, 3), 0xffffff, { s: [1.02, 0.95, 1.02], part: 13, ao: 0.1 }); k.add(ring(0.272, 0.07, 4, 10), 0xffffff, { p: [0, 0.02, 0], r: [PI / 2, 0, 0], part: 23, ao: 0.1 }); for (const s of [-1, 1]) k.add(ball(0.12, 6, 4), 0xffffff, { p: [s * 0.29, -0.14, 0.02], s: [0.5, 1.35, 0.85], part: 23, ao: 0.1 }); });
-    } else if (pointed) k.at([0, 1.06, -0.075], [-0.34, 0, 0], 1, () => {
+    } else if (pointed === 'fan') k.at([0, 1.05, -0.07], [-0.32, 0, 0], 1, () => { // nose over the brow, tail in the air
+      k.add(dome(0.275, 9, 3), 0xffffff, { s: [1, 1.0, 1.12], part: 14, ao: 0.12 }); k.add(ring(0.268, 0.06, 3, 9), 0xffffff, { p: [0, 0.01, 0.01], r: [PI / 2, 0, 0], s: [1, 1.1, 1], part: 24, ao: 0.1 });
+      k.add(new THREE.ConeGeometry(0.17, 0.3, 4), 0xe0e0e0, { p: [0, 0.31, -0.24], r: [2.5, 0, 0], s: [0.34, 1, 1.25], part: 14, ao: 0 }); k.add(new THREE.ConeGeometry(0.1, 0.2, 3), 0xe0e0e0, { p: [0, 0.3, 0.02], r: [-0.5, 0, 0], s: [0.3, 1, 1], part: 14, ao: 0 });
+      for (const s of [-1, 1]) { k.add(ball(0.085, 6, 3), 0xffffff, { p: [s * 0.17, 0.17, 0.2], s: [0.7, 1, 1], part: 24, ao: 0 }); k.add(ball(0.05, 4, 2), 0x1c1a2c, { p: [s * 0.205, 0.18, 0.255], part: 24, ao: 0 }); }
+    }); else if (pointed) k.at([0, 1.06, -0.075], [-0.34, 0, 0], 1, () => {
       const g = lathe([[0.265, 0], [0.25, 0.13], [0.21, 0.13], [0.21, 0.13], [0.2, 0.26], [0.16, 0.26], [0.15, 0.39], [0.11, 0.39], [0.1, 0.5], [0.035, 0.62]].filter((p, i) => i !== 3), 10), A = g.attributes.position, red = col(0xe23b3f), wh = col(0xffffff), bend = y => 0.5 * y * y; g.computeVertexNormals();
       for (let i = 0; i < A.count; i++) A.setX(i, A.getX(i) + bend(A.getY(i)));
       k.add(g, (c, x, y) => c.copy(y > 0.2 && y < 0.34 || y > 0.45 ? wh : red), { part: 12, ao: 0.05 }); k.add(ring(0.255, 0.06, 4, 10), 0xffffff, { p: [0, 0.01, 0], r: [PI / 2, 0, 0], part: 12, ao: 0.1 }); k.add(ball(0.095, 7, 5), 0xffffff, { p: [bend(0.66) + 0.01, 0.66, 0], part: 12, ao: 0.1 });
@@ -268,41 +293,3 @@
     for (const n in pieces) { const [kit, x, y, z, low] = pieces[n], m = kit.mesh(mat, { receive: n === 'body' || n === 'head' }); m.position.set(x, y, z); (low ? root : spine).add(m); f[n] = m; }
     return f;
   };
-  const eyes = (k, x, y, z, r, turn = 0.25) => { for (const s of [-1, 1]) { k.add(ball(r, 8, 7), 0x1c1a2c, { p: [s * x, y, z], s: [0.85, 1.12, 0.6], r: [0, s * turn, 0], ao: 0 }); k.add(ball(r * 0.36, 5, 4), 0xffffff, { p: [s * x + r * 0.24, y + r * 0.42, z + r * 0.5], ao: 0 }); } };
-
-  const otter = mat => {
-    const M = 0xf7b52c, M2 = 0xdd921a, FUR = 0x8f5b3b, PALE = 0xf6dfc0, RED = 0xe2453f, RED2 = 0xc42f33, TEAL = 0x2b9c98, BOOT = 0x2c4a6e;
-    const body = new Kit(), head = new Kit(), arm = new Kit(), leg = new Kit(), tail = new Kit();
-    body.add(lathe([[0, 0.02], [0.4, 0], [0.445, 0.03], [0.43, 0.12], [0.375, 0.34], [0.315, 0.54], [0.25, 0.68], [0, 0.72]], 18), M, { ao: 0.22, s: [1, 1, 0.92] });
-    body.add(ring(0.43, 0.035, 5, 20), M2, { p: [0, 0.05, 0], r: [PI / 2, 0, 0], s: [1, 0.92, 1], ao: 0 });
-    body.add(rbox(0.1, 0.56, 0.05, 0.02), M2, { p: [0, 0.32, 0.335], r: [-0.17, 0, 0], ao: 0 });
-    for (const y of [0.16, 0.32, 0.48]) body.add(ball(0.036, 7, 5), PALE, { p: [0, y, 0.415 - y * 0.2], ao: 0 });
-    for (const s of [-1, 1]) body.add(rbox(0.17, 0.12, 0.05, 0.03), M2, { p: [s * 0.24, 0.2, 0.3], r: [-0.15, s * 0.65, 0], ao: 0 });
-    body.add(ring(0.235, 0.092, 7, 16), TEAL, { p: [0, 0.7, 0.01], r: [PI / 2, 0, 0], ao: 0.12 }); body.add(rbox(0.16, 0.34, 0.07, 0.03), TEAL, { p: [0.2, 0.52, 0.29], r: [-0.12, 0.35, 0.1], ao: 0 }); body.add(rbox(0.165, 0.06, 0.075, 0.02), 0xfff1da, { p: [0.215, 0.42, 0.31], r: [-0.12, 0.35, 0.1], ao: 0 });
-    // Head
-    head.add(ball(0.38, 18, 13), FUR, { p: [0, 0.27, 0], s: [1.1, 0.95, 0.98], ao: 0.1 });
-    for (const s of [-1, 1]) { head.add(ball(0.185, 12, 9), PALE, { p: [s * 0.115, 0.165, 0.3], s: [1.08, 0.84, 0.8], ao: 0 }); head.add(ball(0.095, 9, 7), FUR, { p: [s * 0.4, 0.3, -0.03], s: [0.6, 1, 1], ao: 0 }); head.add(ball(0.05, 7, 5), 0xf2a29a, { p: [s * 0.3, 0.2, 0.25], s: [1, 0.7, 0.5], ao: 0 }); }
-    head.add(ball(0.13, 9, 7), PALE, { p: [0, 0.08, 0.27], s: [1.1, 0.7, 0.8], ao: 0 }); head.add(ball(0.085, 10, 8), 0x33202b, { p: [0, 0.27, 0.415], s: [1.3, 0.85, 0.8], ao: 0 }); eyes(head, 0.18, 0.36, 0.3, 0.075);
-    // Beanie, small and pushed well back so the face shows from above
-    const rib = [col(RED), col(RED2)]; head.at([0, 0.41, -0.1], [-0.5, 0, 0], 1, () => {
-      head.add(dome(0.33, 20, 7, 0.52), (c, x, y, z) => c.copy(rib[Math.round((Math.atan2(z, x) + PI) / TAU * 20) & 1]), { s: [1.05, 1.02, 1], ao: 0.05 });
-      head.add(ring(0.325, 0.058, 6, 20), (c, x, y) => c.copy(rib[Math.round((Math.atan2(y, x) + PI) / TAU * 20) & 1]), { p: [0, 0.03, 0], r: [PI / 2, 0, 0], s: [1.05, 1.02, 1.15], ao: 0 }); head.add(ball(0.12, 10, 8), 0xfff1da, { p: [0, 0.4, 0], ao: 0.1 });
-    });
-    arm.add(caps(0.1, 0.26, 3, 9), M, { p: [0, -0.17, 0], ao: 0.1 }); arm.add(ring(0.1, 0.03, 5, 10), M2, { p: [0, -0.3, 0], r: [PI / 2, 0, 0], ao: 0 }); arm.add(ball(0.098, 9, 7), FUR, { p: [0, -0.385, 0], ao: 0 });
-    leg.add(cyl(0.115, 0.12, 0.3, 10), BOOT, { p: [0, -0.16, 0] }); leg.add(rbox(0.25, 0.2, 0.4, 0.09, 2), BOOT, { p: [0, -0.3, 0.06] }); leg.add(rbox(0.265, 0.06, 0.42, 0.028), 0xfff1da, { p: [0, -0.385, 0.06], ao: 0 }); leg.add(ring(0.12, 0.03, 5, 10), 0xfff1da, { p: [0, -0.03, 0], r: [PI / 2, 0, 0], ao: 0 });
-    tail.add(tube([[0, 0.06, 0], [0, 0, -0.2], [0, -0.1, -0.42], [0, -0.06, -0.66]], 0.105, 9, 8), FUR, { ao: 0.1, s: [1.25, 1, 1] }); tail.add(ball(0.1, 8, 6), FUR, { p: [0, -0.055, -0.67], s: [1.2, 0.95, 1.2], ao: 0 });
-    return rig(mat, { body: [body, 0, 0.36, 0], head: [head, 0, 1.12, 0.02], armL: [arm, -0.31, 0.95, 0], armR: [arm, 0.31, 0.95, 0], legL: [leg, -0.16, 0.41, 0, true], legR: [leg, 0.16, 0.41, 0, true], tail: [tail, 0, 0.47, -0.32] });
-  };
-  const puffin = mat => {
-    const K = 0x2b3150, W = 0xfffaf2, O = 0xff8a2b, AP = 0x3aa7d8, body = new Kit(), wing = new Kit(), leg = new Kit(), head = new Kit();
-    body.add(lathe([[0, 0], [0.24, 0.02], [0.36, 0.2], [0.365, 0.4], [0.29, 0.66], [0, 0.72]], 16), K, { ao: 0.2 });
-    body.add(ball(0.33, 14, 10), W, { p: [0, 0.34, 0.085], s: [0.93, 1.02, 0.94], ao: 0.1 });
-    body.add(ball(0.345, 14, 9), AP, { p: [0, 0.24, 0.088], s: [0.95, 0.9, 0.96], ao: 0.12 }); body.add(rbox(0.32, 0.2, 0.06, 0.03), 0xffffff, { p: [0, 0.24, 0.41], ao: 0 }); body.add(ring(0.33, 0.03, 5, 18), 0xffffff, { p: [0, 0.5, 0.05], r: [PI / 2, 0, 0], ao: 0 });
-    head.add(ball(0.29, 16, 12), K, { p: [0, 0.2, 0], ao: 0 }); for (const s of [-1, 1]) head.add(ball(0.175, 11, 9), W, { p: [s * 0.135, 0.19, 0.125], s: [0.95, 1.1, 0.86], ao: 0 }); eyes(head, 0.155, 0.24, 0.27, 0.05, 0.4);
-    const beak = plate(s => { s.moveTo(0, -0.16); s.quadraticCurveTo(0.34, -0.12, 0.4, 0.0); s.quadraticCurveTo(0.3, 0.2, 0, 0.18); }, 0.1, 0.05, 6), b1 = col(O), b2 = col(0xffd23a), b3 = col(0x4a6fb0); head.add(beak, (c, x) => c.copy(x > 0.2 ? b1 : x > 0.1 ? b2 : b3), { p: [0, 0.14, 0.24], r: [0, -PI / 2, 0], ao: 0 });
-    wing.add(ball(0.2, 10, 8), K, { p: [0, -0.2, 0], s: [0.42, 1.25, 0.72], ao: 0 });
-    leg.add(cyl(0.045, 0.045, 0.2, 7), O, { p: [0, -0.09, 0], ao: 0 }); leg.add(rbox(0.22, 0.07, 0.3, 0.03), O, { p: [0, -0.18, 0.07], ao: 0 });
-    const tray = new Kit(); tray.add(rbox(0.95, 0.06, 0.66, 0.03), 0xc98a5a); for (const s of [-1, 1]) { tray.add(rbox(0.06, 0.12, 0.66, 0.025), 0xeabd86, { p: [s * 0.46, 0.05, 0] }); tray.add(rbox(0.95, 0.12, 0.06, 0.025), 0xeabd86, { p: [0, 0.05, s * 0.31] }); }
-    return rig(mat, { body: [body, 0, 0.2, 0], head: [head, 0, 0.84, 0.02], armL: [wing, -0.35, 0.72, 0], armR: [wing, 0.35, 0.72, 0], legL: [leg, -0.14, 0.22, 0.03, true], legR: [leg, 0.14, 0.22, 0.03, true], tray: [tray, 0, 0.6, 0.72] });
-  };
-  const walrus = mat => {

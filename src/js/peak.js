@@ -324,7 +324,7 @@ FJ.makePeak = K => {
 
   /* ---------- The ride ---------- */
   const ride = { x: 0, y: 0, z: 0, yaw: 0, hop: 1, sway: 0, s: 0 }, rideNow = () => { // where the otter is while S.ride: on the deck, hopping in, on the rope, hopping out
-    const R = S.ride, out = R.t < 0.5, at = out ? (R.to === 'top' ? 'home' : 'top') : R.to, a = out ? R.t * 2 : (1 - R.t) * 2, q = st[at]; if (!q) return null; const d = DIR[at], c = GO[at], k = clamp((a - 0.14) / 0.86, 0, 1), s = REACH * pow(k, 1.75); // a: 0 on the deck .. 1 far out
+    const R = S.ride; if (R.line !== 'gondola') return null; const out = R.t < 0.5, at = out ? (R.to === 'top' ? 'home' : 'top') : R.to, a = out ? R.t * 2 : (1 - R.t) * 2, q = st[at]; if (!q) return null; const d = DIR[at], c = GO[at], k = clamp((a - 0.14) / 0.86, 0, 1), s = REACH * pow(k, 1.75); // a: 0 on the deck .. 1 far out
     q.s = s; ride.at = at; ride.out = out; ride.hop = ss(0, 0.14, a); ride.s = s; ride.a = a; const lift = 0.12 * ss(0, 0.05, k), y = ropeY(at, s) + lift, px = c.x + d.x * (START + s), pz = c.z + d.z * (START + s), acc = k < 0.02 ? 0 : out ? 1 : -1; q.sw = 0.16 * sin(k * 9) * (1 - k * 0.4) * ss(0, 0.1, k) + acc * 0.07 * ss(0, 0.2, k); q.rise = lift;
     const lx = sin(q.sw) * HANG; ride.x = lerp(c.x, px - d.x * lx, ride.hop); ride.z = lerp(c.z, pz - d.z * lx, ride.hop); ride.y = lerp(0.1, y - HANG * cos(q.sw) + 0.14, ride.hop) + sin(ride.hop * PI) * 0.75; ride.yaw = atan2(-d.z * 0.9 + TOCAM[0], d.x * 0.9 + TOCAM[2]); return q; };
   const seat = (me, pl, dt) => { if (!S.ride || !rideNow()) return; me.root.position.set(ride.x, ride.y, ride.z); me.root.rotation.y = pl.heading + wrap(ride.yaw - pl.heading) * ride.hop; };
@@ -363,7 +363,7 @@ FJ.makePeak = K => {
   let airN = 0, dropT = 0, breathT = 0, steamT = 0, chimT = 0, sipT = 0, lidY = 0, wheelA = 0, ph = 0, landT = 9;
   const event = e => {
     switch (e.type) {
-      case 'jug': { const s = spotOf(max(0, S.jugs.length - 1)); if (K.S.player.x > 50) { fly(true, 'cocoa', PU.x + 1.27, 0.3, PU.z + 0.06, 4, s.x, s.y, s.z, 0.34, 0.75); if (airN < 8) air[airN++] = 0.34; puff(8, PU.x + 1.3, 0.8, PU.z + 0.1, 0.2, 0.7, 0.1, 0.7, 0.2, 0.6, 0xffffff, 0.6); } break; }
+      case 'jug': { const s = spotOf(max(0, S.jugs.length - 1)); if (K.zone === 1) { fly(true, 'cocoa', PU.x + 1.27, 0.3, PU.z + 0.06, 4, s.x, s.y, s.z, 0.34, 0.75); if (airN < 8) air[airN++] = 0.34; puff(8, PU.x + 1.3, 0.8, PU.z + 0.1, 0.2, 0.7, 0.1, 0.7, 0.2, 0.6, 0xffffff, 0.6); } break; }
       case 'pickup': { const k = S.player.carry[S.player.carry.length - 1]; if (k !== 'cocoa') break; const s = spotOf(S.jugs.length); fly(true, k, s.x, s.y, s.z, 3, 0, 0, 0, 0.2, 0.7); break; }
       case 'hose-plug': { const p = PORTS[e.port], h = e.pressure; for (let i = 0; i < 10; i++) bit(p.x + 0.3 + rr1() * 0.2, 0.95, p.z + rr1() * 0.2, 0.6 + random() * 2.2, 1.6 + random() * 2.2, rr1() * 2, 0.7, 0.05 + random() * 0.05, i % 3 ? COCOA2 : MILK, 10); for (let i = 0; i < 4 + h * 5; i++) puff(8, p.x + 0.35, 1.0, p.z, 0.4 + random(), 0.9 + random(), rr1() * 0.9, 0.8, 0.3, 1.2, 0xffffff, 0.7); puff(9, p.x + 0.8, 0.05, p.z, 0, 0, 0, 0.5, 0.6, 2.4, 0xffd98a, 0.9); K.quake(0.18 + h * 0.3); break; }
       case 'hose-take': for (let i = 0; i < 5; i++) puff(7, e.x + rr1() * 0.4, 0.4 + random() * 0.4, e.z + rr1() * 0.4, 0, 0.5, 0, 0.4, 0.15, 0.4, 0xfff0b0); for (let i = 0; i < 5; i++) bit(e.x, 0.3, e.z, rr1() * 1.4, 1.5 + random(), rr1() * 1.4, 0.5, 0.045, COCOA2, 9); break;
@@ -377,17 +377,17 @@ FJ.makePeak = K => {
   const view = k => { const c = GO[ride.at], w = min(1, ride.s / 3) , y = max(-6, ride.y); K.view.x = ((ride.x - c.x) + UX * y * 0.62) * k * w; K.view.z = ((ride.z - c.z) + UZ * y * 0.62) * k * w; };
 
   /* ---------- Per frame ---------- */
-  const begin = () => { nJug = 0; if (S.player.x > 50 && !made) build(); };
+  const begin = () => { nJug = 0; if (K.zone === 1 && !made) build(); };
   const end = () => { jugsM.count = nJug; jugsM.visible = nJug > 0; if (nJug) jugsM.instanceMatrix.needsUpdate = true; };
   const reset = () => { airN = 0; hoseOn = false; K.view.x = K.view.z = 0; };
   let meRef = null, holdK = 0;
   const otter = (me, pl, dt) => {
-    meRef = me; const hold = S.hose.held && pl.x > 50; holdK += ((hold ? 1 : 0) - holdK) * min(1, dt * 12);
+    meRef = me; const hold = S.hose.held && K.zone === 1; holdK += ((hold ? 1 : 0) - holdK) * min(1, dt * 12);
     if (holdK > 0.02) { me.armL.rotation.set(lerp(me.armL.rotation.x, -1.3, holdK), 0, lerp(-0.22, 0.5, holdK)); me.armR.rotation.set(lerp(me.armR.rotation.x, -1.1, holdK), 0, lerp(0.22, -0.5, holdK)); me.spine.rotation.x += 0.08 * holdK; me.slung.visible = me.slung.visible && !hold; }
-    landT += dt; if (S.ride) { const f = sin(K.time * 9) * 0.35; if (ride.hop > 0.9) { me.armR.rotation.set(-2.5 + f * 0.4, 0, 0.5 + f); me.armL.rotation.set(-0.9, 0, 0.1); me.head.rotation.x = -0.24; me.head.rotation.z = sin(K.time * 3) * 0.08; } else { me.armL.rotation.set(-2.2, 0, -0.5); me.armR.rotation.set(-2.2, 0, 0.5); } } else if (landT < 0.4) me.spine.position.y -= sin(landT / 0.4 * PI) * 0.1;
+    landT += dt; if (S.ride && S.ride.line === 'gondola') { const f = sin(K.time * 9) * 0.35; if (ride.hop > 0.9) { me.armR.rotation.set(-2.5 + f * 0.4, 0, 0.5 + f); me.armL.rotation.set(-0.9, 0, 0.1); me.head.rotation.x = -0.24; me.head.rotation.z = sin(K.time * 3) * 0.08; } else { me.armL.rotation.set(-2.2, 0, -0.5); me.armR.rotation.set(-2.2, 0, 0.5); } } else if (landT < 0.4) me.spine.position.y -= sin(landT / 0.4 * PI) * 0.1;
   };
   const stations = dt => { // in both places: ring on the deck, mug on the rope
-    const R = S.ride, here = S.player.x > 50 ? 'top' : 'home', q = st[here]; uBoard.value = S.board; if (!q || !S.built.gondola) return; q.ring.visible = !R;
+    const R = S.ride && S.ride.line === 'gondola' ? S.ride : null, here = K.zone === 1 ? 'top' : 'home', q = K.zone === 2 ? null : st[here]; uBoard.value = S.boardLine === 'gondola' ? S.board : 0; if (!q || !S.built.gondola) return; q.ring.visible = !R;
     if (R && ride.at === here) { q.mug.position.set(0, ropeY(here, q.s) + (q.rise || 0), START + q.s); q.mug.rotation.x = q.sw; q.mug.rotation.z = sin(K.time * 2.2) * 0.02; view(1); }
     else { q.s = 0; q.sw += (sin(K.time * 1.5) * 0.028 - q.sw) * min(1, dt * 6); q.mug.position.set(0, ropeY(here, 0) + 0.012 * sin(K.time * 1.9), START); q.mug.rotation.x = q.sw; q.mug.rotation.z = sin(K.time * 1.1) * 0.02; const k = 1 - min(1, dt * 6); K.view.x *= k; K.view.z *= k; if (abs(K.view.x) + abs(K.view.z) < 0.01) K.view.x = K.view.z = 0; }
   };
@@ -407,7 +407,7 @@ FJ.makePeak = K => {
     if (!who && !plug && random() < dt * 1.6) bit(noz.x + fx * 0.55, 0.12, noz.z + fz * 0.55, fx * 0.4, 0.3, fz * 0.4, 0.7, 0.045, COCOA2, 6);
   };
   const frame = dt => {
-    stations(dt); if (S.player.x < 50 || !top) return; const t = K.time, H = uHeat.value, L = uLeak.value;
+    stations(dt); if (K.zone !== 1 || !top) return; const t = K.time, H = uHeat.value, L = uLeak.value;
     for (let i = 0; i < airN; i++) { air[i] -= dt; if (air[i] <= 0) { air[i] = air[--airN]; i--; } }
     // Dam: the heat follows the pressure
     for (let i = 0; i < 3; i++) { const d = S.dam[i]; H[i] += (d.pressure - H[i]) * min(1, dt * 6); const k = d.leak > 0 ? ss(0, 1.6, d.leak) * ss(9.2, 7.6, d.leak) : 0; L[i] += (k - L[i]) * min(1, dt * 6); if (L[i] < 0.004) L[i] = 0; }

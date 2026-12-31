@@ -33,7 +33,8 @@ window.FJ = window.FJ || {};
       { x: -8.9, z: -6.0, r: 1.35 },
       { x: -24.2, z: -5.9, r: 1.35 },
       { x: 69.3, z: -5.9, r: 1.35 },
-      { x: 74.9, z: -5.8, r: 1.2 }
+      { x: 74.9, z: -5.8, r: 1.2 },
+      { x: 113.4, z: -5.4, r: 1.35 }                     // Giant Cove; there is no counter there, the crowd throws its cash over the net
     ],
 
     landings: [{ x: 4.9, z: -1.6 }, { x: 4.9, z: 1.9 }, { x: 4.9, z: 5.4 }],
@@ -84,6 +85,30 @@ window.FJ = window.FJ || {};
       hose: { x: 64.4, z: 3.6, length: 11 },           // where the loose end lies at first; how far it reaches from the pump
       jugs: { x: 70.0, z: 2.5, r: 1.3, cap: 40 },
       quarry: { x1: 93.4, cols: 6, rows: 6, x: 79.2, z: -5.9, gap: 2.35, r: 0.95, hp: 5, more: 2.2, regrow: 55, gems: 40 } // hp + more * column
+    },
+
+    // Giant Cove: a third place, at x > 100, reached by a pufferfish balloon. Colossal fish swim in from the sea in the east. The otter throws a hook
+    // from the shore, hauls one sideways onto a track of logs (it lies along z, its face to the south), goes behind it and pushes it north through a
+    // spinning ring of blades. The slices fly over the net into the crowd, cash flies back.
+    cove: {
+      x0: 108, x1: 123, z0: -7.4, z1: 12.4, shore: 123.4,   // water east of the shore
+      balloon: { home: { x: -9.2, z: 4.4 }, cove: { x: 110.6, z: 8.6 }, r: 0.95, wait: 0.55, ride: 2.8 },
+      crowd: { x0: 109, x1: 128, z0: -23, z1: -9.6 },       // where slices come down
+      hook: { x: 122.0, z: 3.4, r: 1.0 },                   // stand here to throw it
+      swim: { x: 131.5, from: 141 },                        // where a giant waits, where it comes from
+      rope: 7.6,                                            // metres between the otter and the middle of the giant while hauling, once the slack is in
+      track: { x: 119.2, ring: -3.6, nose: -1.2 },          // ring = z of the blades, nose = z of the giant's north end when it comes to lie on the logs
+      ringHalf: 2.2,                                        // half the width of the ring's frame, which is solid
+      winch: { x: 112.2, z: 3.4 },
+      slice: 0.42, head: 1.7,                               // metres per slice; the last metres are the head, which is not cut
+      push: 0.95, heat: 4.5, frenzy: 1,                     // metres per second; seconds of pushing without a pause to full heat; at full heat a slice pays 1 + frenzy
+      calm: [1.7, 3.0], warn: 0.55, fight: 1.15, snap: 0.9, // seconds: between two fights, of warning, of a fight; how long the rope holds when one pulls against it
+      next: 5,                                              // seconds until another one comes
+      kinds: {                                              // value is before the usual price factors
+        eel:     { name: 'Ribbon eel',   value: 420,  len: 10.0, r: 1.05, weight: 2.3, share: 0.55 },
+        king:    { name: 'King salmon',  value: 640,  len: 8.8,  r: 1.40, weight: 2.8, share: 0.35 },
+        rainbow: { name: 'Rainbow giant', value: 1900, len: 8.8, r: 1.45, weight: 3.0, share: 0.10 }
+      }
     },
 
     player: { speed: 4.6, r: 0.45, cap: 6, tow: 0.42 },  // tow = share of speed kept while hauling a weight-1 fish
@@ -143,6 +168,12 @@ window.FJ = window.FJ || {};
     { id: 'quarry',   name: 'Amber quarry',    blurb: 'Smash rocks, find amber',      cost: 4200, x: 74.5, z: 1.6, after: ['gondola'],          icon: 'quarry' },
     { id: 'plumber',  name: 'Hire a plumber',  blurb: 'Moves the hose for you',       cost: 5200, x: 63.8, z: 6.6, after: ['hose2', 'barista'], icon: 'plumber' },
     { id: 'miner',    name: 'Hire a miner',    blurb: 'Digs amber all day',           cost: 6800, x: 76.9, z: 6.4, after: ['quarry', 'barista'], icon: 'miner' },
+    { id: 'balloon',  name: 'Puffer balloon',  blurb: 'Fly to Giant Cove',            cost: 3900, x: -9.2, z: 4.4, after: ['cashier', 'smoke', 'hauler'], icon: 'balloon' },
+    { id: 'rollers',  name: 'Log rollers',     blurb: 'Giants slide much faster',     cost: 2400, x: 115.0, z: 1.0, after: ['balloon'],         icon: 'rollers' },
+    { id: 'blades',   name: 'Thin blades',     blurb: 'Twice the slices, more cash',  cost: 3200, x: 115.0, z: -2.8, after: ['balloon'],        icon: 'blades' },
+    { id: 'stands',   name: 'Grandstand',      blurb: 'A bigger crowd pays more',     cost: 4000, x: 109.9, z: -4.4, after: ['blades'],         icon: 'stands' },
+    { id: 'winch',    name: 'Rope winch',      blurb: 'Hauls giants in by itself',    cost: 4800, x: 112.2, z: 3.4, after: ['rollers'],         icon: 'winch' },
+    { id: 'ox',       name: 'Hire a musk ox',  blurb: 'Pushes giants all day',        cost: 6400, x: 115.4, z: 9.6, after: ['winch', 'blades'], icon: 'ox' },
     { id: 'counter2', name: 'Second counter',  blurb: 'Serve two lines at once',      cost: 1700, x: -12,   z: -4.2, after: ['smoke'],            icon: 'counter' },
     { id: 'glacier',  name: 'Ice drill',       blurb: 'Huge glacier cod arrive',      cost: 2800, x: 5.2,   z: 7.0,  after: ['ice', 'hauler', 'smoke'], icon: 'drill' },
     { id: 'ship',     name: 'Sail onward',     blurb: 'Open a new, richer harbor',    cost: 7500, x: -12.5, z: 6.4,  after: ['glacier', 'counter2', 'cashier'], icon: 'ship' }

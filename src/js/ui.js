@@ -41,6 +41,18 @@
   const CHOC = '#8a4f2c', STONE = '#a7b4d2', PIPE = '#2a9d85', JUG = P('M37 21c10-1 10 16-2 15', 'none', 'stroke-width="8"') + P('M37 21c10-1 10 16-2 15', 'none', 'stroke="#fff8f0" stroke-width="2.800"') + P('M9 17L4 13l5-1.500h27c1 9 3 17 3 25 0 5-3 8-8 8H15c-5 0-8-3-8-8 0-7 2-13 2-19.500z', SNOW) + P('M9 20.500h28.500l1 11H7.500z', PIPE, flat) + P('M9 17L4 13l5-1.500h27c1 9 3 17 3 25 0 5-3 8-8 8H15c-5 0-8-3-8-8 0-7 2-13 2-19.500z') + `<ellipse cx="22.500" cy="12.500" rx="13" ry="3.600" fill="${CHOC}"/>` + P('M17 10.500l5-1.500 2 3-5 1.500zM26 11l5 .500-1 2.500-5-.5z', SNOW, flat);
   const AMBER = P('M10 13l11-8 14 3 9 12-3 15-12 9-16-2-9-13z', '#ffb429') + P('M4 29l13-4 14 5 10 5-12 9-16-2z', '#e87f1e', flat) + P('M10 13l11-8 14 3-10 7z', '#ffe08a', flat) + fishMark(24, 26, 1.150, '#8a4310') + P('M10 13l11-8 14 3 9 12-3 15-12 9-16-2-9-13z') + P('M13 20l4-4', 'none', line(SNOW));
   const ROCK = P('M4 33C2 20 11 8 24 7c12 0 21 9 21 22 0 11-7 15-21 15S5 42 4 33z', STONE) + P('M7 34c8 6 27 7 37 0-1 7-8 9-20 9S8 41 7 34z', '#7787b3', flat) + P('M9 19c5-9 23-13 31-1-6-3-9 1-13-1s-7 3-10 1-5 2-8 1z', SNOW, flat) + P('M4 33C2 20 11 8 24 7c12 0 21 9 21 22 0 11-7 15-21 15S5 42 4 33z');
+  // Giant Cove: a prickly ball with a face, a barrel of a fish in three colours, a rope, an open paw.
+  const HEMP = '#f0d49a', burr = (x, y, r1, r2, n, off = 0) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = (i / n + off) * 3.1416, r = i % 2 ? r1 : r2; d += (i ? 'L' : 'M') + (x + Math.sin(a) * r).toFixed(1) + ' ' + (y - Math.cos(a) * r).toFixed(1); } return d + 'z'; };
+  const cord = (d, w = 5) => P(d, 'none', `stroke-width="${w + 5}"`) + P(d, 'none', `stroke="${HEMP}" stroke-width="${w}"`);
+  const PUFFER = P(burr(24, 17, 12.800, 17.200, 13), MUST) + P('M12.500 20c4 3 19 3 23 0-1 6-6 9.500-11.500 9.500S13.500 26 12.500 20z', SNOW, flat) + O(18, 15, 3.400, SNOW, thin) + O(30, 15, 3.400, SNOW, thin) + O(18.600, 15.200, 1.700, INK, flat) + O(29.400, 15.200, 1.700, INK, flat) + '<ellipse cx="24" cy="21" rx="2.800" ry="2.200" fill="#a8392b" stroke-width="2.200"/>';
+  const GIANT = { eel: ['#ffd23d', '#fff3c4'], king: [CORAL, '#ffd9c7'], rainbow: ['#ff6b57', '#fff8f0'] };
+  const giantFish = kind => fishBody(...GIANT[kind]) + (kind === 'rainbow' ? P('M16 14.200l5-.2c1.500 7 1.500 14 0 20l-5-.5c1.500-6 1.500-13 0-19.300z', '#ffc43d', flat) + P('M21 14l5 1.200c1.500 6 1.500 12 0 17.800l-5 1c1.500-6 1.500-13 0-20z', '#3fb68b', flat) + P('M26 15.200l4.500 3c1.200 4 1.200 8 0 12l-4.500 2.800c1.500-6 1.500-12 0-17.800z', '#4aa3df', flat) + P('M4 25C9 13 25 11 33 21l10-8c1 6 1 16 0 22l-10-7C25 37 10 36 4 25z') : kind === 'eel' ? P('M17.500 15c1.500 6 1.500 13 0 19M22.500 15c1.500 6 1.500 13 0 19M27.500 17c1.200 5 1.200 9 0 14', 'none', 'stroke="#6a4bc4" stroke-width="2.800"') + P('M4 25C9 13 25 11 33 21l10-8c1 6 1 16 0 22l-10-7C25 37 10 36 4 25z') : P('M20 17c2 5 2 9 0 14', 'none', thin));
+  const FLAME = P('M25 2c2 10 14 14 14 27a15 15 0 0 1-30 0c0-7 5-10 6-17 4 2 5 5 5 8 4-4 6-10 5-18z', CORAL) + P('M24.500 25c4 4 7 6 7 11a7.500 7 0 0 1-15 0c0-4 5-6 8-11z', MUST, flat);
+  // A raised paw, toes spread, in the sleeve of the slicker.
+  const TOES = [[8.500, 23, -44], [16.500, 9.500, -15], [28, 7.500, 7], [38.500, 15, 32]], OPEN = B(15.500, 38.500, 17, 8, 2, MUST) + TOES.map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-4.400 14V0a4.400 4.600 0 0 1 8.800 0V14z" fill="${SNOW}"/></g>`).join('') + P('M13 27c1-7 5-10 11-10s11 4 11 11c0 7-3 11-5 11H18c-3-1-6-7-5-12z', SNOW) + `<g fill="${SNOW}" stroke="none"><circle cx="17" cy="23" r="4.500"/><circle cx="24" cy="20.500" r="5"/><circle cx="30.500" cy="23.500" r="4.500"/></g>` +
+    '<g fill="#ff9a83" stroke="none"><path d="M24 25c5 0 7 3 6.500 6S27 34.500 24 33.500 18 34 17.500 31 19 25 24 25z"/><circle cx="8.500" cy="22" r="2.200"/><circle cx="16.500" cy="8.800" r="2.300"/><circle cx="28" cy="7" r="2.300"/><circle cx="38.300" cy="14.500" r="2.200"/></g>';
+  // The red sign over the otter: let go.
+  const LETGO = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke-linejoin="round" stroke-linecap="round" fill="none"><circle cx="50" cy="50" r="47" fill="${INK}"/><circle cx="50" cy="50" r="43.500" fill="${SNOW}"/><circle cx="50" cy="50" r="38.500" fill="#ec3b2a"/><g transform="translate(13 11) scale(1.520)" stroke="${INK}" stroke-width="2.600">${OPEN}</g></g></svg>`;
   const antler = 'M18 17C9 19 3 14 1.500 3.500l5.500 5 .5-7 5.500 6 3-5.500 3 9z';
 
   const ICON = {
@@ -106,8 +118,23 @@
     leak: P('M24 2c6 9 10 13 10 19a10 10 0 0 1-20 0c0-6 4-10 10-19z', CHOC) + P('M19 22c0 3 2 5 4.500 5', 'none', line('#d9a06f')) + P('M3 40c0-5 9-5 12-7 2 3 16 3 18 0 3 2 12 2 12 7 0 7-42 7-42 0z', CHOC) + P('M11 39.500h9M28 41h7', 'none', line('#d9a06f')),
     barista: `${[['-8 15 14', 15], ['10 29 14', 29]].map(([turn, x]) => `<g transform="rotate(${turn})"><ellipse cx="${x}" cy="13" rx="5.500" ry="12.500" fill="#fff8f0"/><ellipse cx="${x}" cy="15" rx="2" ry="7.500" fill="#ffa896" stroke="none"/><path d="M${x - 5} 7c1-8 9-8 10 0z" fill="${INK}" stroke="none"/></g>`).join('')}` + O(21, 31, 14, SNOW) + O(15, 28.500, 2.300, INK, flat) + O(27, 28.500, 2.300, INK, flat) + '<ellipse cx="21" cy="33.500" rx="2.800" ry="2" fill="#ff8f86" stroke="none"/>' + P('M21 36c-.5 2.500-3 3-4.500 1.500M21 36c.5 2.500 3 3 4.500 1.500', 'none', 'stroke-width="2"') + `<g transform="translate(25.500 24) scale(.53)"><g stroke-width="5.200">${JUG}</g></g>`,
     plumber: O(9, 22, 5, '#6f7f8f') + O(39, 22, 5, '#6f7f8f') + P('M24 13C12 13 6 21 7 31c1 9 8 14 17 14s16-5 17-14c1-10-5-18-17-18z', SNOW) + P('M18 18c-8 2-10 13-7 18 2 3 6 2 7-2 1-5 1-11 0-16zM30 18c8 2 10 13 7 18-2 3-6 2-7-2-1-5-1-11 0-16z', INK, flat) + O(15.500, 28, 2.300, SNOW, flat) + O(32.500, 28, 2.300, SNOW, flat) + P('M20.500 37h7L24 41z', INK) + P('M8 18C8 6 15 2 24 2s16 4 16 16z', MUST) + P('M24 2.500v12', 'none', thin) + B(6, 14.500, 40, 6.500, 3, '#e79a2c'),
-    miner: P('M24 14C12 14 6 22 7 31c1 8 8 13 17 13s16-5 17-13c1-9-5-17-17-17z', '#8b7aa2') + '<ellipse cx="24" cy="36" rx="10" ry="6.500" fill="#b3a5c4" stroke="none"/>' + O(16, 26, 5.500, '#e9fbff') + O(32, 26, 5.500, '#e9fbff') + P('M21.500 26h5', 'none') + O(17, 26.500, 2.200, INK, flat) + O(31, 26.500, 2.200, INK, flat) + '<ellipse cx="24" cy="33.500" rx="5" ry="3.800" fill="#ff9fae"/>' + P('M8 18C8 7 15 3 24 3s16 4 16 15z', SNOW) + P('M9.500 14.500h29', 'none', 'stroke="#ff6b57" stroke-width="3.500"') + P('M8 18C8 7 15 3 24 3s16 4 16 15') + B(4.500, 16.500, 39, 4.500, 2.200, SNOW) + O(24, 10, 5, MUST) + O(24, 10, 2, SNOW, flat)
+    miner: P('M24 14C12 14 6 22 7 31c1 8 8 13 17 13s16-5 17-13c1-9-5-17-17-17z', '#8b7aa2') + '<ellipse cx="24" cy="36" rx="10" ry="6.500" fill="#b3a5c4" stroke="none"/>' + O(16, 26, 5.500, '#e9fbff') + O(32, 26, 5.500, '#e9fbff') + P('M21.500 26h5', 'none') + O(17, 26.500, 2.200, INK, flat) + O(31, 26.500, 2.200, INK, flat) + '<ellipse cx="24" cy="33.500" rx="5" ry="3.800" fill="#ff9fae"/>' + P('M8 18C8 7 15 3 24 3s16 4 16 15z', SNOW) + P('M9.500 14.500h29', 'none', 'stroke="#ff6b57" stroke-width="3.500"') + P('M8 18C8 7 15 3 24 3s16 4 16 15') + B(4.500, 16.500, 39, 4.500, 2.200, SNOW) + O(24, 10, 5, MUST) + O(24, 10, 2, SNOW, flat),
+    balloon: P('M14 26l5 11M34 26l-5 11', 'none', thin) + PUFFER + B(15.500, 35.500, 17, 10, 2.500, BARK) + P('M16 40h16', 'none', thin),
+    rollers: `<g transform="translate(3 -6) scale(.88)">${giantFish('king')}</g>` + [8.500, 24, 39.500].map(x => O(x, 37.500, 7.600, BARK) + O(x, 37.500, 3.200, '#f2c999', flat)).join('') + P('M1.500 25h5M41.500 25h5', 'none', thin),
+    blades: O(24, 24, 21.500, CORAL) + O(24, 24, 17.500, MIST, thin) + P(teeth(9, 15.500, 9.500, true), INK, thin) + '<ellipse cx="24" cy="24" rx="8" ry="8" fill="#ff9a83" stroke="#fff8f0" stroke-width="2.600"/>' + P('M20.500 25c1-2.500 4-3.500 6.500-2.500', 'none', 'stroke="#fff8f0" stroke-width="2.200"'),
+    stands: P('M44.500 20V2L33 5.500l11.500 3.500', CORAL) + P('M2.500 45V35h12V27h12V19h19v26z', BARK) + P('M14.500 35h31M26.500 27h19M14.500 35v10M26.500 27v18', 'none', thin) + [[8.500, 28], [20.500, 20], [35, 12]].map(([x, y]) => P(`M${x - 5.500} ${y + 7}v-6a5.500 6.500 0 0 1 11 0v6z`, INK, 'stroke-width="2"') + P(`M${x - 3.200} ${y + 5.500}v-3.500a3.200 3.400 0 0 1 6.400 0v3.500z`, SNOW, flat) + P(`M${x - 1.500} ${y + 1.800}h3l-1.500 2z`, MUST, flat)).join(''),
+    winch: P('M13 26L5 44h38l-8-18', 'none', 'stroke-width="9"') + P('M13 26L5 44h38l-8-18', 'none', `stroke="${BARK}" stroke-width="4"`) + P('M39 19h5V8', 'none', 'stroke-width="4"') + O(44, 6.500, 3.500, CORAL) + B(8, 8, 7, 22, 2.500, MIST) + B(33, 8, 7, 22, 2.500, MIST) + B(15, 10.500, 18, 17, 1, HEMP) + P('M19.500 11v16M24 11v16M28.500 11v16', 'none', thin) + cord('M17 27v9', 2.600),
+    ox: P('M10 17C5 30 8 45 24 45s19-15 14-28C34 8 14 8 10 17z', '#5f4231') + P('M13 38c1 3 3 5 5 6M35 38c-1 3-3 5-5 6', 'none', thin) + '<ellipse cx="24" cy="36" rx="8" ry="6.500" fill="#dcc4a8" stroke="none"/>' + O(21, 35, 1.700, INK, flat) + O(27, 35, 1.700, INK, flat) + P('M21.500 39.500c1.500 1 3.500 1 5 0', 'none', thin) + O(18.500, 25.500, 2.400, INK, flat) + O(29.500, 25.500, 2.400, INK, flat) + P('M23.500 8C18 5 11.500 7 9.500 13c-1.500 5 0 10-2.500 14-1.500 2-3.500 2-5.500.5C1 33 6 36.500 10.500 33.500c5-3.500 4-9 4.500-13.500.4-3.500 3.500-5 8.500-5z', HEMP) + `<g transform="translate(48 0) scale(-1 1)">${P('M23.500 8C18 5 11.500 7 9.500 13c-1.500 5 0 10-2.500 14-1.500 2-3.500 2-5.500.5C1 33 6 36.500 10.500 33.500c5-3.500 4-9 4.500-13.500.4-3.500 3.500-5 8.500-5z', HEMP)}</g>` + P('M17 14c1 5 4 6 5 2 1 5 4 5 5 0 .5 4 3 4 4-1C31 4 17 4 17 14z', '#7d5a44', thin),
+    hook: cord('M24 2c-4 4 4 7 0 11', 2.800) + O(24, 14, 4.600, MUST) + P('M24 19v13c0 12-17 11-17 0v-3M24 32c0 12 17 11 17 0v-3', 'none', 'stroke-width="9.500"') + P('M24 19v13c0 12-17 11-17 0v-3M24 32c0 12 17 11 17 0v-3', 'none', `stroke="${MIST}" stroke-width="4"`) + P('M7 20l6 9H1zM41 20l6 9H35z', MIST),
+    haul: `<g transform="translate(14 -3) scale(.72)">${giantFish('king')}</g>` + cord('M31 7v19', 2.600) + cord('M30 27c-2 5-5 7-9 7.500', 2.600) + P('M1.500 35l13-11v6.500h13v9h-13V46z', CORAL),
+    slack: OPEN,
+    push: '<ellipse cx="33" cy="24" rx="10" ry="21.500" fill="#ff6b57"/>' + `<ellipse cx="33" cy="24" rx="5" ry="15" fill="${INK}" stroke-width="2"/>` + P('M36 15l-4 2.500 4 3M37 24h-5M36 33l-4-2.500 4-3', 'none', 'stroke="#bfe3e4" stroke-width="2.400"') + P('M2 17.500h14V9l15 15-15 15v-8.500H2z', SNOW),
+    snap: cord('M2 34c6 2 11-1 15-6', 5) + cord('M46 14c-6-2-11 1-15 6', 5) + P('M17 28l5-1M17 28l1 5M31 20l-5 1M31 20l-1-5', 'none', 'stroke="#f0d49a" stroke-width="2.600"') + P('M24 5v7M13 9l4 6M36 38l-4-6M24 43v-7', 'none', 'stroke="#ffc43d" stroke-width="4"'),
+    eel: giantFish('eel'), king: giantFish('king'), rainbow: giantFish('rainbow'), flame: FLAME,
+    year: P('M24 45c1-6 0-11-1-15', 'none', 'stroke="#c98650" stroke-width="3"') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * .7854, c = [CORAL, '#e59a1a', TEAL, '#e59a1a'][i % 4], q = r => (24 + Math.sin(a) * r).toFixed(1) + ' ' + (19 - Math.cos(a) * r).toFixed(1); return P(`M${q(6.500)}L${q(12.500)}`, 'none', `stroke="${c}" stroke-width="4.600"`) + `<circle cx="${q(17).split(' ')[0]}" cy="${q(17).split(' ')[1]}" r="2.300" fill="${c}" stroke="none"/>`; }).join('') + O(24, 19, 3.200, MUST, flat)
   };
+  // What is still to be pushed: a long fish seen from the side, its tail to the left because that goes first.
+  const LONG = kind => { const [c, belly] = GIANT[kind]; return `<svg viewBox="0 0 150 32" aria-hidden="true" focusable="false"><clipPath id="long-fish"><path d="M4 4l19 8C44 4 88 1 118 4c17 2 27 7 29 13-3 6-12 10-30 11-32 2-74 0-94-7L4 29c4-8 4-17 0-25z"/></clipPath><g stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M4 4l19 8C44 4 88 1 118 4c17 2 27 7 29 13-3 6-12 10-30 11-32 2-74 0-94-7L4 29c4-8 4-17 0-25z" fill="${c}"/><g clip-path="url(#long-fish)">${kind === 'rainbow' ? ['#ff9a3d', '#ffc43d', '#3fb68b', '#4aa3df', '#8f7ae0'].map((k, i) => `<path d="M${30 + i * 16} 0c4 9 4 22 0 31" stroke="${k}" stroke-width="16" stroke-linecap="butt"/>`).join('') : kind === 'eel' ? Array.from({ length: 8 }, (_, i) => `<path d="M${29 + i * 11} 0c4 9 4 22 0 31" stroke="#6a4bc4" stroke-width="5" stroke-linecap="butt"/>`).join('') : ''}</g><path d="M30 22c26 6 64 6.500 88 5 14-1 23-4 28-9-6 2-14 2.500-24 2.500-30 0-62 2-92 1.500z" fill="${belly}"/><path d="M4 4l19 8C44 4 88 1 118 4c17 2 27 7 29 13-3 6-12 10-30 11-32 2-74 0-94-7L4 29c4-8 4-17 0-25z" stroke="${SNOW}" stroke-width="2.500"/><path d="M117 8c-4 5-4 11-1 16M147 17c-4 1.500-8 1.500-12 .5" stroke="${INK}" stroke-width="2.400"/><circle cx="131" cy="11.500" r="3" fill="${INK}"/><circle cx="132" cy="10.500" r="1" fill="${SNOW}"/></g></svg>`; };
   const ic = name => svg(ICON[name] || ICON.hammer);
 
   // Signal flags. The sheets fly real harbor code: F I S H and F J O R D.
@@ -139,6 +166,10 @@
     cloud(300, 170, [[52, 112, 42], [112, 78, 60], [186, 90, 62], [246, 116, 44], [140, 122, 44]])
   ];
 
+  // Over the sea two gulls keep the pufferfish company, and a few of its prickles come loose.
+  const GULL = `<svg viewBox="0 0 110 60" aria-hidden="true" focusable="false"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="wing"><path d="M50 32C40 10 22 4 4 8c12 5 20 14 26 28z" fill="#c4d6e0"/><path d="M58 32C66 10 84 4 104 6 90 12 82 20 76 36z" fill="${SNOW}"/></g><path d="M24 38c8-10 40-14 56-2 6 1 9 2 12 5-6 1-10 2-14 4-16 9-40 7-54-7z" fill="${SNOW}"/><path d="M92 41l9 2-10 3z" fill="${MUST}"/><circle cx="82" cy="39" r="1.500" fill="${INK}"/></g></svg>`;
+  const PRICK = `<svg viewBox="0 0 24 40" aria-hidden="true" focusable="false"><path d="M12 3l8 34H4z" fill="${MUST}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
+
   // The moose's attention: an eye that fills from below.
   const LID = 'M5 23C15 6 53 6 63 23 53 40 15 40 5 23z';
   const EYE = `<svg viewBox="0 0 68 46" aria-hidden="true" focusable="false"><defs><clipPath id="lid"><path d="${LID}"/></clipPath></defs><path d="${LID}" fill="${SNOW}" stroke="${SNOW}" stroke-width="10" stroke-linejoin="round"/><g clip-path="url(#lid)"><rect class="tide" y="8" width="68" height="30"/></g><path d="${LID}" fill="none" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/><circle cx="34" cy="23" r="8.500" fill="${INK}"/><circle cx="37.500" cy="19.500" r="2.800" fill="${SNOW}"/></svg>`;
@@ -152,14 +183,15 @@
 
     // Lines of the settings panel: label, value, and when to show it at all (always, if not given).
     const market = () => s.built.grove || s.stats.scooped + s.stats.gifts > 0;
-    const river = () => s.built.ice || s.stats.giants > 0, dragged = () => s.built.trawl || s.stats.bales > 0, hollow = () => s.built.hollow || s.stats.shrooms + s.stats.caught > 0, peak = () => s.built.gondola || s.stats.rides > 0;
+    const river = () => s.built.ice || s.stats.giants > 0, dragged = () => s.built.trawl || s.stats.bales > 0, hollow = () => s.built.hollow || s.stats.shrooms + s.stats.caught > 0, peak = () => s.built.gondola || s.stats.cocoa > 0, cove = () => s.built.balloon || s.stats.landed > 0, rides = () => s.built.gondola || s.built.balloon || s.stats.rides > 0;
     const STATS = [
       ['Fish hauled', () => FJ.fmt(Math.max(0, s.stats.fish - s.fish.filter(f => f.state === 'leap' || f.state === 'beached').length))],   // stats.fish counts every fish that leapt
       ['Slabs cut', () => FJ.fmt(s.stats.slabs)], ['Penguins fed', () => FJ.fmt(s.stats.served)], ['Earned in all', () => FJ.fmt(s.earned)],
       ['Ice blocks smashed', () => FJ.fmt(s.stats.ice), river], ['Giant blocks broken', () => FJ.fmt(s.stats.giants), river], ['Fish bales made', () => FJ.fmt(s.stats.bales), dragged],
       ['Fish scooped', () => FJ.fmt(s.stats.scooped), market], ['Presents opened', () => FJ.fmt(s.stats.gifts), market], ['Fish grilled', () => FJ.fmt(s.stats.grilled), market], ['Bears fed', () => FJ.fmt(s.stats.bears), market],
       ['Mushrooms picked', () => FJ.fmt(s.stats.shrooms), hollow], ['Caught by the moose', () => FJ.fmt(s.stats.caught), hollow], ['Cold store', () => `${s.tray.length} of ${sim.trayCap()}`, () => s.built.store],
-      ['Gondola rides', () => FJ.fmt(s.stats.rides), peak], ['Cocoa jugs filled', () => FJ.fmt(s.stats.cocoa), peak], ['Rocks smashed', () => FJ.fmt(s.stats.rocks), peak], ['Amber found', () => FJ.fmt(s.stats.amber), peak]
+      ['Rides', () => FJ.fmt(s.stats.rides), rides], ['Cocoa jugs filled', () => FJ.fmt(s.stats.cocoa), peak], ['Rocks smashed', () => FJ.fmt(s.stats.rocks), peak], ['Amber found', () => FJ.fmt(s.stats.amber), peak],
+      ['Giants landed', () => FJ.fmt(s.stats.landed), cove], ['Slices thrown', () => FJ.fmt(s.stats.slices), cove]
     ];
 
     root.innerHTML = `
@@ -168,6 +200,9 @@
       <div class="at oof" aria-hidden="true"><div class="bub"><i>${ic('drop')}</i>Oof!<i>${ic('drop')}</i></div></div>
       <div class="at tug" aria-hidden="true"><div class="sign ink"><i class="pic">${ic('fish')}</i><div class="gauge"><i></i><span></span></div></div></div>
       <div class="at eye" aria-hidden="true"><div>${EYE}</div></div>
+      <div class="fray" aria-hidden="true"></div>
+      <div class="at hold" aria-hidden="true"><div><div class="paw">${LETGO}</div><div class="taut"><i></i></div></div></div>
+      <div class="at heat" aria-hidden="true"><div><i>${ic('flame')}</i><b>x1.0</b></div></div>
       <div class="at pad" aria-hidden="true"><div class="sign snow">
         <i class="pic"></i><div class="words"><b class="name"></b><span class="blurb"></span></div>
         <div class="meter"><i></i><span class="sum"></span></div><div class="short">${ic('note')}<span></span></div><i class="tail"></i>
@@ -176,7 +211,7 @@
       <div class="floats" aria-hidden="true"></div>
       <div class="teach" aria-hidden="true"><div class="show"><div class="ring">${RING}</div><div class="pull"><div class="knob">${KNOB}</div><div class="hand">${HAND}</div></div></div><div class="sign ink">${mouse ? 'Drag, or use the arrow keys' : 'Drag anywhere to walk'}</div></div>
 
-      <div class="sky" aria-hidden="true"><canvas class="bank" width="128" height="560"></canvas><canvas class="snowfall"></canvas>${[1, 0, 1, 0, 1].map(k => `<div class="puff">${CLOUD[k]}</div>`).join('')}</div>
+      <div class="sky" aria-hidden="true"><canvas class="bank" width="128" height="560"></canvas><canvas class="snowfall"></canvas>${[1, 0, 1, 0, 1].map(k => `<div class="puff">${CLOUD[k]}</div>`).join('')}${`<div class="gull">${GULL}</div>`.repeat(2)}${`<div class="prick">${PRICK}</div>`.repeat(4)}</div>
       <div class="hud">
         <div class="sign ink board">
           <div class="cash"><i>${ic('note')}</i><b>0</b></div>
@@ -189,12 +224,15 @@
       </div>
       <div class="stack" aria-hidden="true">
         <div class="sign coral rush"><i class="pic">${ic('hungry')}</i><div><b>Hungry rush! Double prices</b><div class="fuse"><i></i></div></div></div>
+        <div class="reckon"><div class="sign teal"><i class="pic"></i><div class="words"><span class="blurb"></span><b class="name"></b></div></div></div>
+        <div class="sign ink strip"><div class="long"><div class="gone"></div><div class="rest"></div><i class="edge"></i></div><b></b></div>
         <div class="banner"><div class="sign snow"><i class="pic"></i><div class="words"><b class="name"></b><span class="blurb"></span></div></div></div>
         <div class="sign coral shout"><i class="pic">${ic('moose')}</i><b>Run for the gate!</b></div>
         <div class="sign must hint"><i class="pic"></i><span></span></div>
         <div class="sign ink wall">${'<div class="port"><i></i></div>'.repeat(3)}</div>
         <div class="sign ink drift"><div class="track"><i></i><div class="ice">${ic('giant')}</div></div><i class="end">${ic('falls')}</i></div>
       </div>
+      <div class="party" aria-hidden="true">${'<i></i>'.repeat(30)}</div>
       <div class="grand" aria-hidden="true">${flags('FJORD')}<div class="sign teal"><span class="small">Welcome to</span><b class="name"></b><span class="blurb">Prices doubled. Your skills came with you.</span></div></div>
       <div class="said" role="status" aria-live="polite"></div>
 
@@ -409,11 +447,12 @@
       const t = FJ.fmt(shown + .001); text(cashN, t);
       if (t.length !== wide) { wide = t.length; cashN.style.minWidth = (.2 + t.replace(/\./g, '').length * .56).toFixed(2) + 'em'; }  // digits differ in width; hold the board still
     };
-    const high = () => s.player.x > 50;                                  // up on the peak
+    const zone = () => sim.zone(s.player);                               // 0 harbor, 1 Cocoa Peak, 2 Giant Cove
+    const PLACE = ['', 'Cocoa Peak', 'Giant Cove'];
     const drawPlace = () => {
       let n = 0; for (const id in s.built) if (s.built[id]) n++;
       const all = FJ.BUILDS.length - 1;                                                           // the ship is the way out, not a build that stays
-      text(placeN, high() ? 'Cocoa Peak' : harborName(s.harbor)); fill(barI, n / all); if (bar._n !== n) { bar._n = n; bar.setAttribute('aria-valuemax', all); bar.setAttribute('aria-valuenow', n); bar.setAttribute('aria-valuetext', `${n} of ${all}`); }
+      text(placeN, PLACE[zone()] || harborName(s.harbor)); fill(barI, n / all); if (bar._n !== n) { bar._n = n; bar.setAttribute('aria-valuemax', all); bar.setAttribute('aria-valuenow', n); bar.setAttribute('aria-valuetext', `${n} of ${all}`); }
     };
     const drawBadge = () => {
       if (offer !== onOffer()) { if (open === sheet) drawRows(); else readCosts(); }
@@ -425,13 +464,14 @@
     // ---- signs in the world ----------------------------------------------------------------------------------------------------
     const pad = { n: $('.pad'), sign: $('.pad .sign'), pic: $('.pad .pic'), name: $('.pad .name'), blurb: $('.pad .blurb'), bar: $('.pad .meter i'), sum: $('.pad .sum'), short: $('.pad .short'), need: $('.pad .short span'), tail: $('.pad .tail'), id: '', b: null, cost: 0, w: 210, h: 92 };
     const hint = { n: $('.hint'), pic: $('.hint .pic'), text: $('.hint span'), now: null, key: '', t: 0 }, arrow = { n: $('.arrow'), pin: $('.arrow .pin'), face: $('.arrow .face') };
-    const HINTPIC = { fish: 'fish', saw: 'saw', pick: 'slab', sell: 'counter', cash: 'note', build: 'hammer', ice: 'pick', lagoon: 'dip', bear: 'bear', market: 'grove', grill: 'grill', giant: 'giant', trawl: 'trawl', shroom: 'shroom', run: 'run', gondola: 'gondola', hose: 'hose', rock: 'rock' };
+    const HINTPIC = { fish: 'fish', saw: 'saw', pick: 'slab', sell: 'counter', cash: 'note', build: 'hammer', ice: 'pick', lagoon: 'dip', bear: 'bear', market: 'grove', grill: 'grill', giant: 'giant', trawl: 'trawl', shroom: 'shroom', run: 'run', gondola: 'gondola', hose: 'hose', rock: 'rock', balloon: 'balloon', hook: 'hook', haul: 'haul', slack: 'slack', push: 'push' };
     // 'pick' in the west is off the grill, not off the tray; on the peak it is cocoa that is picked up and sold; and a hose in hand wants a port.
-    const hintPic = h => h.key === 'pick' && h.x < C.westX0 ? 'hot' : h.x > 50 && (h.key === 'pick' || h.key === 'market') ? 'jug' : h.key === 'hose' && s.hose.held ? 'port' : HINTPIC[h.key];
+    const hintPic = h => h.key === 'pick' && h.x < C.westX0 ? 'hot' : sim.zone(h) === 1 && (h.key === 'pick' || h.key === 'market') ? 'jug' : h.key === 'hose' && s.hose.held ? 'port' : HINTPIC[h.key];
     const oof = $('.oof'), rush = { n: $('.rush'), fuse: $('.fuse i') }, shout = { n: $('.shout'), t: 0 };
     const drift = { n: $('.drift'), bar: $('.track i'), ice: $('.track .ice') }, tug = { n: $('.tug'), bar: $('.gauge i'), sum: $('.gauge span') }, eye = { n: $('.eye'), box: $('.eye > div'), tide: $('.tide') };
     const wall = { n: $('.wall'), ports: [...root.querySelectorAll('.port')].map(n => ({ n, tide: n.firstChild, k: -1 })), top: -1 };
-    let oofT = 0, arrived = '';                                          // arrived: where the ride has just gone, until it is said
+    const hold = { n: $('.hold'), box: $('.hold > div'), paw: $('.paw'), bar: $('.taut i'), fray: $('.fray'), mood: '' }, heat = { n: $('.heat'), box: $('.heat > div'), num: $('.heat b'), k: -1 }, strip = { n: $('.strip'), gone: $('.strip .gone'), rest: $('.strip .rest'), edge: $('.strip .edge'), num: $('.strip b'), kind: '', k: -1 };
+    let oofT = 0, arrived = '', seen = {};                               // arrived: where the ride has just gone, until it is said; seen: places greeted since the start
     const drawPad = () => {
       const id = s.onPad && !s.built[s.onPad] ? s.onPad : '';
       if (id !== pad.id) {
@@ -446,17 +486,17 @@
       const paid = Math.min(pad.cost, s.paid[id] || 0), left = Math.ceil(pad.cost - paid - .01), broke = s.cash < 1 && left > 0;
       text(pad.sum, `${FJ.fmt(paid)} / ${FJ.fmt(pad.cost)}`); fill(pad.bar, paid / pad.cost); show(pad.short, broke); if (broke) text(pad.need, `${FJ.fmt(left)} more to go`);
       const at = world.screen(pad.b.x, 0, pad.b.z), x0 = at.x, y0 = at.y, head = world.screen(s.player.x, 2.3, s.player.z);
-      const half = pad.w / 2 + 8, x = clamp(x0, half, W - half), foot = broke ? 22 : 10, top = 62 + (hint.n._on ? 46 : 0) + (rush.n._on ? 56 : 0) + (drift.n._on ? 42 : 0);
+      const half = pad.w / 2 + 8, x = clamp(x0, half, W - half), foot = broke ? 22 : 10, top = 62 + (hint.n._on ? 46 : 0) + (rush.n._on ? 56 : 0) + (drift.n._on ? 42 : 0) + (strip.n._on ? 50 : 0) + (sum.t > 0 ? 88 : 0);
       let y = Math.min(head.y, y0 - 60) - foot; const below = y - pad.h < top; if (below) y = Math.min(H - 24, y0 + 72 + pad.h);
       flag(pad.sign, 'below', below); put(pad.n, x, y); put(pad.tail, clamp(x0 - x, -half + 34, half - 34), 0, ' rotate(45deg)');
     };
     const drawHint = dt => {
       hint.t -= dt; if (hint.t <= 0) { hint.t = .22; hint.now = sim.hint(); }
-      const h = hint.now, on = h && !aboard && !open && !pad.b && !(banner.t > 0) && !(grand.t > 0);   // one instruction at a time
+      const h = hint.now, on = h && !aboard && !open && !pad.b && !(banner.t > 0) && !(grand.t > 0) && !(sum.t > 0) && !(h.key === 'push' && s.player.push);   // one instruction at a time, and none for what is being done
       show(hint.n, on && !(shout.t > 0)); if (!on) { show(arrow.n, false); return; }
-      const urgent = h.key === 'run'; flag(hint.n, 'run', urgent); flag(arrow.n, 'run', urgent);
+      const urgent = h.key === 'run' || h.key === 'slack'; flag(hint.n, 'run', urgent); flag(arrow.n, 'run', urgent);
       if (hint.text._t !== h.text) { const name = hintPic(h); if (hint.key !== name) { hint.key = name; const p = ic(name); hint.pic.innerHTML = p; arrow.face.innerHTML = p; } text(hint.text, h.text); anim(hint.n, [{ transform: 'translateY(-10px) scale(.94)' }, { transform: 'none' }], 200); }
-      const p = world.screen(h.x, .4, h.z), top = (rush.n._on ? 176 : 126) + (drift.n._on ? 38 : 0) + (wall.n._on ? 50 : 0), inside = p.on && p.x > 14 && p.x < W - 14 && p.y > top - 40 && p.y < H - 20 && !(p.x > W - 126 && p.y > H - 146);
+      const p = world.screen(h.x, .4, h.z), top = (rush.n._on ? 176 : 126) + (drift.n._on ? 38 : 0) + (wall.n._on ? 50 : 0) + (strip.n._on ? 50 : 0), inside = p.on && p.x > 14 && p.x < W - 14 && p.y > top - 40 && p.y < H - 20 && !(p.x > W - 126 && p.y > H - 146);
       show(arrow.n, !inside); if (inside) return;
       const cx = W / 2, cy = H / 2; let dx = p.x - cx, dy = p.y - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
       const k = Math.min(dx ? (cx - 36) / Math.abs(dx) : 1e9, dy < 0 ? (cy - top) / -dy : dy > 0 ? (cy - 40) / dy : 1e9);
@@ -470,7 +510,7 @@
     const DRIFT0 = -9, TRACK = 138;
     const giant = () => { for (const b of s.ice) if (b.size === 'giant') return b; return null; };
     const drawDrift = () => {
-      const b = s.built.boom ? null : giant(), on = b && !open && s.player.x > C.westX0 && !high() && !(banner.t > 0) && !(grand.t > 0);
+      const b = s.built.boom ? null : giant(), on = b && !open && s.player.x > C.westX0 && !zone() && !(banner.t > 0) && !(grand.t > 0);
       show(drift.n, on); if (!on) return;
       const k = clamp((b.x - DRIFT0) / (C.river.falls - DRIFT0), 0, 1); flag(drift.n, 'late', k > .6); fill(drift.bar, k); put(drift.ice, k * TRACK, 0);
     };
@@ -482,7 +522,7 @@
     };
     // The dam at a glance, north port on the left: how full each spot is, the reddest one biggest. Only while the hose is in hand or lying about, and not over a price sign.
     const drawWall = () => {
-      const h = s.hose, on = high() && !aboard && !open && !(banner.t > 0) && !(grand.t > 0) && !pad.b && (h.held || h.plug < 0 && !s.built.plumber); show(wall.n, on); if (!on) { wall.top = -1; return; }
+      const h = s.hose, on = zone() === 1 && !aboard && !open && !(banner.t > 0) && !(grand.t > 0) && !pad.b && (h.held || h.plug < 0 && !s.built.plumber); show(wall.n, on); if (!on) { wall.top = -1; return; }
       let top = wall.top < 0 ? 0 : wall.top; for (let i = 0; i < 3; i++) if (s.dam[i].pressure > s.dam[top].pressure + (wall.top < 0 ? 0 : .02)) top = i;    // a hair's breadth does not make it hop
       for (let i = 0; i < 3; i++) {
         const q = wall.ports[i], k = Math.round(s.dam[i].pressure * 20) / 20; if (q.k !== k) { q.k = k; q.tide.style.transform = `scaleY(${k})`; flag(q.n, 'warm', k >= .4); flag(q.n, 'hot', k >= .7); }
@@ -491,15 +531,40 @@
       wall.top = top;
     };
 
+    // Hauling a giant: how tight the rope is, over the otter. From the warning until the fight is over a red open paw stands on it: let go. It shakes while one still pulls.
+    const hauling = () => { const g = s.giant; return g && g.state === 'hauled' && g.by === 'player' && zone() === 2 && !aboard ? g : null; };
+    const drawHold = () => {
+      const g = hauling(), on = g && g.t > .45 && !open; show(hold.n, on); if (!on) { if (hold.mood) { hold.mood = ''; show(hold.paw, false); show(hold.fray, false); } return; }
+      if (g.mood !== hold.mood) { hold.mood = g.mood; hint.t = 0; const stop = g.mood !== 'calm'; if (stop && !hold.paw._on) anim(hold.paw, [{ transform: 'scale(.2) rotate(-30deg)' }, { transform: 'scale(1.35) rotate(8deg)', offset: .55 }, { transform: 'none' }], 260); show(hold.paw, stop); show(hold.fray, stop); }
+      flag(hold.n, 'pulls', g.mood === 'fight' && s.player.moving); flag(hold.fray, 'pulls', g.mood === 'fight' && s.player.moving);
+      fill(hold.bar, g.tension); flag(hold.n, 'amber', g.tension > .4); flag(hold.n, 'red', g.tension > .7);
+      const p = world.screen(s.player.x, 2.750, s.player.z); put(hold.n, clamp(p.x - 14, 62, W - 62), Math.max(p.y, (hint.n._on ? 236 : 190) + (rush.n._on ? 56 : 0)));
+    };
+    // How hot the ring runs, on its sea side where nothing flies: grows and glows up to twice the price.
+    const drawHeat = () => {
+      const g = s.giant, on = zone() === 2 && !aboard && !open && s.heat > .03 && g && g.state === 'track'; if (on !== heat.n._on && on) anim(heat.box, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 200); show(heat.n, on); if (!on) return;
+      const k = Math.round(s.heat * 25) / 25, T = C.cove.track; if (k !== heat.k) { heat.k = k; heat.n.style.setProperty('--h', k); flag(heat.n, 'warm', k >= .35); flag(heat.n, 'hot', k >= .7); if (k === 1 && !heat.n._most) bump(heat.box, 1.4, 340); flag(heat.n, 'most', k === 1); }
+      text(heat.num, 'x' + (1 + Math.round(s.heat * C.cove.frenzy * 10) / 10).toFixed(1));
+      const p = world.screen(T.x + C.cove.ringHalf + .5, 1.2, T.ring); put(heat.n, clamp(p.x + 8, 12, W - 112), clamp(p.y, 236, H - 260));
+    };
+    // What is left of the giant on the logs. The head never goes through, so its share of the picture stays.
+    const drawStrip = () => {
+      const g = s.giant, on = zone() === 2 && !aboard && !open && g && g.state === 'track' && (g.left < g.n || s.player.push) && !(sum.t > 0) && !(banner.t > 0) && !(grand.t > 0); show(strip.n, on); if (!on) return;
+      if (strip.kind !== g.kind) { strip.kind = g.kind; strip.gone.innerHTML = strip.rest.innerHTML = LONG(g.kind); }
+      const k = Math.round((1 - g.left / g.n) * 1000) / 1000; if (k === strip.k) return; if (k > strip.k && strip.k >= 0 && k) bump(strip.num, 1.12, 110); strip.k = k;
+      const x = k * (1 - C.cove.head / g.len); strip.rest.style.clipPath = `inset(-3px -3px -3px ${(x * 100).toFixed(1)}%)`; strip.edge.style.transform = `translateX(${(x * 138).toFixed(1)}px)`; show(strip.edge, k > 0); text(strip.num, `${g.left} / ${g.n}`);
+    };
+
     // The gondola ride: a bank of cloud rolls over the picture and off again. Everything follows from ride.t alone, so a long frame or a pause cannot open a gap.
     // Up, the clouds come down past the cabin; on the way home they rise. Heights of the bank in screens: soft edge, solid part, soft edge.
-    const EDGE = .42, SOLID = 1.4, BANK = EDGE * 2 + SOLID, SHUT = [.2, .405, .595, .75], sky = { n: $('.sky'), bank: $('.bank'), snow: $('.snowfall'), puffs: [...root.querySelectorAll('.puff')], painted: false, o: 1 };
+    const EDGE = .42, SOLID = 1.4, BANK = EDGE * 2 + SOLID, SHUT = [.2, .405, .595, .75], sky = { n: $('.sky'), bank: $('.bank'), snow: $('.snowfall'), puffs: [...root.querySelectorAll('.puff')], gulls: [...root.querySelectorAll('.gull')], pricks: [...root.querySelectorAll('.prick')], painted: false, o: 1 };
     const LANE = [-BANK, 1 - EDGE - SOLID, -EDGE, 1], SLOPE = [2.5, 3, 3, 8];    // top of the bank at the four times in SHUT, and how fast it moves there
     const bankAt = t => {
       if (t <= SHUT[0]) return LANE[0]; if (t >= SHUT[3]) return LANE[3]; const i = t < SHUT[1] ? 0 : t < SHUT[2] ? 1 : 2, d = SHUT[i + 1] - SHUT[i], u = (t - SHUT[i]) / d, v = 1 - u;
       return v * v * (1 + 2 * u) * LANE[i] + u * v * v * d * SLOPE[i] + u * u * (3 - 2 * u) * LANE[i + 1] - u * u * v * d * SLOPE[i + 1];
     };
     const PUFFS = [[.13, .5, -.12, 1.05], [.2, .56, .52, .9], [.32, .65, -.2, .95], [.42, .72, .38, 1.1], [.47, .75, -.06, .8]];     // from, until, left edge in screens, size
+    const GULLS = [[.2, .68, .34, .85], [.3, .74, .5, .6]]; for (const n of sky.gulls) n.wing = n.querySelector('.wing');     // from, until, height in screens, size
     const paintSky = () => { // once, and small: stretching the bank over the screen is what makes it soft. The snow is five times the same strip, a quarter of the screen high.
       sky.painted = true; { const n = sky.snow, P = Math.ceil(H / 4), g = n.getContext('2d'), many = Math.round(W * P / 5200); n.width = W; n.height = P * 5; g.fillStyle = '#fff'; for (let i = 0; i < many; i++) { const x = (i * .618 % 1) * W, y = (i * .3819 + .13) % 1 * P, r = 1.8 + i * 7 % 5 * .8; for (let k = -1; k < 6; k++) { g.beginPath(); g.arc(x, y + k * P, r, 0, 6.2832); g.fill(); } } } const w = 128, h = 560, g = sky.bank.getContext('2d'), a = h * EDGE / BANK, b = h - a, rnd = n => { const x = Math.sin(n * 127.1 + 9.7) * 43758.5; return x - Math.floor(x); };
       for (const [y0, y1] of [[0, a], [h, b]]) { const m = g.createLinearGradient(0, y0, 0, y1); m.addColorStop(0, 'rgba(244,250,253,0)'); m.addColorStop(.35, 'rgba(244,250,253,.3)'); m.addColorStop(1, 'rgba(244,250,253,.95)'); g.fillStyle = m; g.fillRect(0, Math.min(y0, y1), w, a); }
@@ -510,16 +575,22 @@
     };
     const drawRide = () => {
       const r = s.ride; if (!!r !== aboard) board(!!r);
-      if (arrived && (!r || r.t > .68)) { // the sign goes up as the clouds part; the second ride to the top can only be a first one that was cut short
-        if (arrived === 'top' && s.stats.rides <= 2) notice('gondola', 'Cocoa Peak', 'A whole lake of hot cocoa', 2.8, 'Cocoa Peak. A whole lake of hot cocoa.'); else say(arrived === 'top' ? 'Cocoa Peak' : 'Back in the harbor');
-        arrived = '';
+      if (arrived && (!r || r.t > .68)) { // the sign goes up as the clouds part, once for each place, unless one has already worked there
+        const [pic, name, words] = arrived === 'top' ? ['gondola', 'Cocoa Peak', 'A whole lake of hot cocoa'] : arrived === 'cove' ? ['balloon', 'Giant Cove', 'Fish as long as a house'] : ['', 'Back in the harbor'];
+        if (words && !seen[arrived] && !(arrived === 'top' ? s.stats.cocoa : s.stats.landed)) notice(pic, name, words, 2.8, `${name}. ${words}.`); else say(name);
+        seen[arrived] = true; arrived = '';
       }
       const on = !!r && r.t < .75; show(sky.n, on); if (!on) return; if (!sky.painted) paintSky();
-      const t = r.t, down = r.to === 'top', still = calm.matches, y = still ? -EDGE : down ? bankAt(t) : 1 - BANK - bankAt(t);
+      const t = r.t, down = r.to !== 'home', puffer = r.line === 'balloon', still = calm.matches, y = still ? -EDGE : down ? bankAt(t) : 1 - BANK - bankAt(t);
       put(sky.bank, 0, y * H); const o = still ? Math.round(clamp(Math.min((t - .25) / .15, (.75 - t) / .15), 0, 1) * 50) / 50 : 1; if (o !== sky.o) { sky.o = o; sky.bank.style.opacity = o; }
-      flag(sky.n, 'still', still); if (still) return;
+      flag(sky.n, 'still', still); flag(sky.n, 'sea', puffer); if (still) return;
       const wide = clamp(W, 340, 760);
       sky.puffs.forEach((n, i) => { const [a, b, x, k] = PUFFS[i], u = clamp((t - a) / (b - a), 0, 1), tall = wide * k * .56 + 8; put(n, x * W + (u - .5) * 26, down ? -tall + u * (H + tall) : H + 10 - u * (H + tall + 10), ` scale(${(wide * k / 360).toFixed(3)})`); });
+      if (puffer) { // the gulls cross in front of the bank, the way the balloon goes
+        const way = down ? 1 : -1;
+        sky.gulls.forEach((n, i) => { const [a, b, y, k] = GULLS[i], u = clamp((t - a) / (b - a), 0, 1), x = down ? u : 1 - u; put(n, -110 + x * (W + 120), H * (y - .1 * Math.sin(u * 3.140)), ` scale(${k * way},${k})`); const flap = Math.round(Math.cos(t * 62 + i * 2) * 10) / 10; if (n._flap !== flap) { n._flap = flap; n.wing.style.transform = `scaleY(${.35 + .65 * flap})`; } });
+        sky.pricks.forEach((n, i) => { const u = clamp((t - .16 - i * .035) / .42, 0, 1); put(n, W * (.34 + i * .11) + Math.sin(i * 2.400) * 90 * u, H * (.4 + .16 * (i % 2)) + (u * u * 1.150 - u * .55) * H, ` rotate(${Math.round(i * 70 + u * 540 * (i % 2 ? 1 : -1))}deg)`); show(n, u > 0 && u < 1); });
+      }
       const f = Math.round(clamp(Math.min(t / .14, (.75 - t) / .1), 0, 1) * 20) / 20; if (sky.f !== f) { sky.f = f; sky.snow.style.opacity = f; } const P = Math.ceil(H / 4), fall = t * 2.2 * H % P; put(sky.snow, 0, down ? fall - P : -fall);
     };
 
@@ -533,9 +604,9 @@
 
     // ---- floating words ----------------------------------------------------------------------------------------------------------
     const pool = Array.from({ length: 14 }, () => { const n = el(`<div class="at float"><div><i>${ic('note')}</i><b></b></div></div>`); $('.floats').append(n); return { n, in: n.firstChild, i: n.querySelector('i'), b: n.querySelector('b'), kind: '', t: 0, life: 0, x: 0, y: 0, z: 0, side: 0, up: 0, o: 1, mine: false }; });
-    const FLOATPIC = { cashup: 'note', treasure: 'note', gold: 'koi', scoop: 'herring', gift: 'gift', 'gift big': 'gift', yum: 'bear', hey: 'bear', bales: 'bale', shroom: 'shroom', butt: 'shroom', lost: 'falls', amber: 'amber', leak: 'leak' };
-    const WIDE = { gold: 124, treasure: 124, 'gift big': 124, boom: 128, lost: 104, butt: 80, phew: 60, tip: 112, bales: 80, leak: 118 };   // room to the edge of the screen; 76 if not named
-    const STAYS = { gold: 1, treasure: 1, 'gift big': 1, boom: 1, lost: 1, butt: 1, leak: 1 };                       // never off the screen
+    const FLOATPIC = { cashup: 'note', treasure: 'note', gold: 'koi', scoop: 'herring', gift: 'gift', 'gift big': 'gift', yum: 'bear', hey: 'bear', bales: 'bale', shroom: 'shroom', butt: 'shroom', lost: 'falls', amber: 'amber', leak: 'leak', snap: 'snap' };
+    const WIDE = { gold: 124, treasure: 124, 'gift big': 124, boom: 128, lost: 104, butt: 80, phew: 60, tip: 112, bales: 80, leak: 118, snap: 132 };   // room to the edge of the screen; 76 if not named
+    const STAYS = { gold: 1, treasure: 1, 'gift big': 1, boom: 1, lost: 1, butt: 1, leak: 1, snap: 1 };                       // never off the screen
     const float = (kind, words, x, y, z, life = 1, rise = 46, side = 0) => {
       let f = pool[0]; for (const q of pool) { if (!q.life) { f = q; break; } if (q.t / q.life > f.t / f.life) f = q; }
       if (f.kind !== kind) { f.kind = kind; f.in.className = kind; f.in._none = false; if (FLOATPIC[kind]) f.i.innerHTML = ic(FLOATPIC[kind]); }
@@ -576,39 +647,67 @@
     const WORDS = { small: ['Crack!', 'Crunch!'], big: ['Smash!', 'Crash!'] };
     let smashes = 0, word = null, byHelper = false, byGiant = false, brim = null;     // word: what the last broken block shouts, unless it held something better
 
-    const sales = C.counters.map(c => ({ sum: 0, t: 0, x: c.x, z: C.fenceZ - .75 })); let lane = 0;
+    const sales = C.counters.map(c => ({ sum: 0, t: 0, x: c.x, z: C.fenceZ - .75 })), thrown = { sum: 0, t: 0, x: C.cash[5].x, z: C.cash[5].z }; sales.push(thrown); let lane = 0;    // thrown: what the crowd at the cove tosses over the net
     const drawSales = dt => { for (const q of sales) if (q.sum && (q.t -= dt) <= 0) { float('cashup', '+' + FJ.fmt(Math.max(1, Math.round(q.sum))), q.x, 1.7, q.z, .95, 62, [0, -62, 62][lane = (lane + 1) % 3]); q.sum = 0; } };
 
     // ---- big moments -----------------------------------------------------------------------------------------------------------------
     const banner = { n: $('.banner'), sign: $('.banner .sign'), pic: $('.banner .pic'), name: $('.banner .name'), blurb: $('.banner .blurb'), t: 0 }, grand = { n: $('.grand'), name: $('.grand .name'), t: 0 };
+    const sum = { n: $('.reckon'), sign: $('.reckon .sign'), pic: $('.reckon .pic'), name: $('.reckon .blurb'), num: $('.reckon .name'), t: 0 }, party = [...root.querySelectorAll('.party i')];
     const popIn = n => anim(n, [{ transform: 'translateY(-18px) scale(.6) rotate(-3deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .6 }, { transform: 'none' }], 360);
     const notice = (pic, name, blurb, secs, aloud) => { banner.t = secs; banner.pic.innerHTML = ic(pic); text(banner.name, name); text(banner.blurb, blurb); popIn(banner.sign); say(aloud); };
+    // A giant is through. For the rainbow one the sign wears its colours and paper rains from the top.
+    const total = e => {
+      const bow = e.kind === 'rainbow', what = C.cove.kinds[e.kind].name; sum.t = bow ? 4.6 : 2.8; sum.pic.innerHTML = ic(e.kind); text(sum.name, what + (bow ? '!' : '')); text(sum.num, '+' + FJ.fmt(e.amount)); flag(sum.n, 'bow', bow); popIn(sum.sign); say(`${what}: ${FJ.fmt(e.amount)} in all`); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
+      if (bow && !calm.matches) party.forEach((n, i) => { const x = (i + .5) / party.length * W, to = (i * 37 % 11 - 5) * 9, wait = i * 53 % 17 * 55; n.animate?.([{ opacity: 1, transform: `translate(${x}px,-20px) rotate(0)` }, { opacity: 1, offset: .75 }, { opacity: 0, transform: `translate(${x + to}px,${H * .62}px) rotate(${i % 2 ? 900 : -720}deg)` }], { duration: 1900 + i * 29 % 13 * 90, delay: wait, easing: 'cubic-bezier(.3,.2,.7,.9)' }); });
+    };
+    // Once per start, when the calendar says so: as soon as nothing else is up.
+    let year = -1, since = 0;
+    const greet = dt => {
+      if (!year || (since += dt) < 1.2 || open || s.ride || banner.t > 0 || grand.t > 0 || sum.t > 0 || shout.t > 0 || pad.b || hauling()) return;
+      if (year < 0) { try { year = FJ.newYear?.() || 0; } catch { year = 0; } if (!year) return; }
+      notice('year', `Happy New Year ${year}!`, 'From everyone at the fjord', 3.8, `Happy New Year ${year}!`); year = 0;
+    };
     let news = 0;                                                        // a giant block still to be announced; waits for the sign that is up now
     const drawBanners = dt => {
       if (shout.t > 0) shout.t -= dt; show(shout.n, shout.t > 0 && !open);
       if (news && !open && !(banner.t > 0) && !(grand.t > 0)) {
         const b = giant(), words = s.built.boom ? 'Smash it for treasure' : 'Smash it before the waterfall';
-        if (b && b.id === news && s.player.x > C.westX0 && !high()) notice('giant', 'Giant ice block!', words, 2.3, 'Giant ice block! ' + words);
+        if (b && b.id === news && s.player.x > C.westX0 && !zone()) notice('giant', 'Giant ice block!', words, 2.3, 'Giant ice block! ' + words);
         news = 0;
       }
-      for (const b of [banner, grand]) { if (b.t > 0) b.t -= dt; show(b.n, b.t > 0 && !open); }
+      greet(dt); for (const b of [banner, grand, sum]) { if (b.t > 0) b.t -= dt; show(b.n, b.t > 0 && !open); }
     };
 
     // ---- sounds -----------------------------------------------------------------------------------------------------------------------------
-    let stride = 0, wasSaw = 0, wasFry = 0, wasMood = -1, wasDip = 0, wasBear = '', wasFalls = 0, wasTug = 0, wasRun = 0, wasHum = 0, wasGlug = 0, wasRide = 0, glugT = 0, tipT = 0, leakT = 0, west = false, deep = false, atop = false, mute = !audio.get().sound;
+    let stride = 0, wasSaw = 0, wasFry = 0, wasMood = -1, wasDip = 0, wasBear = '', wasFalls = 0, wasTug = 0, wasRun = 0, wasHum = 0, wasGlug = 0, wasGust = 0, wasRide = 0, glugT = 0, tipT = 0, leakT = 0, west = false, deep = false, here = 0, mute = !audio.get().sound;
     const away = e => Math.hypot(e.x - s.player.x, e.z - s.player.z);
-    const other = e => e.x > 50 !== atop;                                  // it happened in the harbor while the otter is on the peak, or the other way round
+    const other = e => sim.zone(e) !== here;                               // it happened in one of the two places where the otter is not
     const near = e => other(e) ? 0 : clamp(1.2 - away(e) / 15, west ? 0 : .1, 1);       // the yard is always faintly there, but not from as far off as the market
     const beside = e => clamp(1.25 - away(e) / 8, 0, 1);                  // small things of the market, and what helpers do: only within ten metres
     const GRILL = C.grove.grill;
     const mood = () => {
       west = s.built.grove && s.player.x < C.westX0 + (west ? 1.2 : -.3);   // a little slack, so that the tune does not flip back and forth in the gate
       deep = s.built.hollow && s.player.x < C.hollow.x1 - (deep ? -.6 : .4);
-      const m = s.harbor * 16 + (atop ? 8 : 0) + (s.rush > 0 ? 4 : 0) + (deep ? 2 : 0) + (west ? 1 : 0); if (m !== wasMood) { wasMood = m; audio.play('mood', { harbor: s.harbor, rush: s.rush > 0, grove: west, hollow: deep, peak: atop }); }
+      const m = s.harbor * 32 + here * 8 + (s.rush > 0 ? 4 : 0) + (deep ? 2 : 0) + (west ? 1 : 0); if (m !== wasMood) { wasMood = m; audio.play('mood', { harbor: s.harbor, rush: s.rush > 0, grove: west, hollow: deep, peak: here === 1, cove: here === 2 }); }
     };
     // The waterfall swells on the way down the river and is only a murmur from the yard.
     const roar = p => { const k = clamp(1.08 - Math.hypot(p.x - C.river.falls, (p.z - 12.6) * .8) / 10.5, 0, 1); return Math.round(k * k * clamp((p.z - 6.6) / 3, .4, 1) * 20) / 20; };
     const MASTS = [.05, .12, .24, .36, .66, .78, .9], PUMP = C.peak.pump;  // when the cabin's wheels run over a mast
+    // The cove. Loops: the rope with its tension, the giant on the logs with its speed, the ring with its heat. What the winch and the ox do alone is only half heard.
+    const loop = (name, vol, k = 0) => { vol = Math.round(vol * 10) / 10; k = vol ? Math.round(clamp(k, 0, 1) * 20) / 20 : 0; const w = loops[name]; if (w.vol === vol && w.k === k) return; w.vol = vol; w.k = k; audio.play(name, { vol, k }); };
+    const loops = { rope: { vol: 0, k: 0 }, roll: { vol: 0, k: 0 }, whirr: { vol: 0, k: 0 } }, MILL = { x: C.cove.track.x, z: C.cove.track.ring }, HOPS = [.62, 1.08, 1.54], DIVE = 2.14;    // when the head jumps and when it is in the water, seconds after its last slice: see HOPS in giants.js
+    let wasZ = -1e9, slide = 0, wasPuff = 0, wasHook = 0, wasHead = 0, oxT = 0, wasOx = '';
+    const shoreNoise = (dt, still, paused) => {
+      const g = here === 2 && !s.ride ? s.giant : null, p = s.player, track = g && g.state === 'track';
+      if (!paused) { const v = track && wasZ > g.z0 && dt > 0 ? (wasZ - g.z0) / dt : 0; slide = Math.max(v, slide - dt * 12); if (!track) slide = 0; wasZ = track ? g.z0 : -1e9; }
+      const tight = !still && hauling() && g.t > .5 && (p.moving || g.tension > .04); loop('rope', tight ? .35 + .65 * g.tension : 0, tight ? g.tension : 0);
+      const slides = !still && slide > .1, own = p.push ? 1 : .4; loop('roll', slides ? own * .9 : 0, slide / 2.600); loop('whirr', still || !track ? 0 : slides ? clamp(1.300 - away(MILL) / 16, .3, 1) * own * (.55 + .45 * s.heat) : .2 * clamp(1.200 - away(MILL) / 10, 0, 1), s.heat);
+      if (paused) return;
+      const puff = s.boardLine === 'balloon' ? Math.ceil(s.board * 3) : 0; if (puff > wasPuff && puff < 4) audio.play('puff', { k: (puff - 1) / 2 }); wasPuff = puff;
+      const flies = g && g.state === 'hauled' ? g.t : 0; if (flies >= .5 && wasHook < .5 && wasHook > 0) audio.play('hook-catch', { vol: g.by === 'winch' ? .35 : 1 }); wasHook = flies;     // the hook is half a second in the air
+      const head = g && g.state === 'head' ? g.t : 0; if (head) HOPS.forEach((h, i) => { if (head >= h && wasHead < h) audio.play('boing', { big: i > 1, vol: near(MILL) }); }); if (head >= DIVE && wasHead < DIVE) audio.play('splash', { vol: near(MILL) }); wasHead = head;
+      const ox = here === 2 ? s.helpers.find(h => h.role === 'ox') : null; if (ox) { oxT -= dt; if (ox.goal === 'push' && (wasOx !== 'push' || oxT <= 0)) { oxT = 6 + Math.random() * 5; audio.play('ox', { vol: beside(ox) * .4, far: true }); } wasOx = ox.goal; }
+    };
     const drone = dt => {
       const paused = FJ.game?.paused, still = paused || mute, p = s.player;
       let saw = 0; if (!still && s.tray.length < sim.trayCap()) for (const f of s.fish) if (f.state === 'cutting') saw = Math.round(near(C.saw) * 10) / 10;
@@ -618,11 +717,13 @@
       const falls = still || !s.built.ice || p.x < -4 ? 0 : roar(p); if (falls !== wasFalls) { wasFalls = falls; audio.play('falls', { vol: falls }); }
       const load = s.trawl.load / sim.trawlMax(), pulls = !still && s.trawl.on && p.moving, churn = pulls ? Math.round((s.trawl.z > C.river.z0 ? .3 + .7 * load : .12) * 10) / 10 : 0; if (churn !== wasTug) { wasTug = churn; audio.play('churn', { vol: churn }); }
       const chase = !still && s.moose && s.moose.state === 'chase' ? Math.round(near(s.moose) * 10) / 10 : 0; if (chase !== wasRun) { wasRun = chase; audio.play('gallop', { vol: chase }); }
-      const ride = s.ride, hum = still || !ride ? 0 : Math.round(clamp(Math.min((ride.t + .01) / .07, (1 - ride.t) / .09), 0, 1) * 10) / 10; if (hum !== wasHum) { wasHum = hum; audio.play('cable', { vol: hum }); }
-      if (atop && s.hose.flow > 0) glugT = .8; else if (!paused) glugT -= dt;                    // a full pump takes the cocoa in gulps: the sound runs through
-      const glug = still || !atop || ride || glugT <= 0 ? 0 : Math.round(clamp(1.15 - Math.min(away(s.hose), away(PUMP)) / 7, 0, 1) * (s.built.hose2 ? 1 : .8) * 10) / 10; if (glug !== wasGlug) { wasGlug = glug; audio.play('gurgle', { vol: glug }); }
+      const ride = s.ride, air = ride && ride.line === 'balloon', hum = still || !ride || air ? 0 : Math.round(clamp(Math.min((ride.t + .01) / .07, (1 - ride.t) / .09), 0, 1) * 10) / 10; if (hum !== wasHum) { wasHum = hum; audio.play('cable', { vol: hum }); }
+      const gust = still || !air ? 0 : Math.round(clamp(Math.min((ride.t - .08) / .14, (1 - ride.t) / .13), 0, 1) * 10) / 10; if (gust !== wasGust) { wasGust = gust; audio.play('wind', { vol: gust }); }
+      shoreNoise(dt, still, paused);
+      if (here === 1 && s.hose.flow > 0) glugT = .8; else if (!paused) glugT -= dt;                    // a full pump takes the cocoa in gulps: the sound runs through
+      const glug = still || here !== 1 || ride || glugT <= 0 ? 0 : Math.round(clamp(1.15 - Math.min(away(s.hose), away(PUMP)) / 7, 0, 1) * (s.built.hose2 ? 1 : .8) * 10) / 10; if (glug !== wasGlug) { wasGlug = glug; audio.play('gurgle', { vol: glug }); }
       if (paused) return;
-      if (ride) { for (const m of MASTS) if (wasRide < m && ride.t >= m) audio.play('clack', { vol: .55 }); wasRide = ride.t; } else wasRide = 0;
+      if (ride && !air) { for (const m of MASTS) if (wasRide < m && ride.t >= m) audio.play('clack', { vol: .55 }); wasRide = ride.t; } else wasRide = 0;
       if (tipT > 0) tipT -= dt; if (leakT > 0) leakT -= dt;
       if (p.scoop > 0 && (!wasDip || p.scoop < wasDip)) audio.play('dip'); wasDip = p.scoop;   // the net goes in; what comes up is the 'scoop' event
       const bear = s.bear ? s.bear.state : ''; if (bear !== wasBear) { wasBear = bear; if (bear === 'raid') audio.play('sneak', { vol: near(s.bear) }); }
@@ -636,7 +737,7 @@
       chip: e => { const huge = e.size === 'giant'; audio.play('chip', { k: e.k, giant: huge, vol: e.helper ? near(e) * .35 : 1, far: e.helper }); if (!e.helper || huge) chipped(e); },
       shatter: e => {
         const huge = e.size === 'giant'; audio.play('shatter', { big: e.size !== 'small', giant: huge, vol: e.helper ? near(e) * (huge ? .7 : .4) : 1, far: e.helper }); byHelper = e.helper; byGiant = huge;
-        if (huge) { for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0; if (s.player.x > C.westX0 && !atop) float('boom', 'Kaboom!', e.x, 5.5, e.z, 2, 30); return; }
+        if (huge) { for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0; if (s.player.x > C.westX0 && !here) float('boom', 'Kaboom!', e.x, 5.5, e.z, 2, 30); return; }
         if (e.helper) return;
         for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0;
         if (smashes++ % 3 === 0) { const w = WORDS[e.size]; word = { text: w[smashes % 2 ? 0 : 1], x: e.x, z: e.z }; }
@@ -645,10 +746,10 @@
         word = null; audio.play('treasure', { vol: byHelper ? near(e) * .4 : 1, far: byHelper });
         float(byHelper ? 'cashup' : 'treasure', `+${FJ.fmt(e.amount)}${byHelper ? '' : ' Treasure!'}`, e.x, byGiant ? 3.8 : 3.2, e.z, byHelper ? 1.1 : 2, byHelper ? 50 : 40); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
       },
-      giant: e => { audio.play('giant', { vol: atop ? 0 : Math.max(.4, near(e)) }); news = e.id; },
+      giant: e => { audio.play('giant', { vol: here ? 0 : Math.max(.4, near(e)) }); news = e.id; },
       'ice-fall': e => {
         const huge = e.size === 'giant'; audio.play('ice-fall', { giant: huge, vol: near(e) * (huge ? 1 : .3), far: !huge }); if (!huge) return;
-        for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0; if (s.player.x > C.westX0 && !atop) float('lost', 'Over the falls!', e.x, 1.6, e.z, 2.6, -26);
+        for (const q of frosts) if (q.b && q.b.id === e.id) q.t = 0; if (s.player.x > C.westX0 && !here) float('lost', 'Over the falls!', e.x, 1.6, e.z, 2.6, -26);
       },
       'trawl-take': () => audio.play('tow'), 'trawl-drop': e => { audio.play('queued', { vol: .7 }); if (tipT > 0) return; tipT = 60; float('tip', 'The net stays at the river', e.x, 2.7, e.z, 2.4, 12).mine = true; },
       'trawl-full': e => { audio.play('full'); brim = float('full', 'Net is full', s.player.x, 4, s.player.z, 1.5, 18); brim.mine = true; },   // over the meter
@@ -660,36 +761,45 @@
       'moose-butt': e => { audio.play('moose-butt'); shout.t = hint.t = 0; if (haul) haul.t = haul.life; const f = float('butt', e.n ? 'Oof! -' + e.n : 'Oof!', e.x, 2.5, e.z, 1.9, 44); flag(f.in, 'none', !e.n); },
       'moose-lost': e => { audio.play('moose-lost'); shout.t = hint.t = 0; float('phew', 'Phew!', s.player.x, 2.5, s.player.z, 1.6, 26).mine = true; },
       tossed: () => { audio.play('tossed'); audio.play('smug', { vol: .5 }); },
-      'bank-full': e => { if (atop) return; audio.play('nope', { vol: .45 }); float('full', 'Bank is full', e.x, 2.5, e.z, 1.5, 22); },
-      gold: e => { word = null; if (atop) return; audio.play('gold'); float('gold', 'Golden koi!', e.x, 2.4, e.z, 2.2, 30); },
+      'bank-full': e => { if (here) return; audio.play('nope', { vol: .45 }); float('full', 'Bank is full', e.x, 2.5, e.z, 1.5, 22); },
+      gold: e => { word = null; if (here) return; audio.play('gold'); float('gold', 'Golden koi!', e.x, 2.4, e.z, 2.2, 30); },
       full: e => { audio.play('full'); float('full', 'Full', e.x, 2.4, e.z, 1.1, 26); },
       scoop: e => { if (e.helper) return audio.play('scoop', { n: e.n, vol: beside(e) * .35, far: true }); audio.play('scoop', { n: e.n }); tally('scoop', e.n); },
       // Cocoa Peak
-      'ride-start': () => { audio.play('station'); hint.t = 0; if (haul) haul.t = haul.life; },
-      'ride-mid': e => { arrived = e.to; drawPlace(); bump(placeN, 1.12, 500); for (const f of pool) if (f.life) f.t = f.life; for (const q of frosts) q.t = 0; },   // no note from one place floats into the other
-      'ride-end': () => audio.play('station', { arrive: true }),
+      'ride-start': e => { audio.play(e.line === 'balloon' ? 'liftoff' : 'station'); hint.t = 0; if (haul) haul.t = haul.life; },
+      'ride-mid': e => { arrived = e.to; drawPlace(); bump(placeN, 1.12, 500); for (const f of pool) if (f.life) f.t = f.life; for (const q of frosts) q.t = 0; for (const q of sales) q.sum = 0; sum.t = 0; },   // no note from one place floats into the other
+      'ride-end': e => audio.play(e.line === 'balloon' ? 'touchdown' : 'station', { arrive: true }),
       'hose-take': e => audio.play('hose-take', { vol: e.helper ? beside(e) * .4 : 1, far: e.helper }), 'hose-plug': e => { hint.t = 0; audio.play('hose-plug', { k: e.pressure, vol: e.helper ? beside(e) * .4 : 1, far: e.helper }); },
       'hose-drop': e => { audio.play('hose-drop'); if (aboard || tipT > 0 || Math.hypot(e.x - PUMP.x, e.z - PUMP.z) < C.peak.hose.length - .5) return; tipT = 60; float('tip', 'The hose reaches no further', e.x, 2.7, e.z, 2.4, 12).mine = true; },
-      'dam-leak': e => { if (leakT > 0 || !atop) return; leakT = 20; audio.play('leak', { vol: Math.max(.45, near(e)) }); float('leak', 'Cocoa leak!', e.x + 1.9, 2, e.z, 2.6, 16); say('Cocoa leak!'); },
+      'dam-leak': e => { if (leakT > 0 || here !== 1) return; leakT = 20; audio.play('leak', { vol: Math.max(.45, near(e)) }); float('leak', 'Cocoa leak!', e.x + 1.9, 2, e.z, 2.6, 16); say('Cocoa leak!'); },
       jug: e => audio.play('jug', { vol: beside(e) * .5, far: true }),
       'rock-hit': e => { audio.play('rock-hit', { k: e.k, vol: e.helper ? beside(e) * .3 : 1, far: e.helper }); if (!e.helper) chipped(e, s.rocks); }, 'rock-break': e => audio.play('rock-break', { vol: e.helper ? beside(e) * .25 : 1, far: e.helper }),
       'rock-back': e => audio.play('rock-back', { vol: beside(e) * .7, far: true }), gem: e => { if (e.helper) return audio.play('gem', { vol: beside(e) * .3, far: true }); audio.play('gem'); tally('amber', 1); },
+      // Giant Cove. The winch and the ox go on while the otter is elsewhere: nothing of that is heard or shown.
+      'giant-come': e => { if (other(e)) return; hint.t = 0; if (e.kind === 'rainbow' && !(banner.t > 0) && !(sum.t > 0)) notice('rainbow', 'A rainbow giant!', 'Worth a small fortune', 2.2, 'A rainbow giant! Worth a small fortune.'); },
+      hook: e => { hint.t = 0; if (!other(e)) audio.play('hook-throw', { vol: e.by === 'winch' ? .35 : 1 }); }, 'hook-lost': () => { hint.t = 0; },
+      'giant-warn': e => { hint.t = 0; if (!other(e)) audio.play('warn'); }, 'giant-fight': e => { hint.t = 0; if (!other(e)) audio.play('thrash', { vol: .9 }); },
+      'rope-snap': e => { hint.t = 0; if (other(e)) return; audio.play('rope-snap'); float('snap', 'The rope snapped!', e.x, 2.8, e.z, 2.2, 22); say('The rope snapped!'); },
+      'giant-land': e => { hint.t = 0; if (!other(e)) audio.play('giant-land', { vol: s.giant && s.giant.by === 'winch' ? .45 : 1 }); },
+      slice: e => { if (!other(e)) audio.play('slice', { vol: e.helper ? .3 * near(e) : 1, far: e.helper }); },
+      'slice-catch': e => { if (other(e)) return; audio.play('catch', { vol: near(e) * .55, far: true }); if (!thrown.sum) thrown.t = .7; thrown.sum += e.amount; },
+      'giant-done': e => { if (other(e)) return; audio.play('landed', { big: e.kind === 'rainbow', vol: s.heat > 0 || s.player.push ? 1 : .5 }); total(e); },
       'grill-in': e => audio.play('grill-in', { vol: e.helper ? beside(e) * .4 : 1, far: e.helper }), grilled: e => audio.play('grilled', { vol: beside(e) }),
       gift: e => {
         audio.play('gift', { big: e.big }); bump(cashN, 1.14, 160); bump(cashI, 1.2, 160);
         const sum = '+' + FJ.fmt(e.amount); if (e.big) float('gift big', sum + '\nBig present!', e.x, 3.5, e.z, 2.2, 34); else float('gift', sum, e.x, 3, e.z, 1.3, 44);
       },
-      bear: e => { audio.play('bear', { vol: atop ? 0 : Math.max(.6, near(e)) }); if (s.player.x < C.westX0 && !(banner.t > 0)) notice('bear', 'A hungry bear!', 'Got a fish to spare?', 2.2, 'A hungry bear! Got a fish to spare?'); },
+      bear: e => { audio.play('bear', { vol: here ? 0 : Math.max(.6, near(e)) }); if (s.player.x < C.westX0 && !(banner.t > 0)) notice('bear', 'A hungry bear!', 'Got a fish to spare?', 2.2, 'A hungry bear! Got a fish to spare?'); },
       'bear-eat': e => audio.play('bear-eat', { vol: near(e) }),
       'bear-happy': e => { audio.play('bear-happy', { vol: near(e) }); float('yum', 'Yum!', e.x, 3.1, e.z, 1.7, 18); },
       'bear-raid': e => { audio.play('bear-raid', { vol: near(e) }); if (e.n) float('hey', 'Hey!', e.x, 3, e.z, 1.6, 18); },
-      sale: e => { audio.play('sale', { vol: near(e) * .9 }); const q = sales[e.counter]; if (!q.sum) q.t = .28; q.sum += e.amount; },
+      sale: e => { audio.play('sale', { vol: near(e) * .9 }); if (other(e)) return; const q = sales[e.counter]; if (!q.sum) q.t = .28; q.sum += e.amount; },
       happy: e => audio.play('happy', { vol: near(e) * .8 }),
-      collect: e => { audio.play('collect', { vol: e.auto ? .35 : 1 }); if (bumpT <= 0) { bumpT = .16; bump(cashN, 1.14, 160); bump(cashI, 1.2, 160); } },
+      collect: e => { audio.play('collect', { vol: other(e) ? 0 : e.auto ? .35 : 1 }); if (bumpT <= 0) { bumpT = .16; bump(cashN, 1.14, 160); bump(cashI, 1.2, 160); } },
       pay: e => { audio.play('pay', e); if (pad.b) bump(pad.pic, 1.1, 90); },
       build: e => { const b = FJ.BUILDS.find(b => b.id === e.id); audio.play('build'); if (e.id === 'lights') audio.play('lights'); notice(b.icon, e.name, b.blurb, 2.4, `${e.name} is ready. ${b.blurb}.`); drawPlace(); bump(bar, 1.12, 300); },
       'rush-start': () => { audio.play('rush-start'); say('Hungry rush! Double prices'); }, 'rush-end': () => audio.play('rush-end'),
-      harbor: e => { readCosts(); drawPlace(); banner.t = shout.t = news = 0; haul = null; for (const q of frosts) q.t = 0; if (e.reset) { shown = s.cash; return; } audio.play('harbor'); grand.t = 4.6; const n = harborName(e.harbor); text(grand.name, n); popIn(grand.n); say(`Welcome to ${n}. Prices doubled. Your skills came with you.`); }
+      harbor: e => { readCosts(); drawPlace(); banner.t = shout.t = news = sum.t = 0; haul = null; for (const q of frosts) q.t = 0; if (e.reset) { seen = {}; shown = s.cash; return; } audio.play('harbor'); grand.t = 4.6; const n = harborName(e.harbor); text(grand.name, n); popIn(grand.n); say(`Welcome to ${n}. Prices doubled. Your skills came with you.`); }
     };
 
     // ---- first look ---------------------------------------------------------------------------------------------------------------------------
@@ -698,12 +808,12 @@
     drawCash(0); mood();
 
     const update = (dt, events) => {
-      atop = high();
+      here = zone();
       for (const e of events) { const f = ON[e.type]; if (f) f(e); }
       if (word) { float('crack', word.text, word.x, 2.6, word.z, .9, 34); word = null; }
       bumpT -= dt; drawCash(dt); drawBadge(); slow -= dt; if (slow <= 0) { slow = .5; drawPlace(); }
       if (open === sheet) drawAfford(); if (wipeT > 0) { wipeT -= dt; if (wipeT <= 0) armWipe(false); } if (useT > 0) { useT -= dt; if (useT <= 0) armUse(false); }
-      drawRide(); drawRush(); drawBanners(dt); drawDrift(); drawWall(); drawPad(); drawHint(dt); drawOof(dt); drawTug(); drawEye(); drawFrosts(dt); drawSales(dt); drawFloats(dt); drone(dt);
+      drawRide(); drawRush(); drawBanners(dt); drawDrift(); drawWall(); drawStrip(); drawPad(); drawHold(); drawHint(dt); drawOof(dt); drawTug(); drawHeat(); drawEye(); drawFrosts(dt); drawSales(dt); drawFloats(dt); drone(dt);
       show(teach, !walked && !open);
     };
     return { update, input };
